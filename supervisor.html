@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Supervisor · Conteo Vehicular Pro</title>
+  <meta name="theme-color" content="#020617" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <style>
+    :root {
+      --bg: #020617;
+      --surface: #0f172a;
+      --surface-2: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --info: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(2, 6, 23, 0.94);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 9px; }
+    .brand-dot {
+      width: 11px; height: 11px; border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 10px var(--ok);
+    }
+    .brand h1 { margin: 0; font-size: 16px; }
+    .brand small { display: block; font-size: 11px; color: var(--muted); }
+    .top-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 7px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-primary { background: var(--ok); color: #020617; border-color: var(--ok); }
+    .btn-danger { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border-color: #991b1b; }
+
+    .container { max-width: 1180px; margin: 0 auto; padding: 14px; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px;
+    }
+    .kpi .lbl { font-size: 11px; color: var(--muted); font-weight: 700; }
+    .kpi .val { font-size: 24px; font-weight: 900; margin-top: 3px; }
+    .kpi.ok .val { color: #6ee7b7; }
+    .kpi.warn .val { color: #fde68a; }
+    .kpi.danger .val { color: #fca5a5; }
+    .kpi.info .val { color: #7dd3fc; }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 16px 0 9px;
+      flex-wrap: wrap;
+    }
+    .section-title h2 { margin: 0; font-size: 15px; }
+
+    .alerts-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .alert-item {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+      border-radius: 9px;
+      padding: 8px 11px;
+      font-size: 12px;
+    }
+    .alert-item.danger {
+      background: rgba(239, 68, 68, 0.12);
+      border-color: rgba(239, 68, 68, 0.5);
+      color: #fca5a5;
+    }
+
+    .ops-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 10px;
+    }
+    .op-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      cursor: pointer;
+      transition: border-color .15s;
+    }
+    .op-card.selected { border-color: var(--info); box-shadow: 0 0 0 1px var(--info); }
+    .op-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .op-name { font-size: 14px; font-weight: 800; }
+    .op-email { font-size: 11px; color: var(--muted); }
+    .badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge.ok { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid #10b981; }
+    .badge.warn { background: rgba(245, 158, 11, 0.18); color: #fde68a; border: 1px solid #f59e0b; }
+    .badge.danger { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid #ef4444; }
+    .op-meta {
+      font-size: 11px;
+      color: #cbd5e1;
+      margin-top: 7px;
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .rows-strip {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      margin-top: 9px;
+    }
+    .rbox {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      text-align: center;
+      padding: 5px 3px;
+    }
+    .rbox span { display: block; font-size: 9px; color: var(--muted); font-weight: 700; }
+    .rbox strong { font-size: 13px; color: #f8fafc; }
+    .rbox.undo strong { color: #fde68a; }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    select, input[type="date"] {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 12px;
+    }
+
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      min-width: 640px;
+    }
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.65);
+      text-align: left;
+    }
+    th {
+      background: #0b1120;
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      position: sticky;
+      top: 0;
+    }
+    tr.is-undo td { background: rgba(245, 158, 11, 0.09); color: #fde68a; }
+
+    .auth-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle at top, #0f172a 0%, #020617 70%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .auth-overlay.hidden { display: none; }
+    .auth-card {
+      width: 100%;
+      max-width: 390px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 18px;
+    }
+    .auth-card h2 { margin: 0 0 4px; font-size: 18px; }
+    .auth-card p { margin: 0 0 14px; font-size: 12px; color: var(--muted); }
+    .field { margin-top: 10px; }
+    .field label { display: block; font-size: 11px; font-weight: 700; color: #cbd5e1; margin-bottom: 4px; }
+    .field input {
+      width: 100%; background: var(--bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: 14px;
+    }
+    .auth-err {
+      margin-top: 10px; font-size: 12px; color: #fca5a5;
+      background: rgba(127,29,29,0.35); border: 1px solid #991b1b;
+      border-radius: 8px; padding: 8px 10px; display: none;
+    }
+    .empty { padding: 18px; text-align: center; color: var(--muted); font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="auth-overlay" id="supAuthOverlay">
+    <div class="auth-card">
+      <h2>Panel Supervisor · Conteo PRO</h2>
+      <p>Ingresa con tu cuenta de supervisor autorizada.</p>
+      <form id="supLoginForm">
+        <div class="field">
+          <label for="supEmail">Correo de supervisor</label>
+          <input type="email" id="supEmail" required autocomplete="username" />
+        </div>
+        <div class="field">
+          <label for="supPass">Contraseña</label>
+          <input type="password" id="supPass" required autocomplete="current-password" />
+        </div>
+        <div class="auth-err" id="supErr"></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:14px;padding:11px;">Entrar al panel</button>
+      </form>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <div>
+        <h1>Supervisor · Conteo Vehicular Pro</h1>
+        <small id="liveStatus">Esperando autenticación…</small>
+      </div>
+    </div>
+    <div class="top-actions">
+      <a class="btn" href="./index.html">Ir al contador</a>
+      <button type="button" class="btn btn-primary" id="btnExportCsv">Exportar CSV</button>
+      <button type="button" class="btn btn-danger" id="btnSupLogout">Salir</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="kpi-grid">
+      <div class="kpi ok"><div class="lbl">Operadores activos (10m)</div><div class="val" id="kpiActive">0</div></div>
+      <div class="kpi info"><div class="lbl">Conteos netos (últ. hora)</div><div class="val" id="kpiNet">0</div></div>
+      <div class="kpi warn"><div class="lbl">UNDO registrados (últ. hora)</div><div class="val" id="kpiUndo">0</div></div>
+      <div class="kpi danger"><div class="lbl">Alertas de calidad</div><div class="val" id="kpiAlerts">0</div></div>
+    </div>
+
+    <div id="alertsWrap" class="alerts-box"></div>
+
+    <div class="section-title">
+      <h2>Operadores en tiempo real</h2>
+      <span style="font-size:11px;color:var(--muted);">Toca una tarjeta para filtrar su bitácora</span>
+    </div>
+    <div class="ops-grid" id="opsGrid"><div class="empty">Aún no hay operadores conectados.</div></div>
+
+    <div class="section-title">
+      <h2>Bitácora inmutable (+1 y UNDO -1)</h2>
+      <div class="filters">
+        <select id="filterOp"><option value="">Todos los operadores</option></select>
+        <select id="filterAction">
+          <option value="">Todas las acciones</option>
+          <option value="plus">Solo +1</option>
+          <option value="undo">Solo UNDO (-1)</option>
+        </select>
+        <button type="button" class="btn" id="btnClearFilter">Limpiar filtro</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Hora</th>
+            <th>Operador</th>
+            <th>Estación</th>
+            <th>Fila / Sentido</th>
+            <th>Vehículo</th>
+            <th>Acción</th>
+          </tr>
+        </thead>
+        <tbody id="eventsTbody">
+          <tr><td colspan="6" class="empty">Cargando eventos en vivo…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script>
+  (function () {
+    'use strict';
+
+    var FIREBASE_CONFIG = {
+      apiKey: "AIzaSyC5qas1C_RQS9wOpTkyMMWc0wCo4rOYMAg",
+      authDomain: "conteo-vehicular-pro.firebaseapp.com",
+      projectId: "conteo-vehicular-pro",
+      storageBucket: "conteo-vehicular-pro.firebasestorage.app",
+      messagingSenderId: "767094689393",
+      appId: "1:767094689393:web:27bef0eecd07ab42a495d0"
+    };
+    var SUPERVISOR_UID = 's5en0nMPs7emULz4zGWARQifYvm1';
+
+    firebase.initializeApp(FIREBASE_CONFIG);
+    var auth = firebase.auth();
+    var db = firebase.firestore();
+
+    var sessions = [];
+    var events = [];
+    var selectedUid = '';
+    var unsubSessions = null;
+    var unsubEvents = null;
+
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+
+    function fmtAgo(ms) {
+      if (!ms) return '—';
+      var sec = Math.max(0, Math.floor((Date.now() - ms) / 1000));
+      if (sec < 60) return 'hace ' + sec + 's';
+      var min = Math.floor(sec / 60);
+      if (min < 60) return 'hace ' + min + 'm';
+      var hr = Math.floor(min / 60);
+      return 'hace ' + hr + 'h ' + (min % 60) + 'm';
+    }
+
+    function computeAlerts() {
+      var now = Date.now();
+      var cutoff = now - 3600000;
+      var byUid = {};
+      events.forEach(function (ev) {
+        if ((ev.epochMs || 0) < cutoff) return;
+        if (!byUid[ev.operatorUid]) byUid[ev.operatorUid] = [];
+        byUid[ev.operatorUid].push(ev);
+      });
+
+      var alerts = [];
+      sessions.forEach(function (s) {
+        var name = s.operatorName || s.email || s.uid.slice(0, 6);
+        var list = (byUid[s.uid] || []).slice().sort(function (a, b) { return (a.epochMs || 0) - (b.epochMs || 0); });
+        var plus = 0, undos = 0;
+        list.forEach(function (e) { if (e.delta < 0) undos++; else plus++; });
+        var totalTaps = plus + undos;
+        if (undos >= 5 && totalTaps > 0 && (undos / totalTaps) > 0.10) {
+          alerts.push({ level: 'warn', text: name + ': tasa alta de UNDO en la última hora (' + undos + ' de ' + totalTaps + ' toques).' });
+        }
+        // Ráfaga sospechosa: >= 8 toques +1 en 5 segundos
+        var plusTimes = list.filter(function (e) { return e.delta > 0; }).map(function (e) { return e.epochMs || 0; });
+        var burst = false;
+        for (var i = 0; i + 7 < plusTimes.length; i++) {
+          if (plusTimes[i + 7] - plusTimes[i] <= 5000) { burst = true; break; }
+        }
+        if (burst) {
+          alerts.push({ level: 'danger', text: name + ': ráfaga rápida detectada (8+ conteos en menos de 5 segundos).' });
+        }
+        var lastSeen = s.lastSeenMs || 0;
+        if (lastSeen && (now - lastSeen) > 15 * 60 * 1000 && (now - lastSeen) < 6 * 3600 * 1000) {
+          alerts.push({ level: 'warn', text: name + ': sin actividad/señal desde ' + fmtAgo(lastSeen) + '.' });
+        }
+      });
+      return alerts;
+    }
+
+    function render() {
+      var now = Date.now();
+      var cutoff = now - 3600000;
+
+      // Recalcular última hora por operador usando los eventos en vivo
+      var stats = {};
+      var totalNet = 0, totalUndo = 0;
+      events.forEach(function (ev) {
+        if ((ev.epochMs || 0) < cutoff) return;
+        var uid = ev.operatorUid || 'unknown';
+        if (!stats[uid]) stats[uid] = { r1: 0, r2: 0, r3: 0, r4: 0, plus: 0, undo: 0 };
+        var d = Number(ev.delta || 0);
+        if (d > 0) { stats[uid].plus++; totalNet++; }
+        else if (d < 0) { stats[uid].undo++; totalUndo++; totalNet--; }
+        if (ev.rowNum === 1) stats[uid].r1 += d;
+        else if (ev.rowNum === 2) stats[uid].r2 += d;
+        else if (ev.rowNum === 3) stats[uid].r3 += d;
+        else if (ev.rowNum === 4) stats[uid].r4 += d;
+      });
+
+      var activeCount = sessions.filter(function (s) { return (now - (s.lastSeenMs || 0)) <= 10 * 60 * 1000; }).length;
+      var alerts = computeAlerts();
+
+      document.getElementById('kpiActive').textContent = String(activeCount);
+      document.getElementById('kpiNet').textContent = String(Math.max(0, totalNet));
+      document.getElementById('kpiUndo').textContent = String(totalUndo);
+      document.getElementById('kpiAlerts').textContent = String(alerts.length);
+
+      var alertsWrap = document.getElementById('alertsWrap');
+      alertsWrap.innerHTML = alerts.map(function (a) {
+        return '<div class="alert-item ' + (a.level === 'danger' ? 'danger' : '') + '">⚠ ' + esc(a.text) + '</div>';
+      }).join('');
+
+      // Render operator cards
+      var opsGrid = document.getElementById('opsGrid');
+      if (!sessions.length) {
+        opsGrid.innerHTML = '<div class="empty">Aún no hay operadores con sesión iniciada.</div>';
+      } else {
+        opsGrid.innerHTML = sessions
+          .slice()
+          .sort(function (a, b) { return (b.lastSeenMs || 0) - (a.lastSeenMs || 0); })
+          .map(function (s) {
+            var age = now - (s.lastSeenMs || 0);
+            var cls = age <= 5 * 60 * 1000 ? 'ok' : (age <= 15 * 60 * 1000 ? 'warn' : 'danger');
+            var stTxt = age <= 5 * 60 * 1000 ? 'Activo' : (age <= 15 * 60 * 1000 ? 'En pausa' : 'Sin señal');
+            var st = stats[s.uid] || { r1: 0, r2: 0, r3: 0, r4: 0, plus: 0, undo: 0 };
+            var name = s.operatorName || (s.email ? s.email.split('@')[0] : s.uid.slice(0, 8));
+            return (
+              '<div class="op-card ' + (selectedUid === s.uid ? 'selected' : '') + '" data-uid="' + esc(s.uid) + '">' +
+                '<div class="op-head">' +
+                  '<div><div class="op-name">' + esc(name) + '</div><div class="op-email">' + esc(s.email || '') + '</div></div>' +
+                  '<span class="badge ' + cls + '">' + stTxt + '</span>' +
+                '</div>' +
+                '<div class="op-meta">' +
+                  '<span>Est: <strong>' + esc(s.station || 'Sin estación') + '</strong></span>' +
+                  '<span>Últ. pulso: ' + esc(fmtAgo(s.lastSeenMs)) + '</span>' +
+                '</div>' +
+                '<div class="rows-strip">' +
+                  '<div class="rbox"><span>Fila 1</span><strong>' + Math.max(0, st.r1) + '</strong></div>' +
+                  '<div class="rbox"><span>Fila 2</span><strong>' + Math.max(0, st.r2) + '</strong></div>' +
+                  '<div class="rbox"><span>Fila 3</span><strong>' + Math.max(0, st.r3) + '</strong></div>' +
+                  '<div class="rbox"><span>Fila 4</span><strong>' + Math.max(0, st.r4) + '</strong></div>' +
+                  '<div class="rbox undo"><span>UNDO</span><strong>' + st.undo + '</strong></div>' +
+                '</div>' +
+              '</div>'
+            );
+          }).join('');
+      }
+
+      // Sync dropdown options
+      var sel = document.getElementById('filterOp');
+      var prev = sel.value || selectedUid;
+      sel.innerHTML = '<option value="">Todos los operadores</option>' + sessions.map(function (s) {
+        var name = s.operatorName || (s.email ? s.email.split('@')[0] : s.uid.slice(0, 8));
+        return '<option value="' + esc(s.uid) + '"' + (prev === s.uid ? ' selected' : '') + '>' + esc(name) + '</option>';
+      }).join('');
+
+      // Render filtered table
+      var opFilter = selectedUid || sel.value;
+      var actFilter = document.getElementById('filterAction').value;
+      var filtered = events.filter(function (ev) {
+        if (opFilter && ev.operatorUid !== opFilter) return false;
+        if (actFilter === 'plus' && Number(ev.delta) < 0) return false;
+        if (actFilter === 'undo' && Number(ev.delta) >= 0) return false;
+        return true;
+      });
+
+      var tbody = document.getElementById('eventsTbody');
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="empty">No hay eventos para este filtro.</td></tr>';
+      } else {
+        tbody.innerHTML = filtered.slice(0, 250).map(function (ev) {
+          var isUndo = Number(ev.delta) < 0;
+          return (
+            '<tr class="' + (isUndo ? 'is-undo' : '') + '">' +
+              '<td>' + esc(ev.horaLocal || '') + '</td>' +
+              '<td>' + esc(ev.operatorName || ev.operatorEmail || '') + '</td>' +
+              '<td>' + esc(ev.station || '') + '</td>' +
+              '<td>' + esc((ev.rowNum || '') + ' (' + (ev.rowLabel || '') + ')') + '</td>' +
+              '<td>' + esc(ev.vehLabel || ev.vehId || '') + '</td>' +
+              '<td><strong>' + (isUndo ? 'UNDO (-1)' : '+1') + '</strong></td>' +
+            '</tr>'
+          );
+        }).join('');
+      }
+    }
+
+    function startListeners() {
+      if (unsubSessions) unsubSessions();
+      if (unsubEvents) unsubEvents();
+      document.getElementById('liveStatus').textContent = 'En vivo · escuchando cambios';
+
+      unsubSessions = db.collection('sessions').onSnapshot(function (snap) {
+        sessions = [];
+        snap.forEach(function (doc) { sessions.push(doc.data()); });
+        render();
+      }, function (err) {
+        document.getElementById('liveStatus').textContent = 'Error leyendo sesiones: ' + (err.code || err.message);
+      });
+
+      // Últimos 600 eventos ordenados del más reciente al más antiguo
+      unsubEvents = db.collection('events').orderBy('epochMs', 'desc').limit(600).onSnapshot(function (snap) {
+        events = [];
+        snap.forEach(function (doc) { events.push(doc.data()); });
+        render();
+      }, function (err) {
+        document.getElementById('liveStatus').textContent = 'Error leyendo eventos: ' + (err.code || err.message);
+      });
+    }
+
+    auth.onAuthStateChanged(function (user) {
+      var overlay = document.getElementById('supAuthOverlay');
+      var errBox = document.getElementById('supErr');
+      if (!user) {
+        overlay.classList.remove('hidden');
+        document.getElementById('liveStatus').textContent = 'Esperando autenticación…';
+        if (unsubSessions) { unsubSessions(); unsubSessions = null; }
+        if (unsubEvents) { unsubEvents(); unsubEvents = null; }
+        return;
+      }
+      if (user.uid !== SUPERVISOR_UID) {
+        errBox.textContent = 'Esta cuenta no tiene permisos de supervisor.';
+        errBox.style.display = 'block';
+        overlay.classList.remove('hidden');
+        auth.signOut();
+        return;
+      }
+      overlay.classList.add('hidden');
+      startListeners();
+    });
+
+    document.getElementById('supLoginForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var email = document.getElementById('supEmail').value.trim();
+      var pass = document.getElementById('supPass').value;
+      var errBox = document.getElementById('supErr');
+      errBox.style.display = 'none';
+      auth.signInWithEmailAndPassword(email, pass).catch(function () {
+        errBox.textContent = 'Correo o contraseña incorrectos.';
+        errBox.style.display = 'block';
+      });
+    });
+
+    document.getElementById('btnSupLogout').addEventListener('click', function () { auth.signOut(); });
+    document.getElementById('opsGrid').addEventListener('click', function (e) {
+      var card = e.target.closest('.op-card');
+      if (!card) return;
+      var uid = card.getAttribute('data-uid');
+      selectedUid = (selectedUid === uid) ? '' : uid;
+      document.getElementById('filterOp').value = selectedUid;
+      render();
+    });
+    document.getElementById('filterOp').addEventListener('change', function () { selectedUid = this.value; render(); });
+    document.getElementById('filterAction').addEventListener('change', render);
+    document.getElementById('btnClearFilter').addEventListener('click', function () {
+      selectedUid = '';
+      document.getElementById('filterOp').value = '';
+      document.getElementById('filterAction').value = '';
+      render();
+    });
+
+    document.getElementById('btnExportCsv').addEventListener('click', function () {
+      var opFilter = selectedUid || document.getElementById('filterOp').value;
+      var actFilter = document.getElementById('filterAction').value;
+      var filtered = events.filter(function (ev) {
+        if (opFilter && ev.operatorUid !== opFilter) return false;
+        if (actFilter === 'plus' && Number(ev.delta) < 0) return false;
+        if (actFilter === 'undo' && Number(ev.delta) >= 0) return false;
+        return true;
+      });
+      var rows = [['Fecha', 'Hora', 'Franja', 'Operador', 'Correo', 'Estacion', 'Fila', 'Sentido', 'Vehiculo', 'Accion', 'Delta']];
+      filtered.forEach(function (ev) {
+        rows.push([
+          ev.date || '', ev.horaLocal || '', ev.hourLabel || '',
+          ev.operatorName || '', ev.operatorEmail || '', ev.station || '',
+          ev.rowNum || '', ev.rowLabel || '', ev.vehLabel || ev.vehId || '',
+          ev.action || (ev.delta < 0 ? 'UNDO (-1)' : '+1'), ev.delta
+        ]);
+      });
+      var csv = '\uFEFF' + rows.map(function (r) {
+        return r.map(function (cell) {
+          return '"' + String(cell).replace(/"/g, '""') + '"';
+        }).join(',');
+      }).join('\r\n');
+      var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'bitacora_conteo_pro_' + new Date().toISOString().slice(0, 10) + '.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+
+    setInterval(render, 20000);
+  })();
+  </script>
+</body>
+</html>
