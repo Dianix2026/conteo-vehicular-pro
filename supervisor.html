@@ -30,7 +30,7 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(2, 6, 23, 0.94);
+      background: rgba(2, 6, 23, 0.95);
       border-bottom: 1px solid var(--border);
       padding: 10px 14px;
       display: flex;
@@ -60,24 +60,78 @@
       text-decoration: none;
     }
     .btn-primary { background: var(--ok); color: #020617; border-color: var(--ok); }
+    .btn-info { background: #0284c7; color: #f8fafc; border-color: #38bdf8; }
     .btn-danger { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border-color: #991b1b; }
 
-    .container { max-width: 1180px; margin: 0 auto; padding: 14px; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 14px; }
+
+    /* Panel de filtros de periodo / turno */
+    .period-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .period-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: #cbd5e1;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .pill-btn.active {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #f8fafc;
+    }
+    .period-controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      font-size: 12px;
+    }
+    .period-controls label { color: var(--muted); font-weight: 700; font-size: 11px; }
+    select, input[type="date"] {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 12px;
+    }
+    .period-meta {
+      font-size: 11px;
+      color: #7dd3fc;
+      font-weight: 700;
+    }
 
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
     .kpi {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 11px;
-      padding: 12px;
+      padding: 11px 12px;
     }
     .kpi .lbl { font-size: 11px; color: var(--muted); font-weight: 700; }
-    .kpi .val { font-size: 24px; font-weight: 900; margin-top: 3px; }
+    .kpi .val { font-size: 24px; font-weight: 900; margin-top: 2px; }
     .kpi.ok .val { color: #6ee7b7; }
     .kpi.warn .val { color: #fde68a; }
     .kpi.danger .val { color: #fca5a5; }
@@ -97,7 +151,7 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
     .alert-item {
       background: rgba(245, 158, 11, 0.12);
@@ -127,110 +181,74 @@
       transition: border-color .15s;
     }
     .op-card.selected { border-color: var(--info); box-shadow: 0 0 0 1px var(--info); }
-    .op-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-    }
+    .op-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
     .op-name { font-size: 14px; font-weight: 800; }
     .op-email { font-size: 11px; color: var(--muted); }
     .badge {
-      font-size: 10px;
-      font-weight: 800;
-      padding: 2px 7px;
-      border-radius: 999px;
-      white-space: nowrap;
+      font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; white-space: nowrap;
     }
     .badge.ok { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid #10b981; }
     .badge.warn { background: rgba(245, 158, 11, 0.18); color: #fde68a; border: 1px solid #f59e0b; }
     .badge.danger { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid #ef4444; }
-    .op-meta {
-      font-size: 11px;
-      color: #cbd5e1;
-      margin-top: 7px;
-      display: flex;
-      justify-content: space-between;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    .rows-strip {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 4px;
-      margin-top: 9px;
-    }
-    .rbox {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      text-align: center;
-      padding: 5px 3px;
-    }
+    .op-meta { font-size: 11px; color: #cbd5e1; margin-top: 7px; display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+    .rows-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-top: 9px; }
+    .rbox { background: var(--bg); border: 1px solid var(--border); border-radius: 7px; text-align: center; padding: 5px 3px; }
     .rbox span { display: block; font-size: 9px; color: var(--muted); font-weight: 700; }
     .rbox strong { font-size: 13px; color: #f8fafc; }
     .rbox.undo strong { color: #fde68a; }
-
-    .filters {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-    select, input[type="date"] {
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 9px;
-      font-size: 12px;
-    }
 
     .table-wrap {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
       overflow-x: auto;
+      max-height: 460px;
+      overflow-y: auto;
     }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12px;
-      min-width: 640px;
-    }
-    th, td {
-      padding: 8px 10px;
-      border-bottom: 1px solid rgba(51, 65, 85, 0.65);
-      text-align: left;
-    }
-    th {
-      background: #0b1120;
-      color: var(--muted);
-      font-size: 11px;
-      text-transform: uppercase;
-      position: sticky;
-      top: 0;
-    }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 640px; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid rgba(51, 65, 85, 0.65); text-align: left; }
+    th { background: #0b1120; color: var(--muted); font-size: 11px; text-transform: uppercase; position: sticky; top: 0; z-index: 2; }
     tr.is-undo td { background: rgba(245, 158, 11, 0.09); color: #fde68a; }
 
+    .mgmt-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    .mgmt-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 8px;
+      align-items: end;
+    }
+    .mgmt-form label { display: block; font-size: 11px; color: #cbd5e1; font-weight: 700; margin-bottom: 4px; }
+    .mgmt-form input {
+      width: 100%; background: var(--bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 13px;
+    }
+    .mgmt-msg { margin-top: 8px; font-size: 12px; padding: 7px 10px; border-radius: 8px; display: none; }
+    .mgmt-msg.ok { display: block; background: rgba(16,185,129,0.14); border: 1px solid #10b981; color: #6ee7b7; }
+    .mgmt-msg.err { display: block; background: rgba(239,68,68,0.14); border: 1px solid #ef4444; color: #fca5a5; }
+    .op-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 8px; margin-top: 12px; }
+    .op-dir-card {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .op-dir-card.revoked { opacity: 0.72; border-color: #991b1b; }
+    .op-dir-info strong { display: block; font-size: 13px; }
+    .op-dir-info small { display: block; font-size: 11px; color: var(--muted); }
+
     .auth-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
+      position: fixed; inset: 0; z-index: 9999;
       background: radial-gradient(circle at top, #0f172a 0%, #020617 70%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
+      display: flex; align-items: center; justify-content: center; padding: 18px;
     }
     .auth-overlay.hidden { display: none; }
     .auth-card {
-      width: 100%;
-      max-width: 390px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 22px 18px;
+      width: 100%; max-width: 390px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 14px; padding: 22px 18px;
     }
     .auth-card h2 { margin: 0 0 4px; font-size: 18px; }
     .auth-card p { margin: 0 0 14px; font-size: 12px; color: var(--muted); }
@@ -278,44 +296,66 @@
     </div>
     <div class="top-actions">
       <a class="btn" href="./index.html">Ir al contador</a>
+      <button type="button" class="btn btn-info" id="btnExportPng">Exportar PNG</button>
       <button type="button" class="btn btn-primary" id="btnExportCsv">Exportar CSV</button>
       <button type="button" class="btn btn-danger" id="btnSupLogout">Salir</button>
     </div>
   </header>
 
   <main class="container">
+    <!-- Filtros categorizados por periodo, fecha, turno de 12h y hora puntual -->
+    <div class="period-bar">
+      <div class="period-pills" id="periodPills">
+        <button type="button" class="pill-btn active" data-mode="last1h">Última hora</button>
+        <button type="button" class="pill-btn" data-mode="last2h">Últimas 2 horas</button>
+        <button type="button" class="pill-btn" data-mode="shift_day">Turno Día (06–18)</button>
+        <button type="button" class="pill-btn" data-mode="shift_night">Turno Noche (18–06)</button>
+        <button type="button" class="pill-btn" data-mode="full_day">Día completo (24h)</button>
+      </div>
+      <div class="period-controls">
+        <label for="filterDate">Fecha base:</label>
+        <input type="date" id="filterDate" />
+        <label for="filterHour">Hora puntual:</label>
+        <select id="filterHour">
+          <option value="all">Todas las horas del periodo</option>
+        </select>
+        <label for="filterOp">Operador:</label>
+        <select id="filterOp"><option value="">Todos los operadores</option></select>
+        <label for="filterAction">Acción:</label>
+        <select id="filterAction">
+          <option value="">Todas (+1 y UNDO)</option>
+          <option value="plus">Solo +1</option>
+          <option value="undo">Solo UNDO (-1)</option>
+        </select>
+        <button type="button" class="btn" id="btnRefreshPeriod">Actualizar</button>
+      </div>
+      <div class="period-meta" id="periodMeta">Mostrando: Última hora</div>
+    </div>
+
     <div class="kpi-grid">
       <div class="kpi ok"><div class="lbl">Operadores activos (10m)</div><div class="val" id="kpiActive">0</div></div>
-      <div class="kpi info"><div class="lbl">Conteos netos (últ. hora)</div><div class="val" id="kpiNet">0</div></div>
-      <div class="kpi warn"><div class="lbl">UNDO registrados (últ. hora)</div><div class="val" id="kpiUndo">0</div></div>
+      <div class="kpi info"><div class="lbl">Conteos netos (periodo)</div><div class="val" id="kpiNet">0</div></div>
+      <div class="kpi warn"><div class="lbl">UNDO registrados (periodo)</div><div class="val" id="kpiUndo">0</div></div>
       <div class="kpi danger"><div class="lbl">Alertas de calidad</div><div class="val" id="kpiAlerts">0</div></div>
     </div>
 
     <div id="alertsWrap" class="alerts-box"></div>
 
     <div class="section-title">
-      <h2>Operadores en tiempo real</h2>
-      <span style="font-size:11px;color:var(--muted);">Toca una tarjeta para filtrar su bitácora</span>
+      <h2>Operadores (totales del periodo elegido)</h2>
+      <span style="font-size:11px;color:var(--muted);">Toca una tarjeta para filtrar su bitácora y exportar su PNG</span>
     </div>
     <div class="ops-grid" id="opsGrid"><div class="empty">Aún no hay operadores conectados.</div></div>
 
     <div class="section-title">
-      <h2>Bitácora inmutable (+1 y UNDO -1)</h2>
-      <div class="filters">
-        <select id="filterOp"><option value="">Todos los operadores</option></select>
-        <select id="filterAction">
-          <option value="">Todas las acciones</option>
-          <option value="plus">Solo +1</option>
-          <option value="undo">Solo UNDO (-1)</option>
-        </select>
-        <button type="button" class="btn" id="btnClearFilter">Limpiar filtro</button>
-      </div>
+      <h2>Bitácora filtrada (+1 y UNDO -1)</h2>
+      <span id="logCountInfo" style="font-size:11px;color:var(--muted);">0 eventos</span>
     </div>
     <div class="table-wrap">
       <table>
         <thead>
           <tr>
-            <th>Hora</th>
+            <th>Fecha / Hora</th>
             <th>Operador</th>
             <th>Estación</th>
             <th>Fila / Sentido</th>
@@ -324,9 +364,40 @@
           </tr>
         </thead>
         <tbody id="eventsTbody">
-          <tr><td colspan="6" class="empty">Cargando eventos en vivo…</td></tr>
+          <tr><td colspan="6" class="empty">Cargando eventos…</td></tr>
         </tbody>
       </table>
+    </div>
+
+    <div class="section-title" style="margin-top:22px;">
+      <h2>Gestión de operadores</h2>
+      <span style="font-size:11px;color:var(--muted);">Crea usuarios cortos (sin @) o retira acceso al instante</span>
+    </div>
+    <div class="mgmt-panel">
+      <form id="createOpForm" class="mgmt-form">
+        <div>
+          <label for="newOpUser">Usuario corto</label>
+          <input type="text" id="newOpUser" placeholder="ej. diego2" autocapitalize="none" autocorrect="off" required />
+        </div>
+        <div>
+          <label for="newOpName">Nombre visible</label>
+          <input type="text" id="newOpName" placeholder="ej. Diego Quispe" />
+        </div>
+        <div>
+          <label for="newOpPass">Contraseña (mín. 6)</label>
+          <input type="text" id="newOpPass" placeholder="ej. conteo2026" minlength="6" required />
+        </div>
+        <div>
+          <button type="submit" class="btn btn-primary" id="btnCreateOp" style="width:100%;padding:9px 12px;">+ Crear operador</button>
+        </div>
+      </form>
+      <div id="mgmtMsg" class="mgmt-msg"></div>
+      <div id="opDirList" class="op-list"><div class="empty">Cargando lista de operadores…</div></div>
+      <p style="font-size:11px;color:var(--muted);margin:10px 0 0;line-height:1.45;">
+        <strong>Retirar</strong> quita el acceso al instante (bloquea nuevos conteos y el inicio de sesión en Conteo PRO, conservando su historial).
+        Si un operador olvida su clave, retira su usuario y crea uno nuevo (ej. <code>diego2</code>).
+        El borrado definitivo de cuentas de Auth se hace manualmente en Firebase Console cuando lo necesites.
+      </p>
     </div>
   </main>
 
@@ -347,15 +418,60 @@
     };
     var SUPERVISOR_UID = 's5en0nMPs7emULz4zGWARQifYvm1';
 
+    // Paleta plana oficial v2.1 para exportar PNG idéntico desde supervisor
+    var OFFICIAL_COLS = [
+      { id: 'auto',            short: 'Auto',     grp: 'AUTOS / PICK UP',  hdr: '#93c5fd', cell: '#bae6fd' },
+      { id: 'station_wagon',   short: 'St.W.',    grp: 'AUTOS / PICK UP',  hdr: '#93c5fd', cell: '#bae6fd' },
+      { id: 'pickup',          short: 'PickUp',   grp: 'AUTOS / PICK UP',  hdr: '#93c5fd', cell: '#bae6fd' },
+      { id: 'panel',           short: 'Panel',    grp: 'AUTOS / PICK UP',  hdr: '#93c5fd', cell: '#bae6fd' },
+      { id: 'rural_combi',     short: 'Rural',    grp: 'RURAL / MICRO',    hdr: '#86efac', cell: '#bbf7d0' },
+      { id: 'micro',           short: 'Micro',    grp: 'RURAL / MICRO',    hdr: '#86efac', cell: '#bbf7d0' },
+      { id: 'bus_2e',          short: 'Bus 2E',   grp: 'BUSES',            hdr: '#fde047', cell: '#fef08a' },
+      { id: 'bus_3e',          short: 'Bus 3E',   grp: 'BUSES',            hdr: '#fde047', cell: '#fef08a' },
+      { id: 'bus_4e',          short: 'Bus 4E',   grp: 'BUSES',            hdr: '#fde047', cell: '#fef08a' },
+      { id: 'camion_2e',       short: 'C2',       grp: 'CAMIONES',         hdr: '#fdba74', cell: '#fed7aa' },
+      { id: 'camion_3e',       short: 'C3',       grp: 'CAMIONES',         hdr: '#fdba74', cell: '#fed7aa' },
+      { id: 'camion_4e',       short: 'C4',       grp: 'CAMIONES',         hdr: '#fdba74', cell: '#fed7aa' },
+      { id: 'semi_2s1_2s2',    short: '2S1/2S2',  grp: 'SEMITRÁILER',      hdr: '#fca5a5', cell: '#fecaca' },
+      { id: 'semi_2s3',        short: '2S3',      grp: 'SEMITRÁILER',      hdr: '#fca5a5', cell: '#fecaca' },
+      { id: 'semi_3s1_3s2',    short: '3S1/3S2',  grp: 'SEMITRÁILER',      hdr: '#fca5a5', cell: '#fecaca' },
+      { id: 'semi_3s3_mas',    short: '3S3+',     grp: 'SEMITRÁILER',      hdr: '#fca5a5', cell: '#fecaca' },
+      { id: 'trayler_2t2',     short: '2T2',      grp: 'TRÁILER',          hdr: '#d8b4fe', cell: '#e9d5ff' },
+      { id: 'trayler_2t3',     short: '2T3',      grp: 'TRÁILER',          hdr: '#d8b4fe', cell: '#e9d5ff' },
+      { id: 'trayler_3t2',     short: '3T2',      grp: 'TRÁILER',          hdr: '#d8b4fe', cell: '#e9d5ff' },
+      { id: 'trayler_3t3_mas', short: '3T3+',     grp: 'TRÁILER',          hdr: '#d8b4fe', cell: '#e9d5ff' },
+      { id: 'moto',            short: 'Moto/ML',  grp: 'MOTOS / LIG.',     hdr: '#cbd5e1', cell: '#e2e8f0', merge: ['moto', 'mototaxi', 'motocarga'] }
+    ];
+
     firebase.initializeApp(FIREBASE_CONFIG);
     var auth = firebase.auth();
     var db = firebase.firestore();
 
     var sessions = [];
+    var operatorsDir = {};
     var events = [];
     var selectedUid = '';
+    var periodMode = 'last1h';
     var unsubSessions = null;
     var unsubEvents = null;
+    var unsubOperators = null;
+    var adminAuthApp = null;
+    var adminAuth = null;
+
+    function getAdminAuth() {
+      if (!adminAuth) {
+        adminAuthApp = firebase.initializeApp(FIREBASE_CONFIG, 'AdminCreate');
+        adminAuth = adminAuthApp.auth();
+      }
+      return adminAuth;
+    }
+
+    function showMgmtMsg(text, ok) {
+      var el = document.getElementById('mgmtMsg');
+      if (!el) return;
+      el.textContent = text;
+      el.className = 'mgmt-msg ' + (ok ? 'ok' : 'err');
+    }
 
     function esc(s) {
       return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -363,6 +479,24 @@
       });
     }
 
+    function pad2(n) { return (n < 10 ? '0' : '') + n; }
+    function todayLocalIso() {
+      var d = new Date();
+      return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+    }
+    function parseLocalDate(dateStr, hh, mm, ss) {
+      var parts = (dateStr || todayLocalIso()).split('-').map(Number);
+      return new Date(parts[0], (parts[1] || 1) - 1, parts[2] || 1, hh || 0, mm || 0, ss || 0, 0);
+    }
+    function addDays(dateObj, days) {
+      var c = new Date(dateObj.getTime());
+      c.setDate(c.getDate() + days);
+      return c;
+    }
+    function fmtHourRange(h) {
+      var hh = ((h % 24) + 24) % 24;
+      return pad2(hh) + ':00 a ' + pad2((hh + 1) % 24) + ':00';
+    }
     function fmtAgo(ms) {
       if (!ms) return '—';
       var sec = Math.max(0, Math.floor((Date.now() - ms) / 1000));
@@ -373,12 +507,63 @@
       return 'hace ' + hr + 'h ' + (min % 60) + 'm';
     }
 
-    function computeAlerts() {
+    // Populate hour selector (00..23)
+    var filterHourEl = document.getElementById('filterHour');
+    for (var hOpt = 0; hOpt < 24; hOpt++) {
+      var opt = document.createElement('option');
+      opt.value = String(hOpt);
+      opt.textContent = fmtHourRange(hOpt);
+      filterHourEl.appendChild(opt);
+    }
+    document.getElementById('filterDate').value = todayLocalIso();
+
+    function getActiveRange() {
       var now = Date.now();
-      var cutoff = now - 3600000;
+      var dateStr = document.getElementById('filterDate').value || todayLocalIso();
+      if (periodMode === 'last1h') {
+        return { startMs: now - 3600000, endMs: now + 60000, label: 'Última hora' };
+      }
+      if (periodMode === 'last2h') {
+        return { startMs: now - 7200000, endMs: now + 60000, label: 'Últimas 2 horas' };
+      }
+      if (periodMode === 'shift_day') {
+        var sDay = parseLocalDate(dateStr, 6, 0, 0);
+        var eDay = parseLocalDate(dateStr, 17, 59, 59);
+        return { startMs: sDay.getTime(), endMs: eDay.getTime() + 999, label: 'Turno Día 06–18 (' + dateStr + ')' };
+      }
+      if (periodMode === 'shift_night') {
+        var sNight = parseLocalDate(dateStr, 18, 0, 0);
+        var nextD = addDays(parseLocalDate(dateStr, 0, 0, 0), 1);
+        var eNight = new Date(nextD.getFullYear(), nextD.getMonth(), nextD.getDate(), 5, 59, 59, 999);
+        var nextIso = nextD.getFullYear() + '-' + pad2(nextD.getMonth() + 1) + '-' + pad2(nextD.getDate());
+        return { startMs: sNight.getTime(), endMs: eNight.getTime(), label: 'Turno Noche 18–06 (' + dateStr + ' → ' + nextIso + ')' };
+      }
+      // full_day
+      var sFull = parseLocalDate(dateStr, 0, 0, 0);
+      var eFull = parseLocalDate(dateStr, 23, 59, 59);
+      return { startMs: sFull.getTime(), endMs: eFull.getTime() + 999, label: 'Día completo 24h (' + dateStr + ')' };
+    }
+
+    function getFilteredEvents() {
+      var opFilter = selectedUid || document.getElementById('filterOp').value;
+      var hourFilter = document.getElementById('filterHour').value;
+      var actFilter = document.getElementById('filterAction').value;
+      return events.filter(function (ev) {
+        if (opFilter && ev.operatorUid !== opFilter) return false;
+        if (hourFilter !== 'all') {
+          var evHour = typeof ev.hourIdx === 'number' ? ev.hourIdx : (new Date(ev.epochMs || 0)).getHours();
+          if (String(evHour) !== hourFilter) return false;
+        }
+        if (actFilter === 'plus' && Number(ev.delta) < 0) return false;
+        if (actFilter === 'undo' && Number(ev.delta) >= 0) return false;
+        return true;
+      });
+    }
+
+    function computeAlerts(scopedEvents) {
+      var now = Date.now();
       var byUid = {};
-      events.forEach(function (ev) {
-        if ((ev.epochMs || 0) < cutoff) return;
+      scopedEvents.forEach(function (ev) {
         if (!byUid[ev.operatorUid]) byUid[ev.operatorUid] = [];
         byUid[ev.operatorUid].push(ev);
       });
@@ -391,9 +576,8 @@
         list.forEach(function (e) { if (e.delta < 0) undos++; else plus++; });
         var totalTaps = plus + undos;
         if (undos >= 5 && totalTaps > 0 && (undos / totalTaps) > 0.10) {
-          alerts.push({ level: 'warn', text: name + ': tasa alta de UNDO en la última hora (' + undos + ' de ' + totalTaps + ' toques).' });
+          alerts.push({ level: 'warn', text: name + ': tasa alta de UNDO en este periodo (' + undos + ' de ' + totalTaps + ' toques).' });
         }
-        // Ráfaga sospechosa: >= 8 toques +1 en 5 segundos
         var plusTimes = list.filter(function (e) { return e.delta > 0; }).map(function (e) { return e.epochMs || 0; });
         var burst = false;
         for (var i = 0; i + 7 < plusTimes.length; i++) {
@@ -412,13 +596,23 @@
 
     function render() {
       var now = Date.now();
-      var cutoff = now - 3600000;
+      var range = getActiveRange();
+      var hourVal = document.getElementById('filterHour').value;
+      var hourTxt = hourVal === 'all' ? '' : (' · Hora ' + fmtHourRange(Number(hourVal)));
+      document.getElementById('periodMeta').textContent = 'Mostrando: ' + range.label + hourTxt + ' · ' + events.length + ' eventos cargados del rango';
 
-      // Recalcular última hora por operador usando los eventos en vivo
+      // Totales por operador según el rango/hora seleccionado (sin mezclar acción si no toca)
+      var periodEventsNoAct = events.filter(function (ev) {
+        if (hourVal !== 'all') {
+          var evHour = typeof ev.hourIdx === 'number' ? ev.hourIdx : (new Date(ev.epochMs || 0)).getHours();
+          if (String(evHour) !== hourVal) return false;
+        }
+        return true;
+      });
+
       var stats = {};
       var totalNet = 0, totalUndo = 0;
-      events.forEach(function (ev) {
-        if ((ev.epochMs || 0) < cutoff) return;
+      periodEventsNoAct.forEach(function (ev) {
         var uid = ev.operatorUid || 'unknown';
         if (!stats[uid]) stats[uid] = { r1: 0, r2: 0, r3: 0, r4: 0, plus: 0, undo: 0 };
         var d = Number(ev.delta || 0);
@@ -431,19 +625,18 @@
       });
 
       var activeCount = sessions.filter(function (s) { return (now - (s.lastSeenMs || 0)) <= 10 * 60 * 1000; }).length;
-      var alerts = computeAlerts();
+      var alerts = computeAlerts(periodEventsNoAct);
 
       document.getElementById('kpiActive').textContent = String(activeCount);
       document.getElementById('kpiNet').textContent = String(Math.max(0, totalNet));
       document.getElementById('kpiUndo').textContent = String(totalUndo);
       document.getElementById('kpiAlerts').textContent = String(alerts.length);
 
-      var alertsWrap = document.getElementById('alertsWrap');
-      alertsWrap.innerHTML = alerts.map(function (a) {
+      document.getElementById('alertsWrap').innerHTML = alerts.map(function (a) {
         return '<div class="alert-item ' + (a.level === 'danger' ? 'danger' : '') + '">⚠ ' + esc(a.text) + '</div>';
       }).join('');
 
-      // Render operator cards
+      // Operator cards
       var opsGrid = document.getElementById('opsGrid');
       if (!sessions.length) {
         opsGrid.innerHTML = '<div class="empty">Aún no hay operadores con sesión iniciada.</div>';
@@ -487,25 +680,61 @@
         return '<option value="' + esc(s.uid) + '"' + (prev === s.uid ? ' selected' : '') + '>' + esc(name) + '</option>';
       }).join('');
 
-      // Render filtered table
-      var opFilter = selectedUid || sel.value;
-      var actFilter = document.getElementById('filterAction').value;
-      var filtered = events.filter(function (ev) {
-        if (opFilter && ev.operatorUid !== opFilter) return false;
-        if (actFilter === 'plus' && Number(ev.delta) < 0) return false;
-        if (actFilter === 'undo' && Number(ev.delta) >= 0) return false;
-        return true;
+      // Gestión de Operadores directory
+      var dirMap = {};
+      Object.keys(operatorsDir).forEach(function (uid) {
+        dirMap[uid] = Object.assign({ uid: uid }, operatorsDir[uid]);
       });
+      sessions.forEach(function (s) {
+        if (!s.uid || s.uid === SUPERVISOR_UID) return;
+        if (!dirMap[s.uid]) {
+          dirMap[s.uid] = {
+            uid: s.uid,
+            username: s.email ? s.email.split('@')[0] : s.uid.slice(0, 8),
+            email: s.email || '',
+            displayName: s.operatorName || (s.email ? s.email.split('@')[0] : ''),
+            active: true
+          };
+        }
+      });
+      var dirArr = Object.keys(dirMap).map(function (k) { return dirMap[k]; }).filter(function (o) { return o.uid !== SUPERVISOR_UID; });
+      dirArr.sort(function (a, b) { return String(a.displayName || a.username || '').localeCompare(String(b.displayName || b.username || '')); });
+      var opDirList = document.getElementById('opDirList');
+      if (opDirList) {
+        if (!dirArr.length) {
+          opDirList.innerHTML = '<div class="empty">Todavía no hay operadores registrados. Crea el primero arriba.</div>';
+        } else {
+          opDirList.innerHTML = dirArr.map(function (o) {
+            var isAct = o.active !== false;
+            var label = o.displayName || o.username || o.uid.slice(0, 8);
+            var sub = (o.username ? o.username : '') + (o.email && o.email !== (o.username + '@conteo.local') ? ' · ' + o.email : '');
+            return (
+              '<div class="op-dir-card ' + (isAct ? '' : 'revoked') + '">' +
+                '<div class="op-dir-info">' +
+                  '<strong>' + esc(label) + ' <span class="badge ' + (isAct ? 'ok' : 'danger') + '" style="margin-left:4px;">' + (isAct ? 'Activo' : 'Retirado') + '</span></strong>' +
+                  '<small>' + esc(sub || o.email || '') + '</small>' +
+                '</div>' +
+                '<button type="button" class="btn ' + (isAct ? 'btn-danger' : 'btn-primary') + '" data-toggle-uid="' + esc(o.uid) + '" data-next-active="' + (isAct ? 'false' : 'true') + '" data-op-name="' + esc(label) + '">' +
+                  (isAct ? 'Retirar' : 'Reactivar') +
+                '</button>' +
+              '</div>'
+            );
+          }).join('');
+        }
+      }
 
+      // Filtered table
+      var filtered = getFilteredEvents();
+      document.getElementById('logCountInfo').textContent = filtered.length + ' eventos en tabla';
       var tbody = document.getElementById('eventsTbody');
       if (!filtered.length) {
         tbody.innerHTML = '<tr><td colspan="6" class="empty">No hay eventos para este filtro.</td></tr>';
       } else {
-        tbody.innerHTML = filtered.slice(0, 250).map(function (ev) {
+        tbody.innerHTML = filtered.slice(0, 1000).map(function (ev) {
           var isUndo = Number(ev.delta) < 0;
           return (
             '<tr class="' + (isUndo ? 'is-undo' : '') + '">' +
-              '<td>' + esc(ev.horaLocal || '') + '</td>' +
+              '<td>' + esc((ev.date || '') + ' ' + (ev.horaLocal || '')) + '</td>' +
               '<td>' + esc(ev.operatorName || ev.operatorEmail || '') + '</td>' +
               '<td>' + esc(ev.station || '') + '</td>' +
               '<td>' + esc((ev.rowNum || '') + ' (' + (ev.rowLabel || '') + ')') + '</td>' +
@@ -517,10 +746,34 @@
       }
     }
 
+    // Suscripción en vivo a los eventos EXACTOS del rango elegido (sin tope plano de 600)
+    function subscribeEventsForRange() {
+      if (unsubEvents) { unsubEvents(); unsubEvents = null; }
+      var range = getActiveRange();
+      document.getElementById('liveStatus').textContent = 'En vivo · ' + range.label;
+      unsubEvents = db.collection('events')
+        .where('epochMs', '>=', range.startMs)
+        .where('epochMs', '<=', range.endMs)
+        .orderBy('epochMs', 'desc')
+        .limit(5000)
+        .onSnapshot(function (snap) {
+          events = [];
+          snap.forEach(function (doc) { events.push(doc.data()); });
+          render();
+        }, function (err) {
+          document.getElementById('liveStatus').textContent = 'Error leyendo eventos: ' + (err.code || err.message);
+        });
+    }
+
     function startListeners() {
       if (unsubSessions) unsubSessions();
-      if (unsubEvents) unsubEvents();
-      document.getElementById('liveStatus').textContent = 'En vivo · escuchando cambios';
+      if (unsubOperators) unsubOperators();
+
+      unsubOperators = db.collection('operators').onSnapshot(function (snap) {
+        operatorsDir = {};
+        snap.forEach(function (doc) { operatorsDir[doc.id] = doc.data(); });
+        render();
+      }, function () {});
 
       unsubSessions = db.collection('sessions').onSnapshot(function (snap) {
         sessions = [];
@@ -530,16 +783,296 @@
         document.getElementById('liveStatus').textContent = 'Error leyendo sesiones: ' + (err.code || err.message);
       });
 
-      // Últimos 600 eventos ordenados del más reciente al más antiguo
-      unsubEvents = db.collection('events').orderBy('epochMs', 'desc').limit(600).onSnapshot(function (snap) {
-        events = [];
-        snap.forEach(function (doc) { events.push(doc.data()); });
-        render();
-      }, function (err) {
-        document.getElementById('liveStatus').textContent = 'Error leyendo eventos: ' + (err.code || err.message);
-      });
+      subscribeEventsForRange();
     }
 
+    // Exportar PNG Oficial Horizontal desde el periodo y operador seleccionados
+    function exportOfficialPng() {
+      var opFilter = selectedUid || document.getElementById('filterOp').value;
+      var hourVal = document.getElementById('filterHour').value;
+      var range = getActiveRange();
+
+      // Solo aplicamos filtro de operador y hora (siempre neteando +1 y UNDO -1 para la hoja oficial)
+      var scoped = events.filter(function (ev) {
+        if (opFilter && ev.operatorUid !== opFilter) return false;
+        if (hourVal !== 'all') {
+          var evHour = typeof ev.hourIdx === 'number' ? ev.hourIdx : (new Date(ev.epochMs || 0)).getHours();
+          if (String(evHour) !== hourVal) return false;
+        }
+        return true;
+      });
+
+      // Lista de horas a mostrar según el turno/periodo elegido
+      var hourList = [];
+      if (hourVal !== 'all') {
+        hourList = [Number(hourVal)];
+      } else if (periodMode === 'shift_day') {
+        for (var hd = 6; hd < 18; hd++) hourList.push(hd);
+      } else if (periodMode === 'shift_night') {
+        for (var hn = 18; hn < 24; hn++) hourList.push(hn);
+        for (var hm = 0; hm < 6; hm++) hourList.push(hm);
+      } else if (periodMode === 'last1h') {
+        hourList = [(new Date()).getHours()];
+      } else if (periodMode === 'last2h') {
+        var nowH = (new Date()).getHours();
+        hourList = [((nowH + 23) % 24), nowH];
+      } else {
+        for (var ha = 0; ha < 24; ha++) hourList.push(ha);
+      }
+
+      // Agregar matriz: hourIdx -> rowNum (1..4) -> colIndex -> net count
+      var matrix = {};
+      hourList.forEach(function (h) {
+        matrix[h] = { 1: {}, 2: {}, 3: {}, 4: {} };
+      });
+      var stationSet = {};
+      var opName = 'TODOS LOS OPERADORES';
+      if (opFilter) {
+        var sObj = sessions.find(function (s) { return s.uid === opFilter; });
+        var oObj = operatorsDir[opFilter];
+        opName = (oObj && oObj.displayName) || (sObj && sObj.operatorName) || (sObj && sObj.email) || opFilter;
+      }
+
+      scoped.forEach(function (ev) {
+        var h = typeof ev.hourIdx === 'number' ? ev.hourIdx : (new Date(ev.epochMs || 0)).getHours();
+        if (!matrix[h]) {
+          matrix[h] = { 1: {}, 2: {}, 3: {}, 4: {} };
+          hourList.push(h);
+        }
+        var rn = Number(ev.rowNum || 1);
+        if (rn < 1 || rn > 4) rn = 1;
+        var colIdx = -1;
+        for (var ci = 0; ci < OFFICIAL_COLS.length; ci++) {
+          var col = OFFICIAL_COLS[ci];
+          if (col.merge ? col.merge.indexOf(ev.vehId) >= 0 : col.id === ev.vehId) {
+            colIdx = ci; break;
+          }
+        }
+        if (colIdx >= 0) {
+          matrix[h][rn][colIdx] = (matrix[h][rn][colIdx] || 0) + Number(ev.delta || 0);
+        }
+        if (ev.station) stationSet[ev.station] = true;
+      });
+      var stationTxt = Object.keys(stationSet).join(', ') || 'Sin estación';
+
+      // Canvas layout
+      var colW = 54, hourW = 92, rowNumW = 36, totalW = 64;
+      var tableW = hourW + rowNumW + OFFICIAL_COLS.length * colW + totalW;
+      var pad = 24;
+      var titleH = 92;
+      var hdrGrpH = 26;
+      var hdrColH = 30;
+      var dataRowH = 20;
+      var footerRows = 5; // TOTAL 1..4 + TOTAL GENERAL
+      var bodyH = hourList.length * 4 * dataRowH;
+      var footH = footerRows * 24;
+      var W = tableW + pad * 2;
+      var H = pad + titleH + hdrGrpH + hdrColH + bodyH + footH + pad;
+
+      var canvas = document.createElement('canvas');
+      canvas.width = W * 2;
+      canvas.height = H * 2;
+      var ctx = canvas.getContext('2d');
+      ctx.scale(2, 2);
+
+      // Fondo blanco oficial
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+
+      // Encabezado oficial
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(pad, pad, tableW, 34);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 16px system-ui, Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('FORMATO DE CLASIFICACIÓN VEHICULAR — CONTEO VEHICULAR PRO', pad + tableW / 2, pad + 17);
+
+      ctx.fillStyle = '#f1f5f9';
+      ctx.fillRect(pad, pad + 34, tableW, 52);
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(pad, pad, tableW, 86);
+
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 12px system-ui, Arial, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('OPERADOR: ' + opName, pad + 12, pad + 51);
+      ctx.fillText('ESTACIÓN: ' + stationTxt, pad + 12, pad + 71);
+      ctx.textAlign = 'right';
+      ctx.fillText('PERIODO: ' + range.label + (hourVal !== 'all' ? ' · ' + fmtHourRange(Number(hourVal)) : ''), pad + tableW - 12, pad + 51);
+      ctx.fillText('GENERADO: ' + todayLocalIso() + ' ' + pad2(new Date().getHours()) + ':' + pad2(new Date().getMinutes()), pad + tableW - 12, pad + 71);
+
+      var y = pad + titleH;
+
+      // Encabezados de grupo
+      ctx.strokeStyle = '#475569';
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(pad, y, hourW + rowNumW, hdrGrpH + hdrColH);
+      ctx.strokeRect(pad, y, hourW + rowNumW, hdrGrpH + hdrColH);
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 11px system-ui, Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('HORA', pad + hourW / 2, y + (hdrGrpH + hdrColH) / 2);
+      ctx.beginPath(); ctx.moveTo(pad + hourW, y); ctx.lineTo(pad + hourW, y + hdrGrpH + hdrColH); ctx.stroke();
+      ctx.fillText('F.', pad + hourW + rowNumW / 2, y + (hdrGrpH + hdrColH) / 2);
+
+      var x = pad + hourW + rowNumW;
+      var i = 0;
+      while (i < OFFICIAL_COLS.length) {
+        var g = OFFICIAL_COLS[i].grp;
+        var span = 0;
+        while (i + span < OFFICIAL_COLS.length && OFFICIAL_COLS[i + span].grp === g) span++;
+        var gw = span * colW;
+        ctx.fillStyle = OFFICIAL_COLS[i].hdr;
+        ctx.fillRect(x, y, gw, hdrGrpH);
+        ctx.strokeRect(x, y, gw, hdrGrpH);
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 10px system-ui, Arial, sans-serif';
+        ctx.fillText(g, x + gw / 2, y + hdrGrpH / 2);
+        x += gw;
+        i += span;
+      }
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(x, y, totalW, hdrGrpH + hdrColH);
+      ctx.strokeRect(x, y, totalW, hdrGrpH + hdrColH);
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 11px system-ui, Arial, sans-serif';
+      ctx.fillText('TOTAL', x + totalW / 2, y + (hdrGrpH + hdrColH) / 2);
+
+      // Subencabezados de vehículo
+      x = pad + hourW + rowNumW;
+      OFFICIAL_COLS.forEach(function (col) {
+        ctx.fillStyle = col.cell;
+        ctx.fillRect(x, y + hdrGrpH, colW, hdrColH);
+        ctx.strokeRect(x, y + hdrGrpH, colW, hdrColH);
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 10px system-ui, Arial, sans-serif';
+        ctx.fillText(col.short, x + colW / 2, y + hdrGrpH + hdrColH / 2);
+        x += colW;
+      });
+      y += hdrGrpH + hdrColH;
+
+      // Filas de datos + totales
+      var footByRow = { 1: {}, 2: {}, 3: {}, 4: {} };
+      var footRowTot = { 1: 0, 2: 0, 3: 0, 4: 0 };
+
+      hourList.forEach(function (h, hIdx) {
+        var blockY = y;
+        ctx.fillStyle = (hIdx % 2 === 0) ? '#ffffff' : '#f8fafc';
+        ctx.fillRect(pad, blockY, hourW, dataRowH * 4);
+        ctx.strokeRect(pad, blockY, hourW, dataRowH * 4);
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 11px system-ui, Arial, sans-serif';
+        ctx.fillText(fmtHourRange(h), pad + hourW / 2, blockY + dataRowH * 2);
+
+        for (var rn = 1; rn <= 4; rn++) {
+          var ry = blockY + (rn - 1) * dataRowH;
+          ctx.fillStyle = '#f1f5f9';
+          ctx.fillRect(pad + hourW, ry, rowNumW, dataRowH);
+          ctx.strokeRect(pad + hourW, ry, rowNumW, dataRowH);
+          ctx.fillStyle = '#0f172a';
+          ctx.font = 'bold 10px system-ui, Arial, sans-serif';
+          ctx.fillText(String(rn), pad + hourW + rowNumW / 2, ry + dataRowH / 2);
+
+          var rowSum = 0;
+          x = pad + hourW + rowNumW;
+          OFFICIAL_COLS.forEach(function (col, ci) {
+            var val = Math.max(0, (matrix[h] && matrix[h][rn] && matrix[h][rn][ci]) ? matrix[h][rn][ci] : 0);
+            ctx.fillStyle = val > 0 ? col.cell : '#ffffff';
+            ctx.fillRect(x, ry, colW, dataRowH);
+            ctx.strokeRect(x, ry, colW, dataRowH);
+            if (val > 0) {
+              ctx.fillStyle = '#0f172a';
+              ctx.font = 'bold 10px system-ui, Arial, sans-serif';
+              ctx.fillText(String(val), x + colW / 2, ry + dataRowH / 2);
+            }
+            rowSum += val;
+            footByRow[rn][ci] = (footByRow[rn][ci] || 0) + val;
+            x += colW;
+          });
+          footRowTot[rn] += rowSum;
+          ctx.fillStyle = '#e2e8f0';
+          ctx.fillRect(x, ry, totalW, dataRowH);
+          ctx.strokeRect(x, ry, totalW, dataRowH);
+          ctx.fillStyle = '#0f172a';
+          ctx.font = 'bold 10px system-ui, Arial, sans-serif';
+          ctx.fillText(rowSum > 0 ? String(rowSum) : '', x + totalW / 2, ry + dataRowH / 2);
+        }
+        y += dataRowH * 4;
+      });
+
+      // Footer TOTAL 1..4
+      var grandByCol = {};
+      var grandTot = 0;
+      for (var fr = 1; fr <= 4; fr++) {
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(pad, y, hourW + rowNumW, 24);
+        ctx.strokeRect(pad, y, hourW + rowNumW, 24);
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 11px system-ui, Arial, sans-serif';
+        ctx.fillText('TOTAL ' + fr, pad + (hourW + rowNumW) / 2, y + 12);
+
+        x = pad + hourW + rowNumW;
+        OFFICIAL_COLS.forEach(function (col, ci) {
+          var v = footByRow[fr][ci] || 0;
+          grandByCol[ci] = (grandByCol[ci] || 0) + v;
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(x, y, colW, 24);
+          ctx.strokeRect(x, y, colW, 24);
+          ctx.fillStyle = '#0f172a';
+          ctx.fillText(v > 0 ? String(v) : '', x + colW / 2, y + 12);
+          x += colW;
+        });
+        grandTot += footRowTot[fr];
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillRect(x, y, totalW, 24);
+        ctx.strokeRect(x, y, totalW, 24);
+        ctx.fillStyle = '#0f172a';
+        ctx.fillText(String(footRowTot[fr]), x + totalW / 2, y + 12);
+        y += 24;
+      }
+
+      // Footer TOTAL GENERAL
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(pad, y, hourW + rowNumW, 24);
+      ctx.strokeRect(pad, y, hourW + rowNumW, 24);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 11px system-ui, Arial, sans-serif';
+      ctx.fillText('TOTAL GRAL.', pad + (hourW + rowNumW) / 2, y + 12);
+      x = pad + hourW + rowNumW;
+      OFFICIAL_COLS.forEach(function (col, ci) {
+        var v = grandByCol[ci] || 0;
+        ctx.fillStyle = col.hdr;
+        ctx.fillRect(x, y, colW, 24);
+        ctx.strokeRect(x, y, colW, 24);
+        ctx.fillStyle = '#0f172a';
+        ctx.fillText(v > 0 ? String(v) : '', x + colW / 2, y + 12);
+        x += colW;
+      });
+      ctx.fillStyle = '#10b981';
+      ctx.fillRect(x, y, totalW, 24);
+      ctx.strokeRect(x, y, totalW, 24);
+      ctx.fillStyle = '#020617';
+      ctx.font = 'bold 12px system-ui, Arial, sans-serif';
+      ctx.fillText(String(grandTot), x + totalW / 2, y + 12);
+
+      var safeOp = opName.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 22);
+      var fname = 'conteo_PRO_' + safeOp + '_' + periodMode + '_' + (document.getElementById('filterDate').value || todayLocalIso()) + '.png';
+      canvas.toBlob(function (blob) {
+        if (!blob) return;
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = fname;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 'image/png');
+    }
+
+    // Auth
     auth.onAuthStateChanged(function (user) {
       var overlay = document.getElementById('supAuthOverlay');
       var errBox = document.getElementById('supErr');
@@ -548,6 +1081,7 @@
         document.getElementById('liveStatus').textContent = 'Esperando autenticación…';
         if (unsubSessions) { unsubSessions(); unsubSessions = null; }
         if (unsubEvents) { unsubEvents(); unsubEvents = null; }
+        if (unsubOperators) { unsubOperators(); unsubOperators = null; }
         return;
       }
       if (user.uid !== SUPERVISOR_UID) {
@@ -574,6 +1108,27 @@
     });
 
     document.getElementById('btnSupLogout').addEventListener('click', function () { auth.signOut(); });
+
+    // Period pills
+    document.getElementById('periodPills').addEventListener('click', function (e) {
+      var btn = e.target.closest('.pill-btn');
+      if (!btn) return;
+      periodMode = btn.getAttribute('data-mode');
+      document.querySelectorAll('.pill-btn').forEach(function (b) { b.classList.toggle('active', b === btn); });
+      document.getElementById('filterHour').value = 'all';
+      if (auth.currentUser && auth.currentUser.uid === SUPERVISOR_UID) subscribeEventsForRange();
+    });
+
+    document.getElementById('filterDate').addEventListener('change', function () {
+      if (auth.currentUser && auth.currentUser.uid === SUPERVISOR_UID) subscribeEventsForRange();
+    });
+    document.getElementById('btnRefreshPeriod').addEventListener('click', function () {
+      if (auth.currentUser && auth.currentUser.uid === SUPERVISOR_UID) subscribeEventsForRange();
+    });
+    document.getElementById('filterHour').addEventListener('change', render);
+    document.getElementById('filterOp').addEventListener('change', function () { selectedUid = this.value; render(); });
+    document.getElementById('filterAction').addEventListener('change', render);
+
     document.getElementById('opsGrid').addEventListener('click', function (e) {
       var card = e.target.closest('.op-card');
       if (!card) return;
@@ -582,24 +1137,11 @@
       document.getElementById('filterOp').value = selectedUid;
       render();
     });
-    document.getElementById('filterOp').addEventListener('change', function () { selectedUid = this.value; render(); });
-    document.getElementById('filterAction').addEventListener('change', render);
-    document.getElementById('btnClearFilter').addEventListener('click', function () {
-      selectedUid = '';
-      document.getElementById('filterOp').value = '';
-      document.getElementById('filterAction').value = '';
-      render();
-    });
+
+    document.getElementById('btnExportPng').addEventListener('click', exportOfficialPng);
 
     document.getElementById('btnExportCsv').addEventListener('click', function () {
-      var opFilter = selectedUid || document.getElementById('filterOp').value;
-      var actFilter = document.getElementById('filterAction').value;
-      var filtered = events.filter(function (ev) {
-        if (opFilter && ev.operatorUid !== opFilter) return false;
-        if (actFilter === 'plus' && Number(ev.delta) < 0) return false;
-        if (actFilter === 'undo' && Number(ev.delta) >= 0) return false;
-        return true;
-      });
+      var filtered = getFilteredEvents();
       var rows = [['Fecha', 'Hora', 'Franja', 'Operador', 'Correo', 'Estacion', 'Fila', 'Sentido', 'Vehiculo', 'Accion', 'Delta']];
       filtered.forEach(function (ev) {
         rows.push([
@@ -618,11 +1160,83 @@
       var url = URL.createObjectURL(blob);
       var a = document.createElement('a');
       a.href = url;
-      a.download = 'bitacora_conteo_pro_' + new Date().toISOString().slice(0, 10) + '.csv';
+      a.download = 'bitacora_conteo_pro_' + periodMode + '_' + (document.getElementById('filterDate').value || todayLocalIso()) + '.csv';
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
+    });
+
+    // Gestión de Operadores
+    document.getElementById('createOpForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var rawUser = document.getElementById('newOpUser').value.trim().toLowerCase();
+      var cleanUser = rawUser.indexOf('@') === -1 ? rawUser.replace(/[^a-z0-9._-]/g, '') : rawUser.split('@')[0];
+      var email = rawUser.indexOf('@') === -1 ? (cleanUser + '@conteo.local') : rawUser;
+      var displayName = document.getElementById('newOpName').value.trim() || cleanUser;
+      var pass = document.getElementById('newOpPass').value;
+      var btn = document.getElementById('btnCreateOp');
+
+      if (!cleanUser || cleanUser.length < 2) {
+        showMgmtMsg('Escribe un usuario válido (mínimo 2 caracteres, sin espacios).', false);
+        return;
+      }
+      if (!pass || pass.length < 6) {
+        showMgmtMsg('La contraseña debe tener al menos 6 caracteres.', false);
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = 'Creando…';
+      var secAuth = getAdminAuth();
+      secAuth.createUserWithEmailAndPassword(email, pass)
+        .then(function (cred) {
+          var newUid = cred.user.uid;
+          return db.collection('operators').doc(newUid).set({
+            uid: newUid,
+            username: cleanUser,
+            email: email,
+            displayName: displayName,
+            active: true,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }).then(function () {
+            return secAuth.signOut().catch(function () {});
+          });
+        })
+        .then(function () {
+          btn.disabled = false;
+          btn.textContent = '+ Crear operador';
+          document.getElementById('createOpForm').reset();
+          showMgmtMsg('Operador creado: ' + cleanUser + ' (clave: ' + pass + '). Ya puede entrar solo con su usuario.', true);
+        })
+        .catch(function (err) {
+          btn.disabled = false;
+          btn.textContent = '+ Crear operador';
+          var m = 'No se pudo crear el operador.';
+          if (err && err.code === 'auth/email-already-in-use') m = 'Ese usuario ya existe. Usa otro nombre (ej. ' + cleanUser + '2).';
+          else if (err && err.code === 'auth/weak-password') m = 'Contraseña muy débil (mínimo 6 caracteres).';
+          else if (err && err.message) m = err.message;
+          showMgmtMsg(m, false);
+        });
+    });
+
+    document.getElementById('opDirList').addEventListener('click', function (e) {
+      var btn = e.target.closest('button[data-toggle-uid]');
+      if (!btn) return;
+      var uid = btn.getAttribute('data-toggle-uid');
+      var nextActive = btn.getAttribute('data-next-active') === 'true';
+      var opName = btn.getAttribute('data-op-name') || uid.slice(0, 6);
+      if (!nextActive && !confirm('¿Retirar acceso a "' + opName + '"? Dejará de poder contar o subir datos al instante.')) return;
+      db.collection('operators').doc(uid).set({
+        uid: uid,
+        active: nextActive,
+        displayName: opName,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true }).then(function () {
+        showMgmtMsg((nextActive ? 'Acceso reactivado para ' : 'Acceso retirado para ') + opName + '.', true);
+      }).catch(function (err) {
+        showMgmtMsg('Error actualizando estado: ' + (err.code || err.message), false);
+      });
     });
 
     setInterval(render, 20000);

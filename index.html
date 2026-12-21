@@ -999,8 +999,8 @@
       </div>
       <form id="proLoginForm">
         <div class="pro-field">
-          <label for="proLoginEmail">Correo / Usuario asignado</label>
-          <input type="email" id="proLoginEmail" placeholder="op01@conteopro.local" autocomplete="username" required />
+          <label for="proLoginEmail">Usuario (o correo)</label>
+          <input type="text" id="proLoginEmail" placeholder="Ej. diego o op01" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required />
         </div>
         <div class="pro-field">
           <label for="proLoginPass">Contraseña</label>
@@ -3988,6 +3988,18 @@
         if (syncQueue.length > 0) setTimeout(flushQueue, 400);
       }).catch(function (err) {
         console.warn('ProSync flush error:', err && err.code ? err.code : err);
+        if (err && err.code === 'permission-denied' && auth && auth.currentUser && auth.currentUser.uid !== SUPERVISOR_UID) {
+          db.collection('operators').doc(auth.currentUser.uid).get().then(function (snap) {
+            if (snap.exists && snap.data() && snap.data().active === false) {
+              currentProfile = null;
+              saveJson(K_PROFILE, null);
+              var errBox = document.getElementById('proLoginErr');
+              if (errBox) { errBox.textContent = 'Tu acceso fue retirado por el supervisor.'; errBox.style.display = 'block'; }
+              auth.signOut().catch(function () {});
+              updateUI();
+            }
+          }).catch(function () {});
+        }
         isFlushing = false;
         updateUI();
       });
@@ -4055,12 +4067,43 @@
         db = firebase.firestore();
         fbReady = true;
 
+        var unsubOpDoc = null;
         auth.onAuthStateChanged(function (user) {
+          if (unsubOpDoc) { try { unsubOpDoc(); } catch (e) {} unsubOpDoc = null; }
           if (user) {
+            var handleRevoked = function () {
+              currentProfile = null;
+              saveJson(K_PROFILE, null);
+              var errBox = document.getElementById('proLoginErr');
+              if (errBox) {
+                errBox.textContent = 'Tu acceso fue retirado por el supervisor.';
+                errBox.style.display = 'block';
+              }
+              updateUI();
+              auth.signOut().catch(function () {});
+            };
             var existingName = (currentProfile && currentProfile.uid === user.uid && currentProfile.name) ? currentProfile.name : (user.email ? user.email.split('@')[0] : 'Operador');
             currentProfile = { uid: user.uid, email: user.email || '', name: existingName };
             saveJson(K_PROFILE, currentProfile);
             updateUI();
+
+            if (user.uid !== SUPERVISOR_UID) {
+              unsubOpDoc = db.collection('operators').doc(user.uid).onSnapshot(function (snap) {
+                if (snap.exists) {
+                  var d = snap.data() || {};
+                  if (d.active === false) {
+                    handleRevoked();
+                    return;
+                  }
+                  if (d.displayName && currentProfile && currentProfile.uid === user.uid) {
+                    currentProfile.name = d.displayName;
+                    saveJson(K_PROFILE, currentProfile);
+                    updateUI();
+                  }
+                }
+              }, function () {});
+            }
+
             flushQueue();
             pushHeartbeat();
           } else {
@@ -4084,7 +4127,8 @@
     if (loginForm) {
       loginForm.addEventListener('submit', function (e) {
         e.preventDefault();
-        var email = document.getElementById('proLoginEmail').value.trim();
+        var rawUser = document.getElementById('proLoginEmail').value.trim().toLowerCase();
+        var email = (rawUser.indexOf('@') === -1) ? (rawUser.replace(/[^a-z0-9._-]/g, '') + '@conteo.local') : rawUser;
         var pass = document.getElementById('proLoginPass').value;
         var errBox = document.getElementById('proLoginErr');
         var btn = document.getElementById('proLoginBtn');
@@ -4107,7 +4151,7 @@
             btn.textContent = 'Ingresar al turno';
             var msg = 'No se pudo iniciar sesión. Verifica correo y contraseña.';
             if (err && (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found')) {
-              msg = 'Correo o contraseña incorrectos.';
+              msg = 'Usuario o contraseña incorrectos.';
             } else if (err && err.code === 'auth/network-request-failed') {
               msg = 'Sin conexión a internet.';
             } else if (err && err.code === 'auth/too-many-requests') {

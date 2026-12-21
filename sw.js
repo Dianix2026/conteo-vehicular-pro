@@ -1,4 +1,4 @@
-const CACHE_NAME = 'conteo-e02-pro-v3-0-r1';
+const CACHE_NAME = 'conteo-e02-pro-v3-2-r3';
 const APP_SHELL = [
   './',
   './index.html',
@@ -36,7 +36,6 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  // Nunca cachear tráfico de Firebase Auth/Firestore ni APIs externas
   if (url.origin !== self.location.origin) return;
 
   // HTML: network-first para que las actualizaciones en GitHub Pages lleguen solas
@@ -55,7 +54,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Assets estáticos: cache-first
   event.respondWith(
     caches.match(req).then((cached) => cached || fetch(req))
   );
