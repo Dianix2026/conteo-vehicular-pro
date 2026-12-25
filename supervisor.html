@@ -691,9 +691,9 @@
     <div class="auth-box">
       <h1>Supervisor PRO v4.2</h1>
       <p>Acceso restringido al supervisor del proyecto Conteo Vehicular E02.</p>
-      <form id="supLoginForm">
+      <form id="supLoginForm" novalidate>
         <div class="field">
-          <label for="supEmail">Correo de supervisor</label>
+          <label for="supEmail">Usuario del Supervisor</label>
           <input type="text" id="supEmail" placeholder="Ej. supervisor" required autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" />
         </div>
         <div class="field">
@@ -2177,9 +2177,39 @@
     } else if (auth) {
       document.getElementById('supLoginForm').addEventListener('submit', function (e) {
         e.preventDefault();
-        var err = document.getElementById('supErr'); err.style.display = 'none';
-        (function(){ var rawSup = document.getElementById('supEmail').value.trim().toLowerCase(); var supEmailFinal = (rawSup.indexOf('@') === -1) ? (rawSup.replace(/[^a-z0-9._-]/g, '') + '@conteo.com') : rawSup; return auth.signInWithEmailAndPassword(supEmailFinal, document.getElementById('supPass').value); })()
-          .catch(function () { err.textContent = 'Credenciales inválidas.'; err.style.display = 'block'; });
+        var err = document.getElementById('supErr');
+        err.style.display = 'none';
+        var rawSup = (document.getElementById('supEmail').value || '').trim().toLowerCase();
+        var passSup = document.getElementById('supPass').value || '';
+        if (!rawSup || !passSup) {
+          err.textContent = 'Ingresa tu usuario y contraseña.';
+          err.style.display = 'block';
+          return;
+        }
+        var supEmailFinal = (rawSup.indexOf('@') === -1)
+          ? (rawSup.replace(/[^a-z0-9._-]/g, '') + '@conteo.com')
+          : rawSup;
+        var btn = e.target.querySelector('button[type="submit"]');
+        if (btn) { btn.disabled = true; btn.textContent = 'Verificando…'; }
+        auth.signInWithEmailAndPassword(supEmailFinal, passSup)
+          .then(function (cred) {
+            if (btn) { btn.disabled = false; btn.textContent = 'Ingresar al panel'; }
+            if (cred && cred.user && cred.user.uid !== SUPERVISOR_UID) {
+              err.textContent = 'Esta cuenta no coincide con el Supervisor configurado (UID detectado: ' + cred.user.uid + ').';
+              err.style.display = 'block';
+              auth.signOut().catch(function () {});
+            }
+          })
+          .catch(function (ex) {
+            if (btn) { btn.disabled = false; btn.textContent = 'Ingresar al panel'; }
+            var code = (ex && ex.code) ? ex.code : '';
+            if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
+              err.textContent = 'Usuario o contraseña incorrectos (' + supEmailFinal + ').';
+            } else {
+              err.textContent = 'Error al ingresar (' + (code || (ex && ex.message) || 'desconocido') + ').';
+            }
+            err.style.display = 'block';
+          });
       });
       document.getElementById('btnSupLogout').addEventListener('click', function () { auth.signOut(); });
       auth.onAuthStateChanged(function (user) {
