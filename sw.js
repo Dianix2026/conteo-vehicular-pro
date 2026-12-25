@@ -1,4 +1,4 @@
-const CACHE_NAME = 'conteo-e02-pro-v4-4-r8';
+const CACHE_NAME = 'conteo-e02-pro-v4-4-r10';
 const APP_SHELL = [
   './',
   './index.html',
@@ -13,7 +13,7 @@ const APP_SHELL = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL))
+    caches.open(CACHE_NAME).then((cache) => Promise.all(APP_SHELL.map((u) => cache.add(u).catch(() => null))))
   );
   self.skipWaiting();
 });

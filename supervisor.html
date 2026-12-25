@@ -7,7 +7,7 @@
   <link rel="manifest" href="./manifest-supervisor.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-supervisor-192.png" />
   <link rel="apple-touch-icon" href="./icon-supervisor-192.png" />
-  <title>Supervisor PRO v4.4.8 — Conteo Vehicular E02</title>
+  <title>Supervisor PRO v4.4.10 — Conteo Vehicular E02</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <style>
@@ -955,7 +955,7 @@
   <!-- Login Supervisor -->
   <div class="auth-overlay" id="supAuthOverlay">
     <div class="auth-box">
-      <h1>Supervisor PRO v4.4.8</h1>
+      <h1>Supervisor PRO v4.4.10</h1>
       <p>Acceso restringido al supervisor del proyecto Conteo Vehicular E02.</p>
       <form id="supLoginForm" novalidate>
         <div class="field">
@@ -977,7 +977,7 @@
     <div class="brand">
       <span class="badge">E02 PRO</span>
       <div class="brand-txt">
-        <h2>Supervisor v4.4.8</h2>
+        <h2>Supervisor v4.4.10</h2>
         <small id="liveStatus">Esperando autenticación…</small>
       </div>
     </div>
@@ -2563,9 +2563,7 @@
       selectedCellKey = '';
       forcePartialExport = false;
       subscribeReportsForRange();
-      if (!IS_PREVIEW_MODE && db) {
-        db.collection('config').doc('shift').set({ shiftStartHour: shiftStartHour, updatedBy: SUPERVISOR_UID, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true }).catch(function () {});
-      }
+      // v4.4.10: filtro de lectura en Supervisión no escribe en config/shift
     });
 
     document.getElementById('shiftLockBanner').addEventListener('click', function (e) {
@@ -2687,14 +2685,24 @@
               if (st.nightLeadUid === uidD) { st.nightLeadUid = ''; changedSt = true; }
               if (st.emergencyReplaceUid === uidD) { st.emergencyReplaceUid = ''; changedSt = true; }
             });
-            if (changedSt && !IS_PREVIEW_MODE && db) {
-              db.collection('config').doc('shift').set({
-                stations: shiftAssign.stations || [],
-                titularDayUid: shiftAssign.titularDayUid || '',
-                titularNightUid: shiftAssign.titularNightUid || '',
-                updatedBy: SUPERVISOR_UID,
-                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-              }, { merge: true }).catch(function () {});
+            (shiftAssign.projects || []).forEach(function (pr) {
+              (pr.stations || []).forEach(function (st) {
+                if (st.dayLeadUid === uidD) { st.dayLeadUid = ''; changedSt = true; }
+                if (st.nightLeadUid === uidD) { st.nightLeadUid = ''; changedSt = true; }
+                if (st.emergencyReplaceUid === uidD) { st.emergencyReplaceUid = ''; changedSt = true; }
+              });
+            });
+            if (changedSt) {
+              if (typeof window.__v44PersistProjectsCloudSafe === 'function') {
+                window.__v44PersistProjectsCloudSafe();
+              } else if (!IS_PREVIEW_MODE && db) {
+                db.collection('config').doc('shift').set({
+                  stations: shiftAssign.stations || [],
+                  projects: shiftAssign.projects || [],
+                  updatedBy: SUPERVISOR_UID,
+                  updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                }, { merge: true }).catch(function () {});
+              }
             }
           }
         } catch (ex) {}
@@ -4685,6 +4693,8 @@ initProjects();
         }
       }
 
+      window.__v44PersistProjectsCloudSafe = persistProjectsCloudSafe;
+
       // Reemplazar persistStationsCloud para garantizar aislamiento total de campo
       if (typeof persistStationsCloud === 'function') {
         persistStationsCloud = function () {
@@ -5383,6 +5393,26 @@ initProjects();
           showInlineMsg('wizFeedback', 'La fecha de fin no puede ser anterior a la de inicio.', true);
           return;
         }
+        var eParts = ed.split('-');
+        var eMsCheck = new Date(parseInt(eParts[0], 10), parseInt(eParts[1], 10) - 1, parseInt(eParts[2], 10), 23, 59, 59, 999).getTime();
+        var nmLow = nm.toLowerCase();
+        var existingList = shiftAssign.projects || [];
+        for (var ei = 0; ei < existingList.length; ei++) {
+          var ep = existingList[ei];
+          if (!ep) continue;
+          if ((ep.name || '').trim().toLowerCase() === nmLow) {
+            showInlineMsg('wizFeedback', 'Ya existe un proyecto llamado "' + ep.name + '". Usa un nombre distinto para evitar duplicados.', true);
+            return;
+          }
+          var epStartH = (typeof ep.startHour === 'number') ? ep.startHour : (typeof ep.shiftStartHour === 'number' ? ep.shiftStartHour : 6);
+          var epStartMs = parseLocalIsoStartMs(ep.startDate, epStartH);
+          var epEndParts = (ep.endDate || ep.startDate || '').split('-');
+          var epEndMs = epEndParts.length === 3 ? new Date(parseInt(epEndParts[0], 10), parseInt(epEndParts[1], 10) - 1, parseInt(epEndParts[2], 10), 23, 59, 59, 999).getTime() : null;
+          if (epStartMs !== null && epEndMs !== null && sMsCheck <= epEndMs && eMsCheck >= epStartMs) {
+            showInlineMsg('wizFeedback', 'Las fechas se cruzan con el proyecto "' + ep.name + '" (' + ep.startDate + ' → ' + ep.endDate + '). Elige fechas que no se superpongan.', true);
+            return;
+          }
+        }
         if (!wizDraft.stations || !wizDraft.stations.length) {
           showInlineMsg('wizFeedback', 'Agrega al menos un punto de conteo.', true);
           return;
@@ -5536,15 +5566,35 @@ initProjects();
         });
       });
 
-      // Escuchar proyectos desde Firestore en vivo (modo produccion)
+      // Escuchar proyectos desde Firestore en vivo (modo produccion, incluyendo lista vacia [])
       if (!isPrevV44 && db) {
         db.collection('config').doc('shift').onSnapshot(function (snap) {
           if (snap.exists && snap.data()) {
             var d = snap.data();
-            if (Array.isArray(d.projects) && d.projects.length) {
+            if (Array.isArray(d.projects)) {
               shiftAssign.projects = d.projects;
-              renderLevel0UI();
-              syncAllStationSelectorsToLevel0();
+              if (!d.projects.length) {
+                v44ViewedProjectId = '';
+                shiftAssign.activeProjectId = '';
+                shiftAssign.activeProjectName = '';
+                shiftAssign.projectStartDate = '';
+                shiftAssign.projectEndDate = '';
+                shiftAssign.stations = [];
+                try { localStorage.setItem(K_V44_PROJECTS, JSON.stringify({ viewedProjectId: '', projects: [] })); } catch (e) {}
+                if (typeof saveShiftAssignLocal === 'function') saveShiftAssignLocal();
+                renderLevel0UI();
+                if (typeof renderStationsManager === 'function') renderStationsManager();
+                render();
+              } else {
+                var stillExists = d.projects.some(function (p) { return p.id === v44ViewedProjectId; });
+                if (!stillExists) {
+                  var pick = getLiveFieldProject() || d.projects[0];
+                  if (pick) loadViewedProjectIntoUI(pick.id, true);
+                } else {
+                  renderLevel0UI();
+                  syncAllStationSelectorsToLevel0();
+                }
+              }
             }
           }
         }, function () {});

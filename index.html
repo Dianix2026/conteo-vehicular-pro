@@ -5137,8 +5137,66 @@
       var K_ACK_NOTICES = 'conteo_op_v42_ack_notices';
       var todayIsoInit = (function () { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); })();
       var endIsoInit = (function () { var d = new Date(Date.now() + 6*86400000); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); })();
-      var projectWindow = { startDate: todayIsoInit, endDate: endIsoInit };
-      var projectMeta = { id: 'proj_tacna_dic', name: isPrev ? 'Tacna PE-1S — Dic 2026' : 'Proyecto Activo' };
+      var projectWindow = { startDate: isPrev ? todayIsoInit : '', endDate: isPrev ? endIsoInit : '', startMs: 0 };
+      var projectMeta = { id: isPrev ? 'proj_tacna_dic' : '', name: isPrev ? 'Tacna PE-1S — Dic 2026' : 'Sin proyecto activo' };
+      var K_V44_CLOUD_PROJECTS = 'conteo_v44_cloud_projects';
+      var cloudProjectsV44 = null;
+      if (!isPrev) {
+        try {
+          var rawCP = localStorage.getItem(K_V44_CLOUD_PROJECTS);
+          if (rawCP !== null) { var parsedCP = JSON.parse(rawCP); if (Array.isArray(parsedCP)) cloudProjectsV44 = parsedCP; }
+        } catch (e) {}
+      }
+      function parseIsoStartMsIdx(isoStr, hourNum) {
+        if (!isoStr || typeof isoStr !== 'string') return null;
+        var p = isoStr.split('-'); if (p.length !== 3) return null;
+        var y = parseInt(p[0], 10), m = parseInt(p[1], 10), d = parseInt(p[2], 10);
+        if (isNaN(y) || isNaN(m) || isNaN(d)) return null;
+        var h = (typeof hourNum === 'number' && !isNaN(hourNum)) ? hourNum : 0;
+        return new Date(y, m - 1, d, h, 0, 0, 0).getTime();
+      }
+      function parseIsoEndMsIdx(isoStr) {
+        if (!isoStr || typeof isoStr !== 'string') return null;
+        var p = isoStr.split('-'); if (p.length !== 3) return null;
+        var y = parseInt(p[0], 10), m = parseInt(p[1], 10), d = parseInt(p[2], 10);
+        if (isNaN(y) || isNaN(m) || isNaN(d)) return null;
+        return new Date(y, m - 1, d, 23, 59, 59, 999).getTime();
+      }
+      function resolveAutonomousProjectV44() {
+        if (!Array.isArray(cloudProjectsV44)) return;
+        var nowMs = Date.now();
+        var activeP = null;
+        for (var i = 0; i < cloudProjectsV44.length; i++) {
+          var pr = cloudProjectsV44[i];
+          if (!pr || !pr.startDate) continue;
+          var sH = (typeof pr.startHour === 'number') ? pr.startHour : (typeof pr.shiftStartHour === 'number' ? pr.shiftStartHour : 6);
+          var sMs = parseIsoStartMsIdx(pr.startDate, sH);
+          var eMs = parseIsoEndMsIdx(pr.endDate || pr.startDate);
+          if (sMs !== null && eMs !== null && nowMs >= sMs && nowMs <= eMs) {
+            activeP = { proj: pr, sMs: sMs }; break;
+          }
+        }
+        if (activeP) {
+          var ap = activeP.proj;
+          projectMeta = { id: ap.id || '', name: ap.name || 'Proyecto Activo' };
+          projectWindow = { startDate: ap.startDate || '', endDate: ap.endDate || ap.startDate || '', startMs: activeP.sMs };
+          if (typeof ap.shiftStartHour === 'number') shiftStartHourSync = ap.shiftStartHour;
+          stations = Array.isArray(ap.stations) ? ap.stations : [];
+          try { localStorage.setItem(K_STATIONS, JSON.stringify(stations)); } catch (e) {}
+          if (Array.isArray(ap.columnGroups) && ap.columnGroups.length && window.__ConteoBridge && window.__ConteoBridge.applyProjectColumnGroups) {
+            window.__ConteoBridge.applyProjectColumnGroups(ap.columnGroups);
+          }
+        } else {
+          projectMeta = { id: '', name: 'Sin proyecto activo' };
+          projectWindow = { startDate: '', endDate: '', startMs: 0 };
+          stations = [];
+          try { localStorage.removeItem(K_STATIONS); } catch (e) {}
+        }
+        if (typeof syncAssignmentUI === 'function') syncAssignmentUI();
+        if (typeof handleOfficialStateTransition === 'function') handleOfficialStateTransition();
+      }
+      if (!isPrev && Array.isArray(cloudProjectsV44)) { setTimeout(resolveAutonomousProjectV44, 0); }
+      setInterval(function () { if (!isPrev && Array.isArray(cloudProjectsV44)) resolveAutonomousProjectV44(); }, 30000);
       var noticesList = isPrev ? [{
         id: 'demo_start_1',
         type: 'INICIO_PROYECTO',
@@ -5203,6 +5261,8 @@
         if (!res.assigned) {
           return { official: false, reason: 'OFF_SHIFT', res: res };
         }
+        if (!projectMeta.id) { return { official: false, reason: 'NO_PROJECT', res: res }; }
+        if (projectWindow.startMs && Date.now() < projectWindow.startMs) { return { official: false, reason: 'BEFORE_PROJECT', res: res }; }
         if (projectWindow.startDate && tdNow < projectWindow.startDate) {
           return { official: false, reason: 'BEFORE_PROJECT', res: res };
         }
@@ -5326,11 +5386,22 @@
                 if (snap.exists && snap.data()) {
                   var d = snap.data();
                   if (typeof d.shiftStartHour === 'number') shiftStartHourSync = d.shiftStartHour;
-                  if (d.activeProjectId || d.activeProjectName) {
-                    projectMeta = { id: d.activeProjectId || projectMeta.id, name: d.activeProjectName || projectMeta.name };
+                  if (Array.isArray(d.projects)) {
+                    cloudProjectsV44 = d.projects;
+                    try { localStorage.setItem(K_V44_CLOUD_PROJECTS, JSON.stringify(d.projects)); } catch (e) {}
+                    if (Array.isArray(d.notices)) noticesList = d.notices;
+                    resolveAutonomousProjectV44();
+                    return;
                   }
-                  if (d.projectStartDate || d.projectEndDate) {
-                    projectWindow = { startDate: d.projectStartDate || projectWindow.startDate, endDate: d.projectEndDate || projectWindow.endDate };
+                  if (typeof d.activeProjectId === 'string') {
+                    projectMeta = { id: d.activeProjectId, name: d.activeProjectName || (d.activeProjectId ? 'Proyecto Activo' : 'Sin proyecto activo') };
+                  }
+                  if (typeof d.projectStartDate === 'string' || typeof d.projectEndDate === 'string') {
+                    projectWindow = { startDate: d.projectStartDate || '', endDate: d.projectEndDate || '', startMs: 0 };
+                  }
+                  if (Array.isArray(d.stations) && d.stations.length === 0) {
+                    stations = [];
+                    try { localStorage.removeItem(K_STATIONS); } catch (e) {}
                   }
                   if (Array.isArray(d.columnGroups) && d.columnGroups.length && window.__ConteoBridge && window.__ConteoBridge.applyProjectColumnGroups) {
                     window.__ConteoBridge.applyProjectColumnGroups(d.columnGroups);
