@@ -927,6 +927,16 @@
             <input type="date" id="v44NewProjEnd" />
           </div>
         </div>
+        <div>
+          <label style="font-size:10px;color:#cbd5e1;font-weight:800;display:block;margin-bottom:2px;">⏰ Turno / Hora de Inicio (siempre futuro)</label>
+          <select id="v44NewProjStartShift" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid #334155;background:#020617;color:#f8fafc;font-size:12px;font-weight:700;">
+            <option value="6">☀️ 06:00 — Turno Día (06:00–18:00)</option>
+            <option value="18">🌙 18:00 — Turno Noche (18:00–06:00)</option>
+            <option value="7">☀️ 07:00 — Turno Día (07:00–19:00)</option>
+            <option value="19">🌙 19:00 — Turno Noche (19:00–07:00)</option>
+            <option value="0">🕛 00:00 — Inicio medianoche (00:00)</option>
+          </select>
+        </div>
         <div style="display:flex;gap:8px;justify-content:flex-end;">
           <button type="button" class="btn btn-sm" id="btnV44CancelProj">Cancelar</button>
           <button type="button" class="btn btn-primary btn-sm" id="btnV44ConfirmProj">Crear proyecto</button>
@@ -4144,8 +4154,9 @@
       function getProjectLifecycle(p) {
         if (!p) return { code: 'empty', cls: 'st-done', emoji: '⚪', label: '⚪ Sin proyectos' };
         var sh = (typeof p.shiftStartHour === 'number' && !isNaN(p.shiftStartHour)) ? p.shiftStartHour : 6;
+        var startH = (typeof p.startHour === 'number' && !isNaN(p.startHour)) ? p.startHour : sh;
         var nowMs = Date.now();
-        var sMs = parseLocalIsoStartMs(p.startDate, sh);
+        var sMs = parseLocalIsoStartMs(p.startDate, startH);
         var eBase = parseLocalIsoStartMs(p.endDate, sh);
         var eMs = (eBase !== null) ? (eBase + 86400000) : null;
         if (sMs !== null && nowMs < sMs) return { code: 'pending', cls: 'st-pending', emoji: '🟡', label: '🟡 Pendiente · Editable' };
@@ -4614,7 +4625,8 @@ initProjects();
             if (emgForm) emgForm.classList.remove('open');
           } else if (st.code === 'pending') {
             banner.className = 'v44-seal-banner seal-pending';
-            txt.innerHTML = '<strong>🟡 Proyecto Pendiente (Editable)</strong> — Configurable hasta su inicio automático el ' + esc(fmtShortV44(p.startDate)) + ' a las ' + String(p.shiftStartHour || 6).padStart(2, '0') + ':00.';
+            var dispStartH = (typeof p.startHour === 'number' && !isNaN(p.startHour)) ? p.startHour : (typeof p.shiftStartHour === 'number' ? p.shiftStartHour : 6);
+            txt.innerHTML = '<strong>🟡 Proyecto Pendiente (Editable)</strong> — Configurable hasta su inicio automático el ' + esc(fmtShortV44(p.startDate)) + ' a las ' + String(dispStartH).padStart(2, '0') + ':00.';
             if (btnUnlock) btnUnlock.style.display = 'none';
             if (btnRelock) btnRelock.style.display = 'none';
             if (emgForm) emgForm.classList.remove('open');
@@ -4830,7 +4842,16 @@ initProjects();
         var tdIso = todayIsoV44();
         var sd = (document.getElementById('v44NewProjStart') || {}).value || addDaysIsoV44(1);
         var ed = (document.getElementById('v44NewProjEnd') || {}).value || addDaysIsoV44(7);
+        var startShiftEl = document.getElementById('v44NewProjStartShift');
+        var startH = startShiftEl ? parseInt(startShiftEl.value, 10) : 6;
+        if (isNaN(startH)) startH = 6;
+        var baseShiftH = (startH >= 12) ? (startH - 12) : startH;
         if (sd < tdIso) { showInlineMsg('v44ProjFeedback', 'No se pueden crear proyectos con fechas pasadas (debe ser desde hoy hacia adelante).', true); return; }
+        var sMsCheck = parseLocalIsoStartMs(sd, startH);
+        if (sMsCheck === null || sMsCheck <= Date.now()) {
+          showInlineMsg('v44ProjFeedback', 'Esa fecha y hora de inicio ya pasó. Si empieza hoy, elige Turno Noche (18:00) o una fecha futura.', true);
+          return;
+        }
         if (ed < sd) { showInlineMsg('v44ProjFeedback', 'La fecha de fin no puede ser anterior a la de inicio.', true); return; }
         syncWorkspaceIntoViewedProject();
         var pid = 'proj_' + Date.now().toString(36);
@@ -4839,7 +4860,8 @@ initProjects();
           name: nm,
           startDate: sd,
           endDate: ed,
-          shiftStartHour: 6,
+          startHour: startH,
+          shiftStartHour: baseShiftH,
           stations: [
             { id: 'P1', name: nm + ' — Punto 1', ref: '', color: '#38bdf8', dayLeadUid: '', nightLeadUid: '', emergencyReplaceUid: '', hasAltRoad: false, dir1: 'S', dir2: 'E', dir3: 'S Alt', dir4: 'E Alt' }
           ],

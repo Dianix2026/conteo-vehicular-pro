@@ -1418,7 +1418,7 @@
       </div>
       <div class="hour-controls">
         <span class="clock-badge" id="clockBadge" title="Cierre automático al llegar a :00">--:--</span>
-        <button type="button" class="hour-pill" id="btnOpenHour" title="Cambiar franja horaria">
+        <button type="button" class="hour-pill" id="btnOpenHour" style="display:none !important;" disabled aria-hidden="true">
           <span id="activeHourLabel">08:00 a 09:00</span> ▾
         </button>
       </div>
@@ -2877,7 +2877,7 @@
         selectEl.innerHTML = html;
       }
 
-      document.getElementById('btnOpenHour').addEventListener('click', function () {
+      document.getElementById('btnOpenHour').addEventListener('click', function () { return; // Deshabilitado: cierre automatico a :00
         var dSel = document.getElementById('directDateSelect');
         dSel.innerHTML = buildDateOptionsHtml(state.viewDate || state.liveDate);
         populateHourSelect(document.getElementById('directHourSelect'), state.viewHourIdx, dSel.value);

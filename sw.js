@@ -1,4 +1,4 @@
-const CACHE_NAME = 'conteo-e02-pro-v4-4-r5';
+const CACHE_NAME = 'conteo-e02-pro-v4-4-r6';
 const APP_SHELL = [
   './',
   './index.html',
