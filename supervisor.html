@@ -4133,12 +4133,23 @@
         el._v44T = setTimeout(function () { el.className = 'v43-inline-msg'; }, 4800);
       }
 
-      // Estado del ciclo de vida: PENDIENTE | ACTIVO | FINALIZADO
+      function parseLocalIsoStartMs(iso, hourNum) {
+        if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
+        var parts = iso.split('-');
+        var h = (typeof hourNum === 'number' && !isNaN(hourNum)) ? hourNum : 6;
+        return new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]), h, 0, 0, 0).getTime();
+      }
+
+      // Estado del ciclo de vida automatico por fecha+hora de turno: SIN PROYECTO | PENDIENTE | ACTIVO | FINALIZADO
       function getProjectLifecycle(p) {
-        var td = todayIsoV44();
-        if (!p) return { code: 'pending', cls: 'st-pending', emoji: '🟡', label: '🟡 Pendiente · Editable' };
-        if (p.startDate && td < p.startDate) return { code: 'pending', cls: 'st-pending', emoji: '🟡', label: '🟡 Pendiente · Editable' };
-        if (p.endDate && td > p.endDate) return { code: 'done', cls: 'st-done', emoji: '🏁', label: '🏁 Finalizado · Solo lectura' };
+        if (!p) return { code: 'empty', cls: 'st-done', emoji: '⚪', label: '⚪ Sin proyectos' };
+        var sh = (typeof p.shiftStartHour === 'number' && !isNaN(p.shiftStartHour)) ? p.shiftStartHour : 6;
+        var nowMs = Date.now();
+        var sMs = parseLocalIsoStartMs(p.startDate, sh);
+        var eBase = parseLocalIsoStartMs(p.endDate, sh);
+        var eMs = (eBase !== null) ? (eBase + 86400000) : null;
+        if (sMs !== null && nowMs < sMs) return { code: 'pending', cls: 'st-pending', emoji: '🟡', label: '🟡 Pendiente · Editable' };
+        if (eMs !== null && nowMs >= eMs) return { code: 'done', cls: 'st-done', emoji: '🏁', label: '🏁 Finalizado · Solo lectura' };
         return { code: 'active', cls: 'st-active', emoji: '🟢', label: '🟢 Activo · Sellado 🔒' };
       }
 
@@ -4194,11 +4205,14 @@ initProjects();
           }
         });
       }
-        return (shiftAssign.projects || []).find(function (p) { return p.id === v44ViewedProjectId; }) || getLiveFieldProject() || shiftAssign.projects[0];
+        var list = Array.isArray(shiftAssign.projects) ? shiftAssign.projects : [];
+        if (!list.length) return null;
+        return list.find(function (p) { return p.id === v44ViewedProjectId; }) || getLiveFieldProject() || list[0] || null;
       }
 
       function initProjects() {
-        if (isPrevV44 && (!Array.isArray(shiftAssign.projects) || !shiftAssign.projects.length)) {
+        if (!Array.isArray(shiftAssign.projects)) shiftAssign.projects = [];
+        if (isPrevV44 && !shiftAssign.projects.length) {
           try {
             var raw = localStorage.getItem(K_V44_PROJECTS);
             if (raw) {
@@ -4210,10 +4224,11 @@ initProjects();
             }
           } catch (e) {}
         }
-        if (!Array.isArray(shiftAssign.projects) || !shiftAssign.projects.length) {
+        // En produccion real NUNCA se inventa un "Proyecto Principal": si no hay proyectos en Firestore, queda vacio hasta crear el primero.
+        if (!shiftAssign.projects.length && isPrevV44) {
           var pActive = {
             id: shiftAssign.activeProjectId || 'proj_tacna_dic',
-            name: shiftAssign.activeProjectName || (isPrevV44 ? 'Tacna PE-1S — Dic 2026' : 'Proyecto Principal'),
+            name: shiftAssign.activeProjectName || 'Tacna PE-1S — Dic 2026',
             startDate: shiftAssign.projectStartDate || todayIsoV44(),
             endDate: shiftAssign.projectEndDate || addDaysIsoV44(6),
             shiftStartHour: (typeof shiftStartHour === 'number' ? shiftStartHour : 6),
@@ -4221,30 +4236,32 @@ initProjects();
             emergencyLog: []
           };
           shiftAssign.projects = [pActive];
-          if (isPrevV44) {
-            shiftAssign.projects.push({
-              id: 'proj_moquegua_ene',
-              name: 'Moquegua Sur — Ene 2027',
-              startDate: addDaysIsoV44(10),
-              endDate: addDaysIsoV44(16),
-              shiftStartHour: 6,
-              stations: [
-                { id: 'P1', name: 'Panamericana Sur Km 1140', ref: '-17.193400, -70.935600', color: '#f59e0b', dayLeadUid: 'op2', nightLeadUid: 'op4', emergencyReplaceUid: '', hasAltRoad: false, dir1: 'S', dir2: 'E', dir3: 'S Alt', dir4: 'E Alt' }
-              ],
-              emergencyLog: []
-            });
-            shiftAssign.projects.push({
-              id: 'proj_arequipa_nov',
-              name: 'Arequipa Norte — Nov 2026',
-              startDate: addDaysIsoV44(-35),
-              endDate: addDaysIsoV44(-29),
-              shiftStartHour: 6,
-              stations: [
-                { id: 'P1', name: 'Variante de Uchumayo Km 4', ref: '-16.418800, -71.563200', color: '#a78bfa', dayLeadUid: 'op1', nightLeadUid: 'op3', emergencyReplaceUid: '', hasAltRoad: false, dir1: 'S', dir2: 'E', dir3: 'S Alt', dir4: 'E Alt' }
-              ],
-              emergencyLog: []
-            });
-          }
+          shiftAssign.projects.push({
+            id: 'proj_moquegua_ene',
+            name: 'Moquegua Sur — Ene 2027',
+            startDate: addDaysIsoV44(10),
+            endDate: addDaysIsoV44(16),
+            shiftStartHour: 6,
+            stations: [
+              { id: 'P1', name: 'Panamericana Sur Km 1140', ref: '-17.193400, -70.935600', color: '#f59e0b', dayLeadUid: 'op2', nightLeadUid: 'op4', emergencyReplaceUid: '', hasAltRoad: false, dir1: 'S', dir2: 'E', dir3: 'S Alt', dir4: 'E Alt' }
+            ],
+            emergencyLog: []
+          });
+          shiftAssign.projects.push({
+            id: 'proj_arequipa_nov',
+            name: 'Arequipa Norte — Nov 2026',
+            startDate: addDaysIsoV44(-35),
+            endDate: addDaysIsoV44(-29),
+            shiftStartHour: 6,
+            stations: [
+              { id: 'P1', name: 'Variante de Uchumayo Km 4', ref: '-16.418800, -71.563200', color: '#a78bfa', dayLeadUid: 'op1', nightLeadUid: 'op3', emergencyReplaceUid: '', hasAltRoad: false, dir1: 'S', dir2: 'E', dir3: 'S Alt', dir4: 'E Alt' }
+            ],
+            emergencyLog: []
+          });
+        }
+        if (!shiftAssign.projects.length) {
+          v44ViewedProjectId = '';
+          return;
         }
         if (!v44ViewedProjectId || !shiftAssign.projects.some(function (p) { return p.id === v44ViewedProjectId; })) {
           var liveP = getLiveFieldProject();
@@ -4470,8 +4487,9 @@ initProjects();
         if (isProjectEditable(p)) {
           var pStartEl = document.getElementById('cfgProjectStart');
           var pEndEl = document.getElementById('cfgProjectEnd');
-          if (pStartEl && pStartEl.value) shiftAssign.projectStartDate = pStartEl.value;
-          if (pEndEl && pEndEl.value) shiftAssign.projectEndDate = pEndEl.value;
+          var tdIsoW = todayIsoV44();
+          if (pStartEl && pStartEl.value && pStartEl.value >= tdIsoW) shiftAssign.projectStartDate = pStartEl.value;
+          if (pEndEl && pEndEl.value && (!shiftAssign.projectStartDate || pEndEl.value >= shiftAssign.projectStartDate)) shiftAssign.projectEndDate = pEndEl.value;
           p.startDate = shiftAssign.projectStartDate || p.startDate;
           p.endDate = shiftAssign.projectEndDate || p.endDate;
           p.shiftStartHour = (typeof shiftStartHour === 'number' ? shiftStartHour : p.shiftStartHour);
@@ -4496,8 +4514,8 @@ initProjects();
             projects: shiftAssign.projects
           }));
         } catch (e) {}
-        if (!isPrevV44 && db && liveField) {
-          db.collection('config').doc('shift').set({
+        if (!isPrevV44 && db) {
+          var payload = liveField ? {
             activeProjectId: liveField.id,
             activeProjectName: liveField.name,
             projectStartDate: liveField.startDate || todayIsoV44(),
@@ -4506,10 +4524,21 @@ initProjects();
             stations: liveField.stations || [],
             columnGroups: liveField.columnGroups || getDefaultColumnGroupsV44(),
             notices: shiftAssign.notices || [],
-            projects: shiftAssign.projects,
+            projects: shiftAssign.projects || [],
             updatedBy: SUPERVISOR_UID,
             updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-          }, { merge: true }).catch(function () {});
+          } : {
+            activeProjectId: '',
+            activeProjectName: '',
+            projectStartDate: '',
+            projectEndDate: '',
+            stations: [],
+            notices: shiftAssign.notices || [],
+            projects: [],
+            updatedBy: SUPERVISOR_UID,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          };
+          db.collection('config').doc('shift').set(payload, { merge: true }).catch(function () {});
         }
       }
 
@@ -4558,11 +4587,17 @@ initProjects();
 
       function applySealingToOperadoresUI() {
         var p = getViewedProject();
-        if (!p) return;
         var st = getProjectLifecycle(p);
         var editable = isProjectEditable(p);
-        var isDone = (st.code === 'done');
-        var isEmgOpen = (st.code === 'active' && v44EmgUnlockedId === p.id);
+        var isEmpty = (!p || st.code === 'empty');
+        var isDone = (st.code === 'done' || isEmpty);
+        var isEmgOpen = (!!p && st.code === 'active' && v44EmgUnlockedId === p.id);
+
+        var tdIso = todayIsoV44();
+        var pStartEl = document.getElementById('cfgProjectStart');
+        var pEndEl = document.getElementById('cfgProjectEnd');
+        if (pStartEl) pStartEl.min = tdIso;
+        if (pEndEl) pEndEl.min = tdIso;
 
         // Banner de sellado en Operadores
         var banner = document.getElementById('v44SealBanner');
@@ -4571,9 +4606,15 @@ initProjects();
         var btnRelock = document.getElementById('btnV44EmgRelock');
         var emgForm = document.getElementById('v44EmgForm');
         if (banner && txt) {
-          if (st.code === 'pending') {
+          if (isEmpty) {
+            banner.className = 'v44-seal-banner seal-done';
+            txt.innerHTML = '<strong>⚪ Sin proyectos creados</strong> — Pulsa <strong>+ Nuevo</strong> arriba para crear tu primer proyecto (desde hoy hacia adelante).';
+            if (btnUnlock) btnUnlock.style.display = 'none';
+            if (btnRelock) btnRelock.style.display = 'none';
+            if (emgForm) emgForm.classList.remove('open');
+          } else if (st.code === 'pending') {
             banner.className = 'v44-seal-banner seal-pending';
-            txt.innerHTML = '<strong>🟡 Proyecto Pendiente (Editable)</strong> — Prepara fechas, mapa satelital, puntos y titulares antes del inicio (' + esc(fmtShortV44(p.startDate)) + ').';
+            txt.innerHTML = '<strong>🟡 Proyecto Pendiente (Editable)</strong> — Configurable hasta su inicio automático el ' + esc(fmtShortV44(p.startDate)) + ' a las ' + String(p.shiftStartHour || 6).padStart(2, '0') + ':00.';
             if (btnUnlock) btnUnlock.style.display = 'none';
             if (btnRelock) btnRelock.style.display = 'none';
             if (emgForm) emgForm.classList.remove('open');
@@ -4632,7 +4673,7 @@ initProjects();
         initProjects();
         var vp = getViewedProject();
         var st = getProjectLifecycle(vp);
-        var isEmgOpen = (st.code === 'active' && v44EmgUnlockedId === vp.id);
+        var isEmgOpen = (!!vp && st.code === 'active' && v44EmgUnlockedId === vp.id);
         var liveField = getLiveFieldProject();
 
         var badge = document.getElementById('v44ProjStatusBadge');
@@ -4648,23 +4689,28 @@ initProjects();
 
         var sel = document.getElementById('v44ProjectSelect');
         if (sel) {
-          sel.innerHTML = shiftAssign.projects.map(function (p) {
-            var ps = getProjectLifecycle(p);
-            return '<option value="' + esc(p.id) + '">' + ps.emoji + ' ' + esc(p.name) + ' (' + fmtShortV44(p.startDate) + '→' + fmtShortV44(p.endDate) + ')</option>';
-          }).join('');
-          sel.value = vp.id;
+          if (!shiftAssign.projects.length || !vp) {
+            sel.innerHTML = '<option value="">⚪ Sin proyectos aún — crea el primero con + Nuevo</option>';
+            sel.value = '';
+          } else {
+            sel.innerHTML = shiftAssign.projects.map(function (p) {
+              var ps = getProjectLifecycle(p);
+              return '<option value="' + esc(p.id) + '">' + ps.emoji + ' ' + esc(p.name) + ' (' + fmtShortV44(p.startDate) + '→' + fmtShortV44(p.endDate) + ')</option>';
+            }).join('');
+            sel.value = vp.id;
+          }
         }
 
         // Solo se permite borrar un proyecto PENDIENTE (nunca un Activo ni Finalizado)
         var delBtn = document.getElementById('btnV44DelProject');
         if (delBtn) {
-          delBtn.style.display = (st.code === 'pending' && shiftAssign.projects.length > 1) ? 'inline-flex' : 'none';
+          delBtn.style.display = (!!vp && st.code === 'pending') ? 'inline-flex' : 'none';
         }
 
         // Aviso de aislamiento cuando se visualiza un proyecto distinto al que esta operando en campo
         var liveNote = document.getElementById('v44FieldLiveNote');
         if (liveNote) {
-          if (liveField && liveField.id !== vp.id && getProjectLifecycle(liveField).code === 'active') {
+          if (liveField && vp && liveField.id !== vp.id && getProjectLifecycle(liveField).code === 'active') {
             liveNote.textContent = '📡 Operando en campo ahora: ' + liveField.name + ' (tus cambios aquí no interrumpen a los operarios).';
             liveNote.classList.add('show');
           } else {
@@ -4675,8 +4721,8 @@ initProjects();
         // Actualizar pill de solo lectura en Tab Exportar
         var expNm = document.getElementById('v44ExportProjName');
         var expTag = document.getElementById('v44ExportProjTag');
-        if (expNm) expNm.textContent = vp.name + ' (' + fmtShortV44(vp.startDate) + '→' + fmtShortV44(vp.endDate) + ')';
-        if (expTag) expTag.textContent = st.emoji + ' ' + (st.code === 'active' ? 'Activo' : (st.code === 'pending' ? 'Pendiente' : 'Finalizado'));
+        if (expNm) expNm.textContent = vp ? (vp.name + ' (' + fmtShortV44(vp.startDate) + '→' + fmtShortV44(vp.endDate) + ')') : 'Sin proyectos creados';
+        if (expTag) expTag.textContent = st.emoji + ' ' + (st.code === 'active' ? 'Activo' : (st.code === 'pending' ? 'Pendiente' : (st.code === 'empty' ? 'Vacío' : 'Finalizado')));
 
         applySealingToOperadoresUI();
       }
@@ -4768,11 +4814,11 @@ initProjects();
       if (btnNewP) btnNewP.addEventListener('click', function () {
         if (!newForm) return;
         newForm.classList.toggle('open');
+        var tdIso = todayIsoV44();
         var sEl = document.getElementById('v44NewProjStart');
         var eEl = document.getElementById('v44NewProjEnd');
-        // Por defecto sugiere fecha futura (+3 dias) para crearlo como Pendiente editable
-        if (sEl && !sEl.value) sEl.value = addDaysIsoV44(3);
-        if (eEl && !eEl.value) eEl.value = addDaysIsoV44(9);
+        if (sEl) { sEl.min = tdIso; if (!sEl.value || sEl.value < tdIso) sEl.value = addDaysIsoV44(1); }
+        if (eEl) { eEl.min = tdIso; if (!eEl.value || eEl.value < tdIso) eEl.value = addDaysIsoV44(7); }
       });
       var btnCanP = document.getElementById('btnV44CancelProj');
       if (btnCanP) btnCanP.addEventListener('click', function () { if (newForm) newForm.classList.remove('open'); });
@@ -4781,8 +4827,10 @@ initProjects();
       if (btnConfP) btnConfP.addEventListener('click', function () {
         var nm = ((document.getElementById('v44NewProjName') || {}).value || '').trim();
         if (!nm) { showInlineMsg('v44ProjFeedback', 'Escribe un nombre para el proyecto.', true); return; }
-        var sd = (document.getElementById('v44NewProjStart') || {}).value || addDaysIsoV44(3);
-        var ed = (document.getElementById('v44NewProjEnd') || {}).value || addDaysIsoV44(9);
+        var tdIso = todayIsoV44();
+        var sd = (document.getElementById('v44NewProjStart') || {}).value || addDaysIsoV44(1);
+        var ed = (document.getElementById('v44NewProjEnd') || {}).value || addDaysIsoV44(7);
+        if (sd < tdIso) { showInlineMsg('v44ProjFeedback', 'No se pueden crear proyectos con fechas pasadas (debe ser desde hoy hacia adelante).', true); return; }
         if (ed < sd) { showInlineMsg('v44ProjFeedback', 'La fecha de fin no puede ser anterior a la de inicio.', true); return; }
         syncWorkspaceIntoViewedProject();
         var pid = 'proj_' + Date.now().toString(36);
@@ -4808,7 +4856,7 @@ initProjects();
       var btnDelP = document.getElementById('btnV44DelProject');
       if (btnDelP) btnDelP.addEventListener('click', function () {
         var cur = getViewedProject();
-        if (!cur || getProjectLifecycle(cur).code !== 'pending' || shiftAssign.projects.length <= 1) return;
+        if (!cur || getProjectLifecycle(cur).code !== 'pending') return;
         if (!v44DelArmed) {
           v44DelArmed = true;
           btnDelP.textContent = '¿Seguro?';
@@ -4822,8 +4870,18 @@ initProjects();
         btnDelP.textContent = '🗑';
         var remName = cur.name;
         shiftAssign.projects = shiftAssign.projects.filter(function (p) { return p.id !== cur.id; });
-        var nextP = getLiveFieldProject() || shiftAssign.projects[0];
-        loadViewedProjectIntoUI(nextP.id, true);
+        var nextP = getLiveFieldProject() || shiftAssign.projects[0] || null;
+        if (nextP) {
+          loadViewedProjectIntoUI(nextP.id, true);
+        } else {
+          v44ViewedProjectId = '';
+          shiftAssign.activeProjectId = '';
+          shiftAssign.activeProjectName = '';
+          shiftAssign.stations = [];
+          renderLevel0UI();
+          if (typeof renderStationsManager === 'function') renderStationsManager();
+          render();
+        }
         persistProjectsCloudSafe();
         showInlineMsg('v44ProjFeedback', '✓ Proyecto pendiente "' + remName + '" eliminado.', false);
       });
@@ -5241,6 +5299,20 @@ initProjects();
       render = function () {
         _origRenderV44();
         renderLevel0UI();
+      // Verificacion automatica cada 30s: al llegar fecha+hora de inicio, el proyecto pasa a Activo y se sella solo
+      setInterval(function () {
+        var vpNow = getViewedProject();
+        if (!vpNow) return;
+        var prevCode = vpNow._v44LastLcCode;
+        var curCode = getProjectLifecycle(vpNow).code;
+        if (prevCode && prevCode !== curCode) {
+          if (curCode === 'active') { v44EmgUnlockedId = null; v44EmgReasonText = ''; }
+          renderLevel0UI();
+          if (typeof renderStationsManager === 'function') renderStationsManager();
+          persistProjectsCloudSafe();
+        }
+        vpNow._v44LastLcCode = curCode;
+      }, 30000);
         syncAllStationSelectorsToLevel0();
         refreshExportSummaryV44();
         var vp = getViewedProject();
