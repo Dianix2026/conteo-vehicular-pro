@@ -1590,7 +1590,10 @@
             '<div class="op-dir-top">' +
               '<div><strong>' + esc(o.displayName || o.username || o.uid) + '</strong>' +
               '<div class="op-dir-meta">' + esc(o.email || '') + ' · ' + (isActive ? (online ? '<span style="color:#6ee7b7;">● En línea</span>' : '<span style="color:#94a3b8;">Activo</span>') : '<span style="color:#fca5a5;">Retirado</span>') + '</div></div>' +
+              '<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">' +
               '<button type="button" class="btn btn-sm ' + (isActive ? 'btn-danger' : 'btn-primary') + '" data-toggle-uid="' + esc(o.uid) + '" data-next-active="' + (isActive ? 'false' : 'true') + '">' + (isActive ? 'Retirar' : 'Reactivar') + '</button>' +
+              '<button type="button" class="btn btn-sm" data-delete-uid="' + esc(o.uid) + '" title="Eliminar ficha del operario" style="background:rgba(239,68,68,.16);border-color:rgba(239,68,68,.50);color:#fecaca;">🗑 Eliminar</button>' +
+              '</div>' +
             '</div>' +
             '<div class="swatch-row">' + swatches + '</div>' +
           '</div>';
@@ -2141,6 +2144,42 @@
         if (operatorsDir[uidT]) operatorsDir[uidT].active = nextActive;
         render();
         if (!IS_PREVIEW_MODE && db) db.collection('operators').doc(uidT).set({ active: nextActive, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true }).catch(function () {});
+        return;
+      }
+      var delBtn = e.target.closest('button[data-delete-uid]');
+      if (delBtn) {
+        var uidD = delBtn.getAttribute('data-delete-uid');
+        var nameD = (operatorsDir[uidD] && (operatorsDir[uidD].displayName || operatorsDir[uidD].username || operatorsDir[uidD].email)) || uidD;
+        if (!confirm('¿Eliminar permanentemente a "' + nameD + '" de la lista de operarios? (Su historial pasado de bloques NO se borra).')) return;
+        delete operatorsDir[uidD];
+        sessions = (sessions || []).filter(function (s) { return s.uid !== uidD; });
+        try {
+          if (typeof shiftAssign !== 'undefined' && shiftAssign) {
+            var changedSt = false;
+            if (shiftAssign.titularDayUid === uidD) { shiftAssign.titularDayUid = ''; changedSt = true; }
+            if (shiftAssign.titularNightUid === uidD) { shiftAssign.titularNightUid = ''; changedSt = true; }
+            (shiftAssign.stations || []).forEach(function (st) {
+              if (st.dayLeadUid === uidD) { st.dayLeadUid = ''; changedSt = true; }
+              if (st.nightLeadUid === uidD) { st.nightLeadUid = ''; changedSt = true; }
+              if (st.emergencyReplaceUid === uidD) { st.emergencyReplaceUid = ''; changedSt = true; }
+            });
+            if (changedSt && !IS_PREVIEW_MODE && db) {
+              db.collection('config').doc('shift').set({
+                stations: shiftAssign.stations || [],
+                titularDayUid: shiftAssign.titularDayUid || '',
+                titularNightUid: shiftAssign.titularNightUid || '',
+                updatedBy: SUPERVISOR_UID,
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+              }, { merge: true }).catch(function () {});
+            }
+          }
+        } catch (ex) {}
+        render();
+        if (!IS_PREVIEW_MODE && db) {
+          db.collection('operators').doc(uidD).delete().catch(function () {});
+          db.collection('sessions').doc(uidD).delete().catch(function () {});
+        }
+        return;
       }
     });
     document.getElementById('createOpForm').addEventListener('submit', function (e) {
