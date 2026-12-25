@@ -81,8 +81,8 @@
 
     <div class="card" id="loginCard">
       <h2>1. Iniciar sesión como Supervisor</h2>
-      <label for="email">Correo del Supervisor</label>
-      <input type="email" id="email" placeholder="supervisor@..." autocomplete="username" />
+      <label for="email">Usuario del Supervisor</label>
+      <input type="text" id="email" placeholder="Ej. supervisor" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" />
       <label for="password">Contraseña</label>
       <input type="password" id="password" placeholder="••••••••" autocomplete="current-password" />
       <button type="button" class="btn btn-sky" id="btnLogin">🔑 Entrar como Supervisor</button>
@@ -125,7 +125,7 @@
       messagingSenderId: "767094689393",
       appId: "1:767094689393:web:27bef0eecd07ab42a495d0"
     };
-    var SUPERVISOR_UID = 's5en0nMPs7emULz4zGWARQifYvm1';
+    var SUPERVISOR_UID = 'qMelueJLO0ZRJsLzzvcgyu969tJ2';
 
     var supApp = (firebase.apps || []).find(function (a) { return a && a.name === 'SupervisorApp'; }) || firebase.initializeApp(FIREBASE_CONFIG, 'SupervisorApp');
     var auth = supApp.auth();
@@ -374,7 +374,8 @@
     });
 
     document.getElementById('btnLogin').addEventListener('click', function () {
-      var em = document.getElementById('email').value.trim();
+      var rawEm = document.getElementById('email').value.trim().toLowerCase();
+      var em = (rawEm.indexOf('@') === -1) ? (rawEm.replace(/[^a-z0-9._-]/g, '') + '@conteo.com') : rawEm;
       var pw = document.getElementById('password').value;
       loginErr.style.display = 'none';
       auth.signInWithEmailAndPassword(em, pw).catch(function (e) {

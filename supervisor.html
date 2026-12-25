@@ -694,7 +694,7 @@
       <form id="supLoginForm">
         <div class="field">
           <label for="supEmail">Correo de supervisor</label>
-          <input type="email" id="supEmail" required autocomplete="username" />
+          <input type="text" id="supEmail" placeholder="Ej. supervisor" required autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" />
         </div>
         <div class="field">
           <label for="supPass">Contraseña</label>
@@ -1069,7 +1069,7 @@
       messagingSenderId: "767094689393",
       appId: "1:767094689393:web:27bef0eecd07ab42a495d0"
     };
-    var SUPERVISOR_UID = 's5en0nMPs7emULz4zGWARQifYvm1';
+    var SUPERVISOR_UID = 'qMelueJLO0ZRJsLzzvcgyu969tJ2';
 
     var OP_PALETTE = [
       { hex: '#38bdf8', name: 'Azul' },
@@ -2178,7 +2178,7 @@
       document.getElementById('supLoginForm').addEventListener('submit', function (e) {
         e.preventDefault();
         var err = document.getElementById('supErr'); err.style.display = 'none';
-        auth.signInWithEmailAndPassword(document.getElementById('supEmail').value.trim(), document.getElementById('supPass').value)
+        (function(){ var rawSup = document.getElementById('supEmail').value.trim().toLowerCase(); var supEmailFinal = (rawSup.indexOf('@') === -1) ? (rawSup.replace(/[^a-z0-9._-]/g, '') + '@conteo.com') : rawSup; return auth.signInWithEmailAndPassword(supEmailFinal, document.getElementById('supPass').value); })()
           .catch(function () { err.textContent = 'Credenciales inválidas.'; err.style.display = 'block'; });
       });
       document.getElementById('btnSupLogout').addEventListener('click', function () { auth.signOut(); });
