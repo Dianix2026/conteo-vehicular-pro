@@ -1,4 +1,4 @@
-const CACHE_NAME = 'conteo-e02-pro-v4-4-r6';
+const CACHE_NAME = 'conteo-e02-pro-v4-4-r8';
 const APP_SHELL = [
   './',
   './index.html',
@@ -44,7 +44,7 @@ self.addEventListener('fetch', (event) => {
   // HTML: network-first para que las actualizaciones en GitHub Pages lleguen solas
   if (req.mode === 'navigate' || url.pathname.endsWith('.html')) {
     event.respondWith(
-      fetch(req)
+      fetch(req, { cache: 'no-store' })
         .then((res) => {
           if (res && res.ok) {
             const copy = res.clone();

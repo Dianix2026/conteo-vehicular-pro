@@ -7,7 +7,7 @@
   <link rel="manifest" href="./manifest-supervisor.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-supervisor-192.png" />
   <link rel="apple-touch-icon" href="./icon-supervisor-192.png" />
-  <title>Supervisor PRO v4.4 — Conteo Vehicular E02</title>
+  <title>Supervisor PRO v4.4.8 — Conteo Vehicular E02</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <style>
@@ -864,6 +864,89 @@
       color: #fde68a; background: rgba(245,158,11,.12); border: 1px solid rgba(245,158,11,.35);
       padding: 5px 9px; border-radius: 8px; flex: 1; text-align: center;
     }
+    /* v4.4.7: Modal Completo de Registro de Nuevo Proyecto */
+    .v44-wiz-overlay {
+      position: fixed; inset: 0; z-index: 9500; background: rgba(2,6,23,.88);
+      display: none; align-items: center; justify-content: center; padding: 10px;
+      backdrop-filter: blur(5px); overscroll-behavior: contain;
+    }
+    .v44-wiz-overlay.open { display: flex; }
+    .v44-wiz-box {
+      width: 100%; max-width: 640px; max-height: 94vh;
+      background: #0b1220; border: 1px solid rgba(167,139,250,.55); border-radius: 16px;
+      display: flex; flex-direction: column; overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0,0,0,.72);
+    }
+    .v44-wiz-hdr {
+      padding: 13px 15px; background: linear-gradient(135deg, rgba(139,92,246,.22), rgba(15,23,42,.98));
+      border-bottom: 1px solid rgba(167,139,250,.32);
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-shrink: 0;
+    }
+    .v44-wiz-hdr h3 { margin: 0; font-size: 14.5px; color: #f5f3ff; font-weight: 800; }
+    .v44-wiz-hdr small { display: block; margin-top: 3px; font-size: 11px; color: #cbd5e1; line-height: 1.35; }
+    .v44-wiz-body {
+      padding: 13px 14px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 13px;
+      overscroll-behavior: contain;
+    }
+    .v44-wiz-sec {
+      background: rgba(15,23,42,.92); border: 1px solid rgba(148,163,184,.24);
+      border-radius: 12px; padding: 11px 12px; display: flex; flex-direction: column; gap: 9px;
+    }
+    .v44-wiz-sec-hdr {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .v44-wiz-sec-title {
+      font-size: 12px; font-weight: 800; color: #e0f2fe; letter-spacing: .2px;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .v44-wiz-step {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 20px; height: 20px; border-radius: 999px;
+      background: rgba(139,92,246,.28); border: 1px solid rgba(167,139,250,.65);
+      color: #ede9fe; font-size: 11px; font-weight: 800;
+    }
+    .v44-wiz-field label {
+      display: block; font-size: 10.5px; font-weight: 800; color: #cbd5e1; margin-bottom: 4px;
+    }
+    .v44-wiz-field input[type="text"],
+    .v44-wiz-field input[type="date"],
+    .v44-wiz-field select {
+      width: 100%; padding: 8px 10px; border-radius: 9px;
+      border: 1px solid #334155; background: #020617; color: #f8fafc;
+      font-size: 12.5px; font-weight: 600; box-sizing: border-box;
+    }
+    .v44-wiz-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .v44-wiz-sched-pill {
+      font-size: 11.5px; font-weight: 700; padding: 7px 10px; border-radius: 9px; line-height: 1.35;
+      background: rgba(245,158,11,.13); border: 1px solid rgba(245,158,11,.42); color: #fde68a;
+    }
+    .v44-wiz-sched-pill.err {
+      background: rgba(239,68,68,.15); border-color: rgba(248,113,113,.50); color: #fecaca;
+    }
+    .v44-wiz-st-card {
+      background: rgba(2,6,23,.78); border: 1px solid rgba(56,189,248,.32);
+      border-left: 3px solid #38bdf8; border-radius: 10px; padding: 9px 10px;
+      display: flex; flex-direction: column; gap: 7px;
+    }
+    .v44-wiz-st-top { display: flex; align-items: center; gap: 6px; }
+    .v44-wiz-st-badge {
+      padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 800;
+      background: rgba(56,189,248,.18); border: 1px solid rgba(56,189,248,.5); color: #bae6fd;
+      white-space: nowrap;
+    }
+    .v44-wiz-st-check {
+      display: flex; align-items: center; gap: 7px; font-size: 11.5px; color: #e2e8f0; font-weight: 700;
+      cursor: pointer; user-select: none;
+    }
+    .v44-wiz-st-check input { width: 15px; height: 15px; accent-color: #38bdf8; }
+    .v44-wiz-ftr {
+      padding: 11px 14px; background: #0f172a; border-top: 1px solid rgba(148,163,184,.25);
+      display: flex; flex-direction: column; gap: 8px; flex-shrink: 0;
+    }
+    .v44-wiz-ftr-btns { display: flex; gap: 8px; justify-content: flex-end; align-items: center; }
+    @media (max-width: 480px) {
+      .v44-wiz-grid2 { grid-template-columns: 1fr; }
+    }
     
   </style>
 </head>
@@ -872,7 +955,7 @@
   <!-- Login Supervisor -->
   <div class="auth-overlay" id="supAuthOverlay">
     <div class="auth-box">
-      <h1>Supervisor PRO v4.4</h1>
+      <h1>Supervisor PRO v4.4.8</h1>
       <p>Acceso restringido al supervisor del proyecto Conteo Vehicular E02.</p>
       <form id="supLoginForm" novalidate>
         <div class="field">
@@ -894,7 +977,7 @@
     <div class="brand">
       <span class="badge">E02 PRO</span>
       <div class="brand-txt">
-        <h2>Supervisor v4.4</h2>
+        <h2>Supervisor v4.4.8</h2>
         <small id="liveStatus">Esperando autenticación…</small>
       </div>
     </div>
@@ -911,37 +994,9 @@
       <div class="v44-l0-row">
         <select id="v44ProjectSelect" aria-label="Seleccionar proyecto"></select>
         <button type="button" class="btn btn-sm" id="btnV44NewProject" style="background:rgba(167,139,250,.22);border-color:rgba(167,139,250,.58);color:#ede9fe;font-weight:800;">+ Nuevo</button>
-        <button type="button" class="btn btn-sm btn-danger" id="btnV44DelProject" title="Eliminar proyecto pendiente" style="display:none;">🗑</button>
+        <button type="button" class="btn btn-sm btn-danger" id="btnV44DelProject" title="Eliminar proyecto" style="display:none;">🗑</button>
       </div>
       <div class="v44-field-live-note" id="v44FieldLiveNote"></div>
-      <div class="v44-new-proj-form" id="v44NewProjForm">
-        <div style="font-size:11.5px;font-weight:800;color:#ddd6fe;">Crear Nuevo Proyecto Pendiente</div>
-        <input type="text" id="v44NewProjName" placeholder="Nombre del proyecto (ej. Arequipa Sur — Ene 2027)" />
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
-          <div>
-            <label style="font-size:10px;color:#cbd5e1;font-weight:800;display:block;margin-bottom:2px;">📅 Inicio</label>
-            <input type="date" id="v44NewProjStart" />
-          </div>
-          <div>
-            <label style="font-size:10px;color:#cbd5e1;font-weight:800;display:block;margin-bottom:2px;">🏁 Fin</label>
-            <input type="date" id="v44NewProjEnd" />
-          </div>
-        </div>
-        <div>
-          <label style="font-size:10px;color:#cbd5e1;font-weight:800;display:block;margin-bottom:2px;">⏰ Turno / Hora de Inicio (siempre futuro)</label>
-          <select id="v44NewProjStartShift" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid #334155;background:#020617;color:#f8fafc;font-size:12px;font-weight:700;">
-            <option value="6">☀️ 06:00 — Turno Día (06:00–18:00)</option>
-            <option value="18">🌙 18:00 — Turno Noche (18:00–06:00)</option>
-            <option value="7">☀️ 07:00 — Turno Día (07:00–19:00)</option>
-            <option value="19">🌙 19:00 — Turno Noche (19:00–07:00)</option>
-            <option value="0">🕛 00:00 — Inicio medianoche (00:00)</option>
-          </select>
-        </div>
-        <div style="display:flex;gap:8px;justify-content:flex-end;">
-          <button type="button" class="btn btn-sm" id="btnV44CancelProj">Cancelar</button>
-          <button type="button" class="btn btn-primary btn-sm" id="btnV44ConfirmProj">Crear proyecto</button>
-        </div>
-      </div>
       <div class="v43-inline-msg" id="v44ProjFeedback"></div>
     </div>
   </section>
@@ -1321,6 +1376,83 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <!-- v4.4.7: Modal Completo de Registro de Nuevo Proyecto (nada se guarda hasta el botón final) -->
+  <div class="v44-wiz-overlay" id="v44WizardBackdrop" role="dialog" aria-modal="true" aria-labelledby="v44WizTitle">
+    <div class="v44-wiz-box">
+      <div class="v44-wiz-hdr">
+        <div>
+          <h3 id="v44WizTitle">📁 Registrar Nuevo Proyecto</h3>
+          <small>Configura fechas, hora de inicio, puntos y categorías. Nada se guarda hasta pulsar <strong>Crear proyecto</strong> al final.</small>
+        </div>
+        <button type="button" class="btn btn-sm" id="btnWizClose">✕</button>
+      </div>
+      <div class="v44-wiz-body" id="v44WizBody">
+        <!-- Sección 1: Datos y Programación -->
+        <div class="v44-wiz-sec">
+          <div class="v44-wiz-sec-hdr">
+            <span class="v44-wiz-sec-title"><span class="v44-wiz-step">1</span> Datos y Programación</span>
+          </div>
+          <div class="v44-wiz-field">
+            <label for="wizProjName">Nombre del proyecto *</label>
+            <input type="text" id="wizProjName" placeholder="Ej. Arequipa Sur — Ene 2027" autocomplete="off" />
+          </div>
+          <div class="v44-wiz-grid2">
+            <div class="v44-wiz-field">
+              <label for="wizProjStart">📅 Fecha de inicio *</label>
+              <input type="date" id="wizProjStart" />
+            </div>
+            <div class="v44-wiz-field">
+              <label for="wizProjEnd">🏁 Fecha de fin *</label>
+              <input type="date" id="wizProjEnd" />
+            </div>
+          </div>
+          <div class="v44-wiz-field">
+            <label for="wizProjStartShift">⏰ Turno / Hora de inicio (siempre futuro) *</label>
+            <select id="wizProjStartShift">
+              <option value="6">☀️ 06:00 — Turno Día (06:00–18:00)</option>
+              <option value="18">🌙 18:00 — Turno Noche (18:00–06:00)</option>
+              <option value="7">☀️ 07:00 — Turno Día (07:00–19:00)</option>
+              <option value="19">🌙 19:00 — Turno Noche (19:00–07:00)</option>
+              <option value="0">🕛 00:00 — Inicio medianoche (00:00)</option>
+            </select>
+          </div>
+          <div class="v44-wiz-sched-pill" id="wizSchedulePreview">🟡 Nacerá Pendiente · Se sellará en automático al llegar su hora de inicio.</div>
+        </div>
+
+        <!-- Sección 2: Puntos / Estaciones -->
+        <div class="v44-wiz-sec">
+          <div class="v44-wiz-sec-hdr">
+            <span class="v44-wiz-sec-title"><span class="v44-wiz-step">2</span> Puntos de Conteo y Operarios</span>
+            <button type="button" class="btn btn-sm" id="btnWizAddStation" style="background:rgba(56,189,248,.18);border-color:rgba(56,189,248,.5);color:#bae6fd;font-weight:800;">+ Agregar punto</button>
+          </div>
+          <div style="font-size:11px;color:#94a3b8;line-height:1.35;">Define uno o más puntos, su ubicación en mapa, sentidos (1=S, 2=E, 3=S Alt, 4=E Alt) y titulares opcionales.</div>
+          <div id="wizStationsList" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+
+        <!-- Sección 3: Categorías y Agrupación Vehicular -->
+        <div class="v44-wiz-sec">
+          <div class="v44-wiz-sec-hdr">
+            <span class="v44-wiz-sec-title"><span class="v44-wiz-step">3</span> Categorías y Agrupación Vehicular</span>
+            <span class="v44-status-pill st-pending" id="wizGroupCountPill">20 columnas</span>
+          </div>
+          <div style="font-size:11px;color:#94a3b8;line-height:1.35;">Toca 2 o más vehículos para agruparlos, o usa ✂ para separarlos. Moto, Mototaxi y Motocarga vienen separadas por defecto.</div>
+          <div class="v44-grp-actions">
+            <button type="button" class="btn btn-sm" id="btnWizGroupMerge" disabled style="background:rgba(16,185,129,.18);border-color:rgba(16,185,129,.52);color:#a7f3d0;font-size:11px;">🔗 Agrupar seleccionados (0)</button>
+            <button type="button" class="btn btn-sm" id="btnWizGroupPresetStd" style="background:rgba(139,92,246,.16);border-color:rgba(167,139,250,.45);color:#ddd6fe;font-size:11px;">↺ Estándar (20 cols)</button>
+            <button type="button" class="btn btn-sm" id="btnWizGroupPresetAll" style="background:rgba(148,163,184,.14);border-color:rgba(148,163,184,.4);color:#e2e8f0;font-size:11px;">⊞ Separar todos (23)</button>
+          </div>
+          <div class="v44-grp-chips" id="wizGroupChips"></div>
+        </div>
+      </div>
+      <div class="v44-wiz-ftr">
+        <div class="v43-inline-msg" id="wizFeedback"></div>
+        <div class="v44-wiz-ftr-btns">
+          <button type="button" class="btn btn-sm" id="btnWizCancel">Cancelar</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btnWizSubmit" style="font-weight:800;padding:8px 16px;">✅ Crear proyecto</button>
+        </div>
+      </div>
+    </div>
+  </div>
   <!-- v4.4: Modal Mini-Mapa Satelital Hibrido Interactivo -->
   <div class="v43-map-overlay" id="v43MapOverlay">
     <div class="v43-map-box">
@@ -4713,10 +4845,10 @@ initProjects();
           }
         }
 
-        // Solo se permite borrar un proyecto PENDIENTE (nunca un Activo ni Finalizado)
+        // v4.4.8: Botón eliminar siempre visible cuando hay proyecto (con doble confirmación)
         var delBtn = document.getElementById('btnV44DelProject');
         if (delBtn) {
-          delBtn.style.display = (!!vp && st.code === 'pending') ? 'inline-flex' : 'none';
+          delBtn.style.display = !!vp ? 'inline-flex' : 'none';
         }
 
         // Aviso de aislamiento cuando se visualiza un proyecto distinto al que esta operando en campo
@@ -4821,38 +4953,461 @@ initProjects();
         loadViewedProjectIntoUI(this.value, false);
       });
 
-      var newForm = document.getElementById('v44NewProjForm');
-      var btnNewP = document.getElementById('btnV44NewProject');
-      if (btnNewP) btnNewP.addEventListener('click', function () {
-        if (!newForm) return;
-        newForm.classList.toggle('open');
-        var tdIso = todayIsoV44();
-        var sEl = document.getElementById('v44NewProjStart');
-        var eEl = document.getElementById('v44NewProjEnd');
-        if (sEl) { sEl.min = tdIso; if (!sEl.value || sEl.value < tdIso) sEl.value = addDaysIsoV44(1); }
-        if (eEl) { eEl.min = tdIso; if (!eEl.value || eEl.value < tdIso) eEl.value = addDaysIsoV44(7); }
-      });
-      var btnCanP = document.getElementById('btnV44CancelProj');
-      if (btnCanP) btnCanP.addEventListener('click', function () { if (newForm) newForm.classList.remove('open'); });
+      // ======== v4.4.7: Modal Completo de Registro de Nuevo Proyecto (100% borrador en memoria) ========
+      var WIZ_ST_COLORS = ['#38bdf8', '#10b981', '#f59e0b', '#a78bfa', '#f43f5e', '#06b6d4'];
+      var wizDraft = null;
+      var wizSelectedGrpIdx = [];
+      var v44MapWizardCb = null;
 
-      var btnConfP = document.getElementById('btnV44ConfirmProj');
-      if (btnConfP) btnConfP.addEventListener('click', function () {
-        var nm = ((document.getElementById('v44NewProjName') || {}).value || '').trim();
-        if (!nm) { showInlineMsg('v44ProjFeedback', 'Escribe un nombre para el proyecto.', true); return; }
+      function escWiz(s) {
+        return String(s == null ? '' : s)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function getWizardOpsList() {
+        var out = [];
+        if (typeof operatorsDir !== 'undefined' && operatorsDir) {
+          Object.keys(operatorsDir).forEach(function (uid) {
+            if (typeof SUPERVISOR_UID !== 'undefined' && uid === SUPERVISOR_UID) return;
+            var d = operatorsDir[uid] || {};
+            if (d.active === false) return;
+            var label = d.displayName || d.username || d.email || uid;
+            out.push({ uid: uid, name: label });
+          });
+        }
+        out.sort(function (a, b) { return a.name.localeCompare(b.name); });
+        return out;
+      }
+
+      function buildWizOpOptions(selUid) {
+        var ops = getWizardOpsList();
+        var html = '<option value="">Sin asignar (opcional)</option>';
+        ops.forEach(function (op) {
+          html += '<option value="' + escWiz(op.uid) + '"' + (selUid === op.uid ? ' selected' : '') + '>' + escWiz(op.name) + '</option>';
+        });
+        return html;
+      }
+
+      function createFreshWizDraft() {
+        return {
+          name: '',
+          startDate: addDaysIsoV44(1),
+          endDate: addDaysIsoV44(7),
+          startHour: 6,
+          stations: [
+            { id: 'P1', name: 'Punto 1', ref: '', color: WIZ_ST_COLORS[0], dayLeadUid: '', nightLeadUid: '', emergencyReplaceUid: '', hasAltRoad: false, dir1: 'S', dir2: 'E', dir3: 'S Alt', dir4: 'E Alt' }
+          ],
+          columnGroups: getDefaultColumnGroupsV44()
+        };
+      }
+
+      function updateWizSchedulePreview() {
+        var pill = document.getElementById('wizSchedulePreview');
+        if (!pill || !wizDraft) return;
+        var sd = (document.getElementById('wizProjStart') || {}).value || '';
+        var ed = (document.getElementById('wizProjEnd') || {}).value || '';
+        var shEl = document.getElementById('wizProjStartShift');
+        var sh = shEl ? parseInt(shEl.value, 10) : 6;
+        if (isNaN(sh)) sh = 6;
+        wizDraft.startDate = sd;
+        wizDraft.endDate = ed;
+        wizDraft.startHour = sh;
         var tdIso = todayIsoV44();
-        var sd = (document.getElementById('v44NewProjStart') || {}).value || addDaysIsoV44(1);
-        var ed = (document.getElementById('v44NewProjEnd') || {}).value || addDaysIsoV44(7);
-        var startShiftEl = document.getElementById('v44NewProjStartShift');
-        var startH = startShiftEl ? parseInt(startShiftEl.value, 10) : 6;
-        if (isNaN(startH)) startH = 6;
-        var baseShiftH = (startH >= 12) ? (startH - 12) : startH;
-        if (sd < tdIso) { showInlineMsg('v44ProjFeedback', 'No se pueden crear proyectos con fechas pasadas (debe ser desde hoy hacia adelante).', true); return; }
-        var sMsCheck = parseLocalIsoStartMs(sd, startH);
-        if (sMsCheck === null || sMsCheck <= Date.now()) {
-          showInlineMsg('v44ProjFeedback', 'Esa fecha y hora de inicio ya pasó. Si empieza hoy, elige Turno Noche (18:00) o una fecha futura.', true);
+        var sMs = parseLocalIsoStartMs(sd, sh);
+        if (!sd || sd < tdIso) {
+          pill.className = 'v44-wiz-sched-pill err';
+          pill.textContent = '⚠️ La fecha de inicio no puede estar en el pasado (debe ser hoy o futura).';
           return;
         }
-        if (ed < sd) { showInlineMsg('v44ProjFeedback', 'La fecha de fin no puede ser anterior a la de inicio.', true); return; }
+        if (sMs === null || sMs <= Date.now()) {
+          pill.className = 'v44-wiz-sched-pill err';
+          pill.textContent = '⚠️ Esa fecha y hora de inicio ya pasó. Si empieza hoy, elige Turno Noche (18:00) o una fecha futura.';
+          return;
+        }
+        if (!ed || ed < sd) {
+          pill.className = 'v44-wiz-sched-pill err';
+          pill.textContent = '⚠️ La fecha de fin no puede ser anterior a la fecha de inicio.';
+          return;
+        }
+        var days = Math.max(1, Math.round((parseLocalIsoStartMs(ed, 0) - parseLocalIsoStartMs(sd, 0)) / 86400000) + 1);
+        var baseH = (sh >= 12) ? (sh - 12) : sh;
+        var nightH = (baseH + 12) % 24;
+        var parts = sd.split('-');
+        var sdFmt = parts.length === 3 ? (parts[2] + '/' + parts[1] + '/' + parts[0]) : sd;
+        pill.className = 'v44-wiz-sched-pill';
+        pill.textContent = '🟡 Nacerá Pendiente · Se sellará en automático el ' + sdFmt + ' a las ' + pad2(sh) + ':00 (' + days + (days === 1 ? ' día' : ' días') + ' · Día ' + pad2(baseH) + ':00–' + pad2(nightH) + ':00 / Noche ' + pad2(nightH) + ':00–' + pad2(baseH) + ':00).';
+      }
+
+      function renderWizStations() {
+        var wrap = document.getElementById('wizStationsList');
+        if (!wrap || !wizDraft) return;
+        wrap.innerHTML = '';
+        wizDraft.stations.forEach(function (st, idx) {
+          var card = document.createElement('div');
+          card.className = 'v44-wiz-st-card';
+          card.style.borderLeftColor = st.color || WIZ_ST_COLORS[idx % WIZ_ST_COLORS.length];
+          var canDel = wizDraft.stations.length > 1;
+          var d1Val = (st.dir1 === 'E') ? 'E_S' : 'S_E';
+          var d3Val = (st.dir3 === 'E Alt') ? 'EA_SA' : 'SA_EA';
+          card.innerHTML =
+            '<div class="v44-wiz-st-top">' +
+              '<span class="v44-wiz-st-badge">' + escWiz(st.id) + '</span>' +
+              '<input type="text" class="wiz-st-name" data-idx="' + idx + '" value="' + escWiz(st.name) + '" placeholder="Nombre del punto (ej. PE-1S Santa Rosa)" style="flex:1;padding:6px 8px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#f8fafc;font-size:12px;font-weight:700;" />' +
+              (canDel ? '<button type="button" class="btn btn-sm btn-danger wiz-st-del" data-idx="' + idx + '" title="Quitar punto">🗑</button>' : '') +
+            '</div>' +
+            '<div class="v44-wiz-field">' +
+              '<label>Ubicación / Coordenadas (opcional)</label>' +
+              '<input type="text" class="wiz-st-ref" data-idx="' + idx + '" value="' + escWiz(st.ref || '') + '" placeholder="Coordenadas o elegir en mapa (ej. -18.3035, -70.3149)" />' +
+              '<div class="v43-loc-bar" style="margin-top:5px;">' +
+                '<button type="button" class="v43-loc-btn wiz-st-map" data-idx="' + idx + '">🗺 Elegir en mapa</button>' +
+                '<button type="button" class="v43-loc-btn gps wiz-st-gps" data-idx="' + idx + '">📍 Mi GPS</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="v44-wiz-grid2">' +
+              '<div class="v44-wiz-field">' +
+                '<label>Sentidos Col 1 / Col 2</label>' +
+                '<select class="wiz-st-dir12" data-idx="' + idx + '">' +
+                  '<option value="S_E"' + (d1Val === 'S_E' ? ' selected' : '') + '>1=S (Salida) · 2=E (Entrada)</option>' +
+                  '<option value="E_S"' + (d1Val === 'E_S' ? ' selected' : '') + '>1=E (Entrada) · 2=S (Salida)</option>' +
+                '</select>' +
+              '</div>' +
+              '<div class="v44-wiz-field" style="display:flex;align-items:flex-end;">' +
+                '<label class="v44-wiz-st-check" style="margin:0;padding:7px 8px;border-radius:8px;background:rgba(15,23,42,.85);border:1px solid #334155;width:100%;">' +
+                  '<input type="checkbox" class="wiz-st-alt" data-idx="' + idx + '"' + (st.hasAltRoad ? ' checked' : '') + ' />' +
+                  '<span>2 avenidas / cruce (4 sentidos)</span>' +
+                '</label>' +
+              '</div>' +
+            '</div>' +
+            (st.hasAltRoad ? (
+              '<div class="v44-wiz-field">' +
+                '<label>Sentidos Col 3 / Col 4 (Vía alterna)</label>' +
+                '<select class="wiz-st-dir34" data-idx="' + idx + '">' +
+                  '<option value="SA_EA"' + (d3Val === 'SA_EA' ? ' selected' : '') + '>3=S Alt · 4=E Alt</option>' +
+                  '<option value="EA_SA"' + (d3Val === 'EA_SA' ? ' selected' : '') + '>3=E Alt · 4=S Alt</option>' +
+                '</select>' +
+              '</div>'
+            ) : '') +
+            '<div class="v44-wiz-grid2">' +
+              '<div class="v44-wiz-field">' +
+                '<label>☀️ Titular Día (opcional)</label>' +
+                '<select class="wiz-st-day" data-idx="' + idx + '">' + buildWizOpOptions(st.dayLeadUid) + '</select>' +
+              '</div>' +
+              '<div class="v44-wiz-field">' +
+                '<label>🌙 Titular Noche (opcional)</label>' +
+                '<select class="wiz-st-night" data-idx="' + idx + '">' + buildWizOpOptions(st.nightLeadUid) + '</select>' +
+              '</div>' +
+            '</div>';
+          wrap.appendChild(card);
+        });
+
+        wrap.querySelectorAll('.wiz-st-name').forEach(function (el) {
+          el.addEventListener('input', function () {
+            var i = parseInt(this.getAttribute('data-idx'), 10);
+            if (wizDraft && wizDraft.stations[i]) wizDraft.stations[i].name = this.value;
+          });
+        });
+        wrap.querySelectorAll('.wiz-st-ref').forEach(function (el) {
+          el.addEventListener('input', function () {
+            var i = parseInt(this.getAttribute('data-idx'), 10);
+            if (wizDraft && wizDraft.stations[i]) wizDraft.stations[i].ref = this.value;
+          });
+          el.addEventListener('blur', function () {
+            var i = parseInt(this.getAttribute('data-idx'), 10);
+            var c = parseCoordsText(this.value);
+            if (c && wizDraft && wizDraft.stations[i]) {
+              var cs = c.lat.toFixed(6) + ', ' + c.lng.toFixed(6);
+              this.value = cs;
+              wizDraft.stations[i].ref = cs;
+            }
+          });
+        });
+        wrap.querySelectorAll('.wiz-st-dir12').forEach(function (el) {
+          el.addEventListener('change', function () {
+            var i = parseInt(this.getAttribute('data-idx'), 10);
+            if (!wizDraft || !wizDraft.stations[i]) return;
+            if (this.value === 'E_S') { wizDraft.stations[i].dir1 = 'E'; wizDraft.stations[i].dir2 = 'S'; }
+            else { wizDraft.stations[i].dir1 = 'S'; wizDraft.stations[i].dir2 = 'E'; }
+          });
+        });
+        wrap.querySelectorAll('.wiz-st-alt').forEach(function (el) {
+          el.addEventListener('change', function () {
+            var i = parseInt(this.getAttribute('data-idx'), 10);
+            if (!wizDraft || !wizDraft.stations[i]) return;
+            wizDraft.stations[i].hasAltRoad = !!this.checked;
+            renderWizStations();
+          });
+        });
+        wrap.querySelectorAll('.wiz-st-dir34').forEach(function (el) {
+          el.addEventListener('change', function () {
+            var i = parseInt(this.getAttribute('data-idx'), 10);
+            if (!wizDraft || !wizDraft.stations[i]) return;
+            if (this.value === 'EA_SA') { wizDraft.stations[i].dir3 = 'E Alt'; wizDraft.stations[i].dir4 = 'S Alt'; }
+            else { wizDraft.stations[i].dir3 = 'S Alt'; wizDraft.stations[i].dir4 = 'E Alt'; }
+          });
+        });
+        wrap.querySelectorAll('.wiz-st-day').forEach(function (el) {
+          el.addEventListener('change', function () {
+            var i = parseInt(this.getAttribute('data-idx'), 10);
+            if (wizDraft && wizDraft.stations[i]) wizDraft.stations[i].dayLeadUid = this.value;
+          });
+        });
+        wrap.querySelectorAll('.wiz-st-night').forEach(function (el) {
+          el.addEventListener('change', function () {
+            var i = parseInt(this.getAttribute('data-idx'), 10);
+            if (wizDraft && wizDraft.stations[i]) wizDraft.stations[i].nightLeadUid = this.value;
+          });
+        });
+        wrap.querySelectorAll('.wiz-st-del').forEach(function (el) {
+          el.addEventListener('click', function () {
+            var i = parseInt(this.getAttribute('data-idx'), 10);
+            if (!wizDraft || wizDraft.stations.length <= 1) return;
+            wizDraft.stations.splice(i, 1);
+            wizDraft.stations.forEach(function (s, k) { s.id = 'P' + (k + 1); });
+            renderWizStations();
+          });
+        });
+        wrap.querySelectorAll('.wiz-st-map').forEach(function (el) {
+          el.addEventListener('click', function () {
+            var i = parseInt(this.getAttribute('data-idx'), 10);
+            if (!wizDraft || !wizDraft.stations[i]) return;
+            var stObj = wizDraft.stations[i];
+            v44MapWizardCb = function (coordStr) {
+              if (wizDraft && wizDraft.stations[i]) {
+                wizDraft.stations[i].ref = coordStr;
+                renderWizStations();
+              }
+            };
+            openSatelliteMap(stObj.ref || '', null, '🗺 Ubicación de ' + stObj.id + ' (' + (stObj.name || 'Punto') + ')', false);
+          });
+        });
+        wrap.querySelectorAll('.wiz-st-gps').forEach(function (el) {
+          el.addEventListener('click', function () {
+            var i = parseInt(this.getAttribute('data-idx'), 10);
+            captureGps(function (lat, lng) {
+              if (wizDraft && wizDraft.stations[i]) {
+                wizDraft.stations[i].ref = lat.toFixed(6) + ', ' + lng.toFixed(6);
+                renderWizStations();
+                showInlineMsg('wizFeedback', '✓ GPS asignado a ' + wizDraft.stations[i].id + '.', false);
+              }
+            }, 'wizFeedback');
+          });
+        });
+      }
+
+      function renderWizGroups() {
+        var wrap = document.getElementById('wizGroupChips');
+        if (!wrap || !wizDraft) return;
+        var groups = wizDraft.columnGroups || getDefaultColumnGroupsV44();
+        var cntPill = document.getElementById('wizGroupCountPill');
+        if (cntPill) cntPill.textContent = groups.length + ' columnas';
+        var btnMerge = document.getElementById('btnWizGroupMerge');
+        if (btnMerge) {
+          btnMerge.disabled = wizSelectedGrpIdx.length < 2;
+          btnMerge.textContent = '🔗 Agrupar seleccionados (' + wizSelectedGrpIdx.length + ')';
+        }
+        wrap.innerHTML = '';
+        groups.forEach(function (g, idx) {
+          var mems = Array.isArray(g.members) && g.members.length ? g.members : [g.id];
+          var meta = V44_VEH_META[mems[0]] || { color: '#94a3b8' };
+          var isSel = wizSelectedGrpIdx.indexOf(idx) >= 0;
+          var chip = document.createElement('div');
+          chip.className = 'v44-grp-chip' + (mems.length > 1 ? ' is-merged' : '') + (isSel ? ' selected' : '');
+          chip.style.borderLeftColor = meta.color;
+          var lblSpan = document.createElement('span');
+          lblSpan.textContent = g.label + (mems.length > 1 ? (' (' + mems.length + ')') : '');
+          chip.appendChild(lblSpan);
+          chip.addEventListener('click', function () {
+            var pos = wizSelectedGrpIdx.indexOf(idx);
+            if (pos >= 0) wizSelectedGrpIdx.splice(pos, 1);
+            else wizSelectedGrpIdx.push(idx);
+            renderWizGroups();
+          });
+          if (mems.length > 1) {
+            var spBtn = document.createElement('button');
+            spBtn.type = 'button';
+            spBtn.className = 'v44-grp-split';
+            spBtn.textContent = '✂';
+            spBtn.title = 'Separar grupo';
+            spBtn.addEventListener('click', function (ev) {
+              ev.stopPropagation();
+              var expanded = mems.map(function (mid) {
+                var vm = V44_VEH_META[mid] || { label: mid, fam: g.fam || 'Otros' };
+                return { id: mid, label: vm.label, fam: vm.fam, members: [mid] };
+              });
+              groups.splice.apply(groups, [idx, 1].concat(expanded));
+              wizSelectedGrpIdx = [];
+              renderWizGroups();
+            });
+            chip.appendChild(spBtn);
+          }
+          wrap.appendChild(chip);
+        });
+      }
+
+      function openProjectWizard() {
+        var bd = document.getElementById('v44WizardBackdrop');
+        if (!bd) return;
+        wizDraft = createFreshWizDraft();
+        wizSelectedGrpIdx = [];
+        var tdIso = todayIsoV44();
+        var nmEl = document.getElementById('wizProjName');
+        var sEl = document.getElementById('wizProjStart');
+        var eEl = document.getElementById('wizProjEnd');
+        var shEl = document.getElementById('wizProjStartShift');
+        var fb = document.getElementById('wizFeedback');
+        if (fb) fb.className = 'v43-inline-msg';
+        if (nmEl) nmEl.value = '';
+        if (sEl) { sEl.min = tdIso; sEl.value = wizDraft.startDate; }
+        if (eEl) { eEl.min = tdIso; eEl.value = wizDraft.endDate; }
+        if (shEl) shEl.value = String(wizDraft.startHour);
+        updateWizSchedulePreview();
+        renderWizStations();
+        renderWizGroups();
+        bd.classList.add('open');
+        var bodyEl = document.getElementById('v44WizBody');
+        if (bodyEl) bodyEl.scrollTop = 0;
+        if (nmEl) setTimeout(function () { nmEl.focus(); }, 80);
+      }
+
+      function closeProjectWizard() {
+        var bd = document.getElementById('v44WizardBackdrop');
+        if (bd) bd.classList.remove('open');
+        wizDraft = null;
+        wizSelectedGrpIdx = [];
+        v44MapWizardCb = null;
+      }
+
+      var btnNewP = document.getElementById('btnV44NewProject');
+      if (btnNewP) btnNewP.addEventListener('click', openProjectWizard);
+
+      var btnWizClose = document.getElementById('btnWizClose');
+      var btnWizCancel = document.getElementById('btnWizCancel');
+      if (btnWizClose) btnWizClose.addEventListener('click', closeProjectWizard);
+      if (btnWizCancel) btnWizCancel.addEventListener('click', closeProjectWizard);
+      var wizBdEl = document.getElementById('v44WizardBackdrop');
+      if (wizBdEl) wizBdEl.addEventListener('click', function (ev) {
+        if (ev.target === wizBdEl) closeProjectWizard();
+      });
+
+      ['wizProjStart', 'wizProjEnd', 'wizProjStartShift'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.addEventListener('change', updateWizSchedulePreview);
+      });
+
+      var btnWizAddSt = document.getElementById('btnWizAddStation');
+      if (btnWizAddSt) btnWizAddSt.addEventListener('click', function () {
+        if (!wizDraft) return;
+        var n = wizDraft.stations.length + 1;
+        wizDraft.stations.push({
+          id: 'P' + n,
+          name: 'Punto ' + n,
+          ref: '',
+          color: WIZ_ST_COLORS[(n - 1) % WIZ_ST_COLORS.length],
+          dayLeadUid: '',
+          nightLeadUid: '',
+          emergencyReplaceUid: '',
+          hasAltRoad: false,
+          dir1: 'S',
+          dir2: 'E',
+          dir3: 'S Alt',
+          dir4: 'E Alt'
+        });
+        renderWizStations();
+      });
+
+      var btnWizMerge = document.getElementById('btnWizGroupMerge');
+      if (btnWizMerge) btnWizMerge.addEventListener('click', function () {
+        if (!wizDraft || wizSelectedGrpIdx.length < 2) return;
+        var groups = wizDraft.columnGroups;
+        var sorted = wizSelectedGrpIdx.slice().sort(function (a, b) { return a - b; });
+        var mergedMembers = [];
+        var mergedLabels = [];
+        var firstFam = groups[sorted[0]].fam || 'Ligeros';
+        sorted.forEach(function (i) {
+          var g = groups[i];
+          if (!g) return;
+          (g.members || [g.id]).forEach(function (m) { if (mergedMembers.indexOf(m) === -1) mergedMembers.push(m); });
+          mergedLabels.push(g.label);
+        });
+        var newGrp = { id: mergedMembers.join('_'), label: mergedLabels.join(' / '), fam: firstFam, members: mergedMembers };
+        for (var k = sorted.length - 1; k >= 1; k--) groups.splice(sorted[k], 1);
+        groups[sorted[0]] = newGrp;
+        wizSelectedGrpIdx = [];
+        renderWizGroups();
+      });
+
+      var btnWizStd = document.getElementById('btnWizGroupPresetStd');
+      if (btnWizStd) btnWizStd.addEventListener('click', function () {
+        if (!wizDraft) return;
+        wizDraft.columnGroups = getDefaultColumnGroupsV44();
+        wizSelectedGrpIdx = [];
+        renderWizGroups();
+      });
+
+      var btnWizAll = document.getElementById('btnWizGroupPresetAll');
+      if (btnWizAll) btnWizAll.addEventListener('click', function () {
+        if (!wizDraft) return;
+        wizDraft.columnGroups = getAllIndividualGroupsV44();
+        wizSelectedGrpIdx = [];
+        renderWizGroups();
+      });
+
+      var btnWizSubmit = document.getElementById('btnWizSubmit');
+      if (btnWizSubmit) btnWizSubmit.addEventListener('click', function () {
+        if (!wizDraft) return;
+        var nm = ((document.getElementById('wizProjName') || {}).value || '').trim();
+        if (!nm) {
+          showInlineMsg('wizFeedback', 'Escribe un nombre para el proyecto.', true);
+          var nEl = document.getElementById('wizProjName');
+          if (nEl) nEl.focus();
+          return;
+        }
+        var tdIso = todayIsoV44();
+        var sd = (document.getElementById('wizProjStart') || {}).value || '';
+        var ed = (document.getElementById('wizProjEnd') || {}).value || '';
+        var shEl = document.getElementById('wizProjStartShift');
+        var startH = shEl ? parseInt(shEl.value, 10) : 6;
+        if (isNaN(startH)) startH = 6;
+        var baseShiftH = (startH >= 12) ? (startH - 12) : startH;
+
+        if (!sd || sd < tdIso) {
+          showInlineMsg('wizFeedback', 'No se pueden crear proyectos con fechas pasadas (debe ser desde hoy hacia adelante).', true);
+          return;
+        }
+        var sMsCheck = parseLocalIsoStartMs(sd, startH);
+        if (sMsCheck === null || sMsCheck <= Date.now()) {
+          showInlineMsg('wizFeedback', 'Esa fecha y hora de inicio ya pasó. Si empieza hoy, elige Turno Noche (18:00) o una fecha futura.', true);
+          return;
+        }
+        if (!ed || ed < sd) {
+          showInlineMsg('wizFeedback', 'La fecha de fin no puede ser anterior a la de inicio.', true);
+          return;
+        }
+        if (!wizDraft.stations || !wizDraft.stations.length) {
+          showInlineMsg('wizFeedback', 'Agrega al menos un punto de conteo.', true);
+          return;
+        }
+        var finalStations = wizDraft.stations.map(function (st, idx) {
+          var cleanName = (st.name || '').trim() || ('Punto ' + (idx + 1));
+          return {
+            id: 'P' + (idx + 1),
+            name: cleanName,
+            ref: (st.ref || '').trim(),
+            color: st.color || WIZ_ST_COLORS[idx % WIZ_ST_COLORS.length],
+            dayLeadUid: st.dayLeadUid || '',
+            nightLeadUid: st.nightLeadUid || '',
+            emergencyReplaceUid: '',
+            hasAltRoad: !!st.hasAltRoad,
+            dir1: st.dir1 === 'E' ? 'E' : 'S',
+            dir2: st.dir1 === 'E' ? 'S' : 'E',
+            dir3: st.dir3 === 'E Alt' ? 'E Alt' : 'S Alt',
+            dir4: st.dir3 === 'E Alt' ? 'S Alt' : 'E Alt'
+          };
+        });
+        var finalGroups = (Array.isArray(wizDraft.columnGroups) && wizDraft.columnGroups.length)
+          ? JSON.parse(JSON.stringify(wizDraft.columnGroups))
+          : getDefaultColumnGroupsV44();
+
         syncWorkspaceIntoViewedProject();
         var pid = 'proj_' + Date.now().toString(36);
         var newP = {
@@ -4862,27 +5417,29 @@ initProjects();
           endDate: ed,
           startHour: startH,
           shiftStartHour: baseShiftH,
-          stations: [
-            { id: 'P1', name: nm + ' — Punto 1', ref: '', color: '#38bdf8', dayLeadUid: '', nightLeadUid: '', emergencyReplaceUid: '', hasAltRoad: false, dir1: 'S', dir2: 'E', dir3: 'S Alt', dir4: 'E Alt' }
-          ],
+          stations: finalStations,
+          columnGroups: finalGroups,
           emergencyLog: []
         };
         shiftAssign.projects.push(newP);
-        if (document.getElementById('v44NewProjName')) document.getElementById('v44NewProjName').value = '';
-        if (newForm) newForm.classList.remove('open');
+        closeProjectWizard();
         loadViewedProjectIntoUI(pid, true);
         persistProjectsCloudSafe();
-        showInlineMsg('v44ProjFeedback', '✓ Proyecto "' + nm + '" creado. Configura sus puntos y horarios en Operadores.', false);
+        showInlineMsg('v44ProjFeedback', '✓ Proyecto "' + nm + '" creado (Pendiente · inicia ' + sd + ' ' + pad2(startH) + ':00 · ' + finalStations.length + ' punto(s) · ' + finalGroups.length + ' columnas).', false);
       });
 
       var btnDelP = document.getElementById('btnV44DelProject');
       if (btnDelP) btnDelP.addEventListener('click', function () {
         var cur = getViewedProject();
-        if (!cur || getProjectLifecycle(cur).code !== 'pending') return;
+        if (!cur) return;
+        var lcDel = getProjectLifecycle(cur);
         if (!v44DelArmed) {
           v44DelArmed = true;
           btnDelP.textContent = '¿Seguro?';
-          showInlineMsg('v44ProjFeedback', 'Toca "¿Seguro?" otra vez para eliminar el proyecto pendiente "' + cur.name + '".', true);
+          var warnTxt = lcDel.code === 'active'
+            ? ('⚠️ "' + cur.name + '" está ACTIVO. Toca "¿Seguro?" otra vez para eliminarlo definitivamente.')
+            : ('Toca "¿Seguro?" otra vez para eliminar el proyecto "' + cur.name + '".');
+          showInlineMsg('v44ProjFeedback', warnTxt, true);
           clearTimeout(v44DelTimer);
           v44DelTimer = setTimeout(function () { v44DelArmed = false; btnDelP.textContent = '🗑'; }, 4500);
           return;
@@ -4891,6 +5448,7 @@ initProjects();
         clearTimeout(v44DelTimer);
         btnDelP.textContent = '🗑';
         var remName = cur.name;
+        if (v44EmgUnlockedId === cur.id) { v44EmgUnlockedId = null; v44EmgReasonText = ''; }
         shiftAssign.projects = shiftAssign.projects.filter(function (p) { return p.id !== cur.id; });
         var nextP = getLiveFieldProject() || shiftAssign.projects[0] || null;
         if (nextP) {
@@ -4899,13 +5457,16 @@ initProjects();
           v44ViewedProjectId = '';
           shiftAssign.activeProjectId = '';
           shiftAssign.activeProjectName = '';
+          shiftAssign.projectStartDate = '';
+          shiftAssign.projectEndDate = '';
           shiftAssign.stations = [];
+          if (typeof saveShiftAssignLocal === 'function') saveShiftAssignLocal();
           renderLevel0UI();
           if (typeof renderStationsManager === 'function') renderStationsManager();
           render();
         }
         persistProjectsCloudSafe();
-        showInlineMsg('v44ProjFeedback', '✓ Proyecto pendiente "' + remName + '" eliminado.', false);
+        showInlineMsg('v44ProjFeedback', '✓ Proyecto "' + remName + '" eliminado.', false);
       });
 
       // ======== Eventos Desbloqueo de Fuerza Mayor (Proyecto Activo) ========
@@ -5142,6 +5703,7 @@ initProjects();
       function closeSatelliteMap() {
         var ov = document.getElementById('v43MapOverlay');
         if (ov) ov.classList.remove('open');
+        v44MapWizardCb = null;
         destroyMapInstances();
       }
 
@@ -5252,6 +5814,13 @@ initProjects();
         }
         if (!v43PickedCoords) { showInlineMsg('v43MapStatus', 'Mueve el mapa para fijar una ubicación.', true); return; }
         var coordStr = v43PickedCoords.lat.toFixed(6) + ', ' + v43PickedCoords.lng.toFixed(6);
+        if (typeof v44MapWizardCb === 'function') {
+          var cbWiz = v44MapWizardCb;
+          v44MapWizardCb = null;
+          cbWiz(coordStr);
+          closeSatelliteMap();
+          return;
+        }
         if (v43TargetStationId) {
           var st = (shiftAssign.stations || []).find(function (x) { return x.id === v43TargetStationId; });
           if (st) {
