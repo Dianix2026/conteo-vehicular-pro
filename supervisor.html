@@ -7,7 +7,7 @@
   <link rel="manifest" href="./manifest-supervisor.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-supervisor-192.png" />
   <link rel="apple-touch-icon" href="./icon-supervisor-192.png" />
-  <title>Supervisor PRO v4.4.10 — Conteo Vehicular E02</title>
+  <title>Supervisor PRO v4.4.11 — Conteo Vehicular E02</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <style>
@@ -955,7 +955,7 @@
   <!-- Login Supervisor -->
   <div class="auth-overlay" id="supAuthOverlay">
     <div class="auth-box">
-      <h1>Supervisor PRO v4.4.10</h1>
+      <h1>Supervisor PRO v4.4.11</h1>
       <p>Acceso restringido al supervisor del proyecto Conteo Vehicular E02.</p>
       <form id="supLoginForm" novalidate>
         <div class="field">
@@ -977,7 +977,7 @@
     <div class="brand">
       <span class="badge">E02 PRO</span>
       <div class="brand-txt">
-        <h2>Supervisor v4.4.10</h2>
+        <h2>Supervisor v4.4.11</h2>
         <small id="liveStatus">Esperando autenticación…</small>
       </div>
     </div>
@@ -1409,11 +1409,30 @@
           <div class="v44-wiz-field">
             <label for="wizProjStartShift">⏰ Turno / Hora de inicio (siempre futuro) *</label>
             <select id="wizProjStartShift">
-              <option value="6">☀️ 06:00 — Turno Día (06:00–18:00)</option>
-              <option value="18">🌙 18:00 — Turno Noche (18:00–06:00)</option>
+              <option value="0">🌙 00:00 — Turno Noche (00:00–12:00)</option>
+              <option value="1">🌙 01:00 — Turno Noche (01:00–13:00)</option>
+              <option value="2">🌙 02:00 — Turno Noche (02:00–14:00)</option>
+              <option value="3">🌙 03:00 — Turno Noche (03:00–15:00)</option>
+              <option value="4">🌙 04:00 — Turno Noche (04:00–16:00)</option>
+              <option value="5">🌙 05:00 — Turno Noche (05:00–17:00)</option>
+              <option value="6" selected>☀️ 06:00 — Turno Día (06:00–18:00)</option>
               <option value="7">☀️ 07:00 — Turno Día (07:00–19:00)</option>
+              <option value="8">☀️ 08:00 — Turno Día (08:00–20:00)</option>
+              <option value="9">☀️ 09:00 — Turno Día (09:00–21:00)</option>
+              <option value="10">☀️ 10:00 — Turno Día (10:00–22:00)</option>
+              <option value="11">☀️ 11:00 — Turno Día (11:00–23:00)</option>
+              <option value="12">☀️ 12:00 — Turno Día (12:00–00:00)</option>
+              <option value="13">☀️ 13:00 — Turno Día (13:00–01:00)</option>
+              <option value="14">☀️ 14:00 — Turno Día (14:00–02:00)</option>
+              <option value="15">☀️ 15:00 — Turno Día (15:00–03:00)</option>
+              <option value="16">☀️ 16:00 — Turno Día (16:00–04:00)</option>
+              <option value="17">☀️ 17:00 — Turno Día (17:00–05:00)</option>
+              <option value="18">🌙 18:00 — Turno Noche (18:00–06:00)</option>
               <option value="19">🌙 19:00 — Turno Noche (19:00–07:00)</option>
-              <option value="0">🕛 00:00 — Inicio medianoche (00:00)</option>
+              <option value="20">🌙 20:00 — Turno Noche (20:00–08:00)</option>
+              <option value="21">🌙 21:00 — Turno Noche (21:00–09:00)</option>
+              <option value="22">🌙 22:00 — Turno Noche (22:00–10:00)</option>
+              <option value="23">🌙 23:00 — Turno Noche (23:00–11:00)</option>
             </select>
           </div>
           <div class="v44-wiz-sched-pill" id="wizSchedulePreview">🟡 Nacerá Pendiente · Se sellará en automático al llegar su hora de inicio.</div>
