@@ -1502,7 +1502,7 @@
         <div class="cfg-card cfg-sky">
           <h4>Organización de Botones y Pantalla</h4>
           <div class="cfg-row">
-            <button type="button" class="mini-btn" id="btnGroupConfig" style="flex:1;min-width:140px;background:rgba(56,189,248,.16);border-color:rgba(56,189,248,.48);color:#bae6fd;">⊞ Agrupar / Divisiones</button>
+            <button type="button" class="mini-btn" id="btnGroupConfig" style="display:none;" disabled>⊞ Agrupar / Divisiones</button><span class="relay-lock-pill" id="opGroupLockPill" style="flex:1;min-width:160px;justify-content:center;padding:7px 10px;">🔒 Agrupación: Solo supervisor</span>
             <button type="button" class="mini-btn" id="btnToggleCols" style="min-width:86px;">2 Col</button>
             <button type="button" class="mini-btn" id="btnFullscreen" title="Pantalla completa vertical">⛶ Pantalla</button>
           </div>
@@ -1511,7 +1511,7 @@
               <span style="font-size:11px;color:#bae6fd;font-weight:800;">🛣 Sentidos de vía (estándar del punto)</span>
               <span class="relay-lock-pill">🔒 Solo supervisor</span>
             </div>
-            <div id="mpDirReadonlyText" style="font-size:11.5px;color:#f8fafc;font-weight:700;">Col 1: E (Entrada)  ·  Col 2: S (Salida)</div>
+            <div id="mpDirReadonlyText" style="font-size:11.5px;color:#f8fafc;font-weight:700;">Col 1: S (Salida)  ·  Col 2: E (Entrada)</div>
             <div class="dir-pick-group" id="dirPickGroup" style="display:none;">
               <span class="dir-pick-lbl" id="dirPickLbl1">1:</span>
               <select class="dir-pick-sel" id="mainCol1Select" disabled aria-label="Sentido columna 1"></select>
@@ -1941,8 +1941,7 @@
           { key: 'semi_2s3', label: 'SEMI 2S3', cat: 'Semi Trayler', memberIds: ['semi_2s3'], visible: true },
           { key: 'semi_3s1_3s2', label: 'SEMI 3S1 / 3S2', cat: 'Semi Trayler', memberIds: ['semi_3s1_3s2'], visible: true },
           { key: 'semi_3s3_mas', label: 'SEMI >= 3S3', cat: 'Semi Trayler', memberIds: ['semi_3s3_mas'], visible: true },
-          { key: 'trayler_2t2', label: 'TRAYLER 2T2', cat: 'Trayler', memberIds: ['trayler_2t2'], visible: true },
-          { key: 'trayler_2t3', label: 'TRAYLER 2T3', cat: 'Trayler', memberIds: ['trayler_2t3'], visible: true },
+          { key: 'trayler_2t2_2t3', label: 'TRAYLER 2T2 / 2T3', cat: 'Trayler', memberIds: ['trayler_2t2', 'trayler_2t3'], visible: true },
           { key: 'trayler_3t2', label: 'TRAYLER 3T2', cat: 'Trayler', memberIds: ['trayler_3t2'], visible: true },
           { key: 'trayler_3t3_mas', label: 'TRAYLER >= 3T3', cat: 'Trayler', memberIds: ['trayler_3t3_mas'], visible: true },
           { key: 'moto', label: 'MOTO', cat: 'Ligeros', memberIds: ['moto'], visible: true },
@@ -1976,7 +1975,7 @@
           day24StartHour: 0,
           historyByDate: hist,
           activeRoad: 'main',
-          rowLabels: { r1: 'E', r2: 'S', r3: 'E Alt', r4: 'S Alt' },
+          rowLabels: { r1: 'S', r2: 'E', r3: 'S Alt', r4: 'E Alt' },
           undoStack: [],
           slots: defaultMergedAutoSlots(),
           openCats: { 'Frecuentes (Paso rápido)': true },
@@ -2114,7 +2113,7 @@
       }
       window.__ConteoBridge = {
         getContext: function () {
-          var rl = state.rowLabels || { r1: 'E', r2: 'S', r3: 'E Alt', r4: 'S Alt' };
+          var rl = state.rowLabels || { r1: 'S', r2: 'E', r3: 'S Alt', r4: 'E Alt' };
           var dKey = state.liveDate;
           var hIdx = state.liveHour;
           var bucket = getHourBucket(dKey, hIdx) || {};
@@ -2133,11 +2132,28 @@
             hourIdx: hIdx,
             hourLabel: HOURS[hIdx] || '',
             rowLabels: rl,
+            columnGroups: (typeof buildOfficialColumns === 'function' ? buildOfficialColumns().map(function (c) {
+              return { id: c.key, label: c.label, fam: c.fam || '', members: Array.isArray(c.memberIds) ? c.memberIds.slice() : [c.key] };
+            }) : []),
             lastHourTotals: { r1: r1, r2: r2, r3: r3, r4: r4, total: r1 + r2 + r3 + r4 }
           };
         },
         openModal: openModal,
         toast: showToast,
+        applyProjectColumnGroups: function (groups) {
+          if (!Array.isArray(groups) || !groups.length) return;
+          var nextSlots = groups.map(function (g) {
+            var mems = (Array.isArray(g.members) && g.members.length) ? g.members.slice() : [g.id];
+            return { key: g.id || mems.join('_'), label: String(g.label || g.id || mems[0]).toUpperCase(), cat: g.fam || 'Ligeros', memberIds: mems, visible: true };
+          });
+          var sigOld = JSON.stringify((state.slots || []).map(function (s) { return s.key + ':' + (s.memberIds || []).join(','); }));
+          var sigNew = JSON.stringify(nextSlots.map(function (s) { return s.key + ':' + s.memberIds.join(','); }));
+          if (sigOld !== sigNew) {
+            state.slots = nextSlots;
+            saveState();
+            if (typeof renderAll === 'function') renderAll();
+          }
+        },
         clearUndoStack: function () {
           state.undoStack = [];
           saveState();
@@ -2658,7 +2674,7 @@
       });
 
       document.getElementById('mainCol1Select').addEventListener('change', function () {
-        if (!state.rowLabels) state.rowLabels = { r1: 'E', r2: 'S', r3: 'E Alt', r4: 'S Alt' };
+        if (!state.rowLabels) state.rowLabels = { r1: 'S', r2: 'E', r3: 'S Alt', r4: 'E Alt' };
         var key = (state.activeRoad === 'alt') ? 'r3' : 'r1';
         state.rowLabels[key] = this.value;
         saveState();
@@ -2666,7 +2682,7 @@
       });
 
       document.getElementById('mainCol2Select').addEventListener('change', function () {
-        if (!state.rowLabels) state.rowLabels = { r1: 'E', r2: 'S', r3: 'E Alt', r4: 'S Alt' };
+        if (!state.rowLabels) state.rowLabels = { r1: 'S', r2: 'E', r3: 'S Alt', r4: 'E Alt' };
         var key = (state.activeRoad === 'alt') ? 'r4' : 'r2';
         state.rowLabels[key] = this.value;
         saveState();
@@ -2906,7 +2922,7 @@
         container.innerHTML = html;
       }
 
-      document.getElementById('btnGroupConfig').addEventListener('click', function () {
+      document.getElementById('btnGroupConfig').addEventListener('click', function () { return; // Bloqueado: solo Supervisor
         selectedForMerge = {};
         renderGroupBuilder();
         openModal('modalGroup');
@@ -4475,12 +4491,15 @@
         operatorUid: uid,
         operatorEmail: email,
         operatorName: name,
+        projectId: (window.__ConteoMultiPoint && window.__ConteoMultiPoint.getProjectMeta) ? window.__ConteoMultiPoint.getProjectMeta().id : 'proj_default',
+        projectName: (window.__ConteoMultiPoint && window.__ConteoMultiPoint.getProjectMeta) ? window.__ConteoMultiPoint.getProjectMeta().name : 'Proyecto Activo',
         stationId: stId,
         stationName: stName,
         station: stName,
-        dir1: (activeSt && activeSt.dir1) ? activeSt.dir1 : 'E',
-        dir2: (activeSt && activeSt.dir2) ? activeSt.dir2 : 'S',
-        rowLabels: ctx.rowLabels || { r1: 'E', r2: 'S', r3: 'E Alt', r4: 'S Alt' },
+        dir1: (activeSt && activeSt.dir1) ? activeSt.dir1 : 'S',
+        dir2: (activeSt && activeSt.dir2) ? activeSt.dir2 : 'E',
+        rowLabels: ctx.rowLabels || { r1: 'S', r2: 'E', r3: 'S Alt', r4: 'E Alt' },
+        columnGroups: (ctx && Array.isArray(ctx.columnGroups) && ctx.columnGroups.length) ? ctx.columnGroups : [],
         date: blk.date,
         hourIdx: blk.hourIdx,
         blockStartMin: blk.blockStartMin,
@@ -4627,12 +4646,15 @@
         uid: uid,
         email: currentProfile ? (currentProfile.email || '') : (auth.currentUser.email || ''),
         operatorName: currentProfile ? (currentProfile.name || '') : '',
+        projectId: (window.__ConteoMultiPoint && window.__ConteoMultiPoint.getProjectMeta) ? window.__ConteoMultiPoint.getProjectMeta().id : 'proj_default',
+        projectName: (window.__ConteoMultiPoint && window.__ConteoMultiPoint.getProjectMeta) ? window.__ConteoMultiPoint.getProjectMeta().name : 'Proyecto Activo',
         stationId: stId,
         stationName: stName,
         station: stName,
-        dir1: (activeSt && activeSt.dir1) ? activeSt.dir1 : 'E',
-        dir2: (activeSt && activeSt.dir2) ? activeSt.dir2 : 'S',
-        rowLabels: ctx.rowLabels || { r1: 'E', r2: 'S', r3: 'E Alt', r4: 'S Alt' },
+        dir1: (activeSt && activeSt.dir1) ? activeSt.dir1 : 'S',
+        dir2: (activeSt && activeSt.dir2) ? activeSt.dir2 : 'E',
+        rowLabels: ctx.rowLabels || { r1: 'S', r2: 'E', r3: 'S Alt', r4: 'E Alt' },
+        columnGroups: (ctx && Array.isArray(ctx.columnGroups) && ctx.columnGroups.length) ? ctx.columnGroups : [],
         code: ctx.code || '',
         activeDate: activeBlock ? activeBlock.date : (ctx.date || ''),
         activeHourLabel: activeBlock ? activeBlock.blockLabel : (ctx.hourLabel || ''),
@@ -5097,8 +5119,8 @@
       var isPrev = false;
 
       var defaultStations = [
-        { id: 'P1', name: 'PE-1S Tacna Sur', ref: '-18.090675, -70.306547', color: '#38bdf8', dayLeadUid: 'op1', nightLeadUid: 'op3', emergencyReplaceUid: '', hasAltRoad: false, dir1: 'E', dir2: 'S', dir3: 'E Alt', dir4: 'S Alt' },
-        { id: 'P2', name: 'PE-1S Santa Rosa', ref: '-18.303500, -70.314952', color: '#10b981', dayLeadUid: 'op2', nightLeadUid: 'op4', emergencyReplaceUid: '', hasAltRoad: true, dir1: 'E', dir2: 'S', dir3: 'E Alt', dir4: 'S Alt' }
+        { id: 'P1', name: 'PE-1S Tacna Sur', ref: '-18.090675, -70.306547', color: '#38bdf8', dayLeadUid: 'op1', nightLeadUid: 'op3', emergencyReplaceUid: '', hasAltRoad: false, dir1: 'S', dir2: 'E', dir3: 'S Alt', dir4: 'E Alt' },
+        { id: 'P2', name: 'PE-1S Santa Rosa', ref: '-18.303500, -70.314952', color: '#10b981', dayLeadUid: 'op2', nightLeadUid: 'op4', emergencyReplaceUid: '', hasAltRoad: true, dir1: 'S', dir2: 'E', dir3: 'S Alt', dir4: 'E Alt' }
       ];
 
       var stations = (function () {
@@ -5108,7 +5130,7 @@
           var parsed = s ? JSON.parse(s) : null;
           if (Array.isArray(parsed) && parsed.length) return parsed;
         } catch (e) {}
-        return [{ id: 'P1', name: 'Estación Principal', ref: '', color: '#38bdf8', dayLeadUid: '', nightLeadUid: '', emergencyReplaceUid: '', hasAltRoad: false, dir1: 'E', dir2: 'S', dir3: 'E Alt', dir4: 'S Alt' }];
+        return [{ id: 'P1', name: 'Estación Principal', ref: '', color: '#38bdf8', dayLeadUid: '', nightLeadUid: '', emergencyReplaceUid: '', hasAltRoad: false, dir1: 'S', dir2: 'E', dir3: 'S Alt', dir4: 'E Alt' }];
       })();
 
       var shiftStartHourSync = 6;
@@ -5116,6 +5138,7 @@
       var todayIsoInit = (function () { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); })();
       var endIsoInit = (function () { var d = new Date(Date.now() + 6*86400000); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); })();
       var projectWindow = { startDate: todayIsoInit, endDate: endIsoInit };
+      var projectMeta = { id: 'proj_tacna_dic', name: isPrev ? 'Tacna PE-1S — Dic 2026' : 'Proyecto Activo' };
       var noticesList = isPrev ? [{
         id: 'demo_start_1',
         type: 'INICIO_PROYECTO',
@@ -5195,7 +5218,7 @@
 
       function getActiveStation() {
         var res = resolveMyAssignment();
-        return res.station || stations[0] || { id: 'P1', name: 'Estación Principal', dir1: 'E', dir2: 'S', color: '#38bdf8' };
+        return res.station || stations[0] || { id: 'P1', name: 'Estación Principal', dir1: 'S', dir2: 'E', dir3: 'S Alt', dir4: 'E Alt', color: '#38bdf8' };
       }
 
       function dirFullLabel(code) {
@@ -5205,11 +5228,11 @@
       function syncAssignmentUI() {
         var res = resolveMyAssignment();
         var stObj = res.station || stations[0];
-        var d1 = (stObj && stObj.dir1 === 'S') ? 'S' : 'E';
-        var d2 = (stObj && stObj.dir2 === 'E') ? 'E' : (d1 === 'E' ? 'S' : 'E');
+        var d1 = (stObj && stObj.dir1 === 'E') ? 'E' : 'S';
+        var d2 = (stObj && stObj.dir2 === 'S') ? 'S' : (d1 === 'S' ? 'E' : 'S');
         var hasAlt = !!(stObj && stObj.hasAltRoad);
-        var d3 = (stObj && stObj.dir3 === 'S Alt') ? 'S Alt' : 'E Alt';
-        var d4 = (stObj && stObj.dir4 === 'E Alt') ? 'E Alt' : (d3 === 'E Alt' ? 'S Alt' : 'E Alt');
+        var d3 = (stObj && stObj.dir3 === 'E Alt') ? 'E Alt' : 'S Alt';
+        var d4 = (stObj && stObj.dir4 === 'S Alt') ? 'S Alt' : (d3 === 'S Alt' ? 'E Alt' : 'S Alt');
         var altBtn = document.getElementById('btnToggleAltRoad');
         if (altBtn) {
           altBtn.style.display = hasAlt ? '' : 'none';
@@ -5279,13 +5302,13 @@
           } else if (stInfo.official) {
             var pRangeTxt = (projectWindow.startDate && projectWindow.endDate) ? (' · ' + fmtShortDate(projectWindow.startDate) + '→' + fmtShortDate(projectWindow.endDate)) : '';
             b.className = 'relay-banner rb-owner';
-            t.innerHTML = '✅ <strong>EN TURNO OFICIAL</strong> (' + shiftTxt + ') · Vías ' + d1 + '/' + d2 + (hasAlt ? (' · Alt ' + d3.charAt(0) + '/' + d4.charAt(0)) : ' · 1 av.') + pRangeTxt;
+            t.innerHTML = '✅ <strong>EN TURNO OFICIAL</strong> · <span style="color:#bae6fd;">' + String(projectMeta.name || 'Proyecto').replace(/</g,'&lt;') + '</span> (' + shiftTxt + ') · Vías ' + d1 + '/' + d2 + (hasAlt ? (' · Alt ' + d3.charAt(0) + '/' + d4.charAt(0)) : ' · 1 av.') + pRangeTxt;
             if (cfgDesc) cfgDesc.textContent = 'Turno oficial activo en ' + stObj.name + '. Al finalizar tu horario pasarás automáticamente a Modo Práctica.';
           } else {
             b.className = 'relay-banner rb-practice';
             var reasonTxt = 'Fuera de tu horario asignado';
-            if (stInfo.reason === 'BEFORE_PROJECT') reasonTxt = 'Proyecto inicia el ' + fmtShortDate(projectWindow.startDate);
-            else if (stInfo.reason === 'AFTER_PROJECT') reasonTxt = 'Proyecto finalizado el ' + fmtShortDate(projectWindow.endDate);
+            var safePNm = String(projectMeta.name || 'Proyecto').replace(/</g,'&lt;'); if (stInfo.reason === 'BEFORE_PROJECT') reasonTxt = safePNm + ' inicia el ' + fmtShortDate(projectWindow.startDate);
+            else if (stInfo.reason === 'AFTER_PROJECT') reasonTxt = safePNm + ' finalizó el ' + fmtShortDate(projectWindow.endDate);
             t.innerHTML = '🧪 <strong>MODO PRÁCTICA</strong> (sin envío a nube) · ' + reasonTxt + '. Al iniciar tu turno oficial se pondrá en 0 automático.';
             if (cfgDesc) cfgDesc.textContent = 'Modo Práctica activo: puedes probar los botones libremente sin registrar nada en la nube. Al segundo exacto en que inicie tu turno oficial, el contador vuelve a 0 y empieza el registro real.';
           }
@@ -5303,8 +5326,14 @@
                 if (snap.exists && snap.data()) {
                   var d = snap.data();
                   if (typeof d.shiftStartHour === 'number') shiftStartHourSync = d.shiftStartHour;
+                  if (d.activeProjectId || d.activeProjectName) {
+                    projectMeta = { id: d.activeProjectId || projectMeta.id, name: d.activeProjectName || projectMeta.name };
+                  }
                   if (d.projectStartDate || d.projectEndDate) {
                     projectWindow = { startDate: d.projectStartDate || projectWindow.startDate, endDate: d.projectEndDate || projectWindow.endDate };
+                  }
+                  if (Array.isArray(d.columnGroups) && d.columnGroups.length && window.__ConteoBridge && window.__ConteoBridge.applyProjectColumnGroups) {
+                    window.__ConteoBridge.applyProjectColumnGroups(d.columnGroups);
                   }
                   if (Array.isArray(d.notices)) noticesList = d.notices;
                   if (Array.isArray(d.stations) && d.stations.length) {
@@ -5361,6 +5390,7 @@
       window.__ConteoMultiPoint = {
         getActiveStation: getActiveStation,
         getStations: function () { return stations; },
+        getProjectMeta: function () { return projectMeta; },
         isOfficialShiftNow: isOfficialShiftNow,
         refresh: function () { handleOfficialStateTransition(); syncAssignmentUI(); }
       };

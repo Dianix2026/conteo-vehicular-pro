@@ -7,7 +7,9 @@
   <link rel="manifest" href="./manifest-supervisor.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-supervisor-192.png" />
   <link rel="apple-touch-icon" href="./icon-supervisor-192.png" />
-  <title>Supervisor PRO v4.2 — Conteo Vehicular E02</title>
+  <title>Supervisor PRO v4.4 — Conteo Vehicular E02</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <style>
     :root {
       --bg: #0b1120;
@@ -399,7 +401,8 @@
       background: #0f172a; border: 1px solid var(--border); border-left: 4px solid var(--info);
       border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;
     }
-    .op-dir-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .op-dir-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
+    .op-dir-top > div:first-child { flex: 1; min-width: 140px; overflow-wrap: anywhere; word-break: break-word; }
     .op-dir-meta { font-size: 11px; color: var(--muted); }
 
     /* Tab 3: Export Center */
@@ -682,6 +685,186 @@
       border: 1px solid rgba(56,189,248,.38); color: #bae6fd; margin-top: 2px;
     }
     
+
+    /* v4.4: Nivel 0 Global Project Context Bar (por encima de las 3 pestañas) */
+    .v44-level0 {
+      max-width: 1120px; margin: 10px auto 0; padding: 0 12px;
+    }
+    .v44-l0-card {
+      background: linear-gradient(135deg, rgba(139,92,246,.16), rgba(15,23,42,.97) 62%);
+      border: 1px solid rgba(167,139,250,.48);
+      border-left: 4px solid #a78bfa;
+      border-radius: 13px;
+      padding: 10px 12px;
+      display: flex; flex-direction: column; gap: 7px;
+      box-shadow: 0 6px 20px rgba(0,0,0,.28);
+    }
+    .v44-l0-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .v44-l0-label { font-size: 11px; font-weight: 800; letter-spacing: .04em; color: #ddd6fe; text-transform: uppercase; display: flex; align-items: center; gap: 6px; }
+    .v44-status-pill {
+      font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: 999px;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .v44-status-pill.st-active { background: rgba(16,185,129,.20); border: 1px solid rgba(16,185,129,.55); color: #6ee7b7; }
+    .v44-status-pill.st-pending { background: rgba(245,158,11,.20); border: 1px solid rgba(245,158,11,.55); color: #fde68a; }
+    .v44-status-pill.st-done { background: rgba(148,163,184,.18); border: 1px solid rgba(148,163,184,.48); color: #cbd5e1; }
+    .v44-status-pill.st-emg { background: rgba(239,68,68,.24); border: 1px solid rgba(239,68,68,.65); color: #fecaca; }
+    .v44-l0-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .v44-l0-row select {
+      flex: 1; min-width: 190px; background: #020617; color: #f8fafc;
+      border: 1px solid rgba(167,139,250,.55); border-radius: 9px;
+      padding: 8px 10px; font-size: 12.5px; font-weight: 700;
+    }
+    .v44-field-live-note {
+      display: none; font-size: 11px; font-weight: 700; color: #a7f3d0;
+      background: rgba(16,185,129,.12); border: 1px solid rgba(16,185,129,.35);
+      border-radius: 8px; padding: 5px 9px;
+    }
+    .v44-field-live-note.show { display: block; }
+    .v44-new-proj-form {
+      display: none; flex-direction: column; gap: 7px; margin-top: 2px;
+      padding: 10px; border-radius: 10px; background: rgba(2,6,23,.72);
+      border: 1px solid rgba(167,139,250,.40);
+    }
+    .v44-new-proj-form.open { display: flex; }
+    .v44-new-proj-form input {
+      width: 100%; box-sizing: border-box; background: #0f172a; color: #f8fafc;
+      border: 1px solid rgba(148,163,184,.38); border-radius: 8px; padding: 7px 9px; font-size: 12px;
+    }
+    /* Seal / Lock Banner inside Operadores */
+    .v44-seal-banner {
+      border-radius: 11px; padding: 10px 12px; margin: 0 0 10px 0;
+      display: flex; flex-direction: column; gap: 7px; font-size: 12px;
+    }
+    .v44-seal-banner.seal-active {
+      background: linear-gradient(135deg, rgba(16,185,129,.14), rgba(15,23,42,.95));
+      border: 1px solid rgba(16,185,129,.45); border-left: 4px solid #10b981; color: #d1fae5;
+    }
+    .v44-seal-banner.seal-pending {
+      background: linear-gradient(135deg, rgba(245,158,11,.14), rgba(15,23,42,.95));
+      border: 1px solid rgba(245,158,11,.45); border-left: 4px solid #f59e0b; color: #fef3c7;
+    }
+    .v44-seal-banner.seal-done {
+      background: linear-gradient(135deg, rgba(148,163,184,.14), rgba(15,23,42,.95));
+      border: 1px solid rgba(148,163,184,.42); border-left: 4px solid #94a3b8; color: #e2e8f0;
+    }
+    .v44-seal-banner.seal-emg {
+      background: linear-gradient(135deg, rgba(239,68,68,.20), rgba(15,23,42,.95));
+      border: 1px solid rgba(239,68,68,.60); border-left: 4px solid #ef4444; color: #fee2e2;
+    }
+    .v44-emg-form {
+      display: none; flex-direction: column; gap: 6px; padding-top: 4px;
+    }
+    .v44-emg-form.open { display: flex; }
+    .v44-emg-form input {
+      width: 100%; box-sizing: border-box; background: #020617; color: #f8fafc;
+      border: 1px solid rgba(239,68,68,.55); border-radius: 8px; padding: 7px 9px; font-size: 12px;
+    }
+    .v44-exp-proj-pill {
+      background: rgba(139,92,246,.14); border: 1px solid rgba(167,139,250,.42);
+      border-radius: 9px; padding: 7px 10px; font-size: 12px; font-weight: 700;
+      color: #ede9fe; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    }
+    .v43-loc-bar { display: flex; gap: 6px; flex-wrap: wrap; }
+    .v43-loc-btn {
+      flex: 1; min-width: 120px; padding: 7px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 800;
+      cursor: pointer; border: 1px solid rgba(56,189,248,.48); background: rgba(56,189,248,.16); color: #e0f2fe;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    }
+    .v43-loc-btn.gps { border-color: rgba(16,185,129,.50); background: rgba(16,185,129,.16); color: #a7f3d0; }
+    .v43-inline-msg {
+      display: none; font-size: 11.5px; font-weight: 700; padding: 6px 10px; border-radius: 8px;
+    }
+    .v43-inline-msg.ok { display: block; background: rgba(16,185,129,.16); border: 1px solid rgba(16,185,129,.45); color: #a7f3d0; }
+    .v43-inline-msg.err { display: block; background: rgba(239,68,68,.16); border: 1px solid rgba(239,68,68,.45); color: #fecaca; }
+    /* Modal Mini-Mapa Satelital Hibrido */
+
+    /* v4.4c: Panel de Agrupacion de Vehiculos (Solo Supervisor) */
+    .v44-grp-card {
+      margin-top: 10px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(56,189,248,.11), rgba(15,23,42,.95) 68%);
+      border: 1px solid rgba(56,189,248,.38);
+      border-left: 4px solid #38bdf8;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .v44-grp-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .v44-grp-title { font-size: 12px; font-weight: 800; color: #e0f2fe; }
+    .v44-grp-sub { font-size: 11px; color: #94a3b8; line-height: 1.35; }
+    .v44-grp-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .v44-grp-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .v44-grp-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 5px 8px; border-radius: 9px;
+      background: rgba(15,23,42,.88); border: 1px solid rgba(148,163,184,.35);
+      border-left-width: 3px; color: #f8fafc; font-size: 11px; font-weight: 700;
+      cursor: pointer; user-select: none; transition: border-color .15s, background .15s, transform .1s;
+    }
+    .v44-grp-chip.selected {
+      background: rgba(56,189,248,.24); border-color: #38bdf8; box-shadow: 0 0 0 1px #38bdf8;
+    }
+    .v44-grp-chip.is-merged { background: rgba(139,92,246,.16); border-color: rgba(167,139,250,.55); }
+    .v44-grp-chip.locked { opacity: .78; cursor: default; }
+    .v44-grp-split {
+      background: rgba(239,68,68,.20); border: 1px solid rgba(248,113,113,.48); color: #fecaca;
+      border-radius: 6px; padding: 1px 5px; font-size: 10px; font-weight: 800; cursor: pointer;
+    }
+    .v44-grp-split:disabled { opacity: .4; cursor: not-allowed; }
+    .maplibregl-ctrl-attrib { font-size: 9px !important; }
+
+    .v43-map-overlay {
+      position: fixed; inset: 0; z-index: 9999; background: rgba(2,6,23,.88);
+      display: none; align-items: center; justify-content: center; padding: 10px;
+      backdrop-filter: blur(4px); overscroll-behavior: contain;
+    }
+    .v43-map-overlay.open { display: flex; }
+    .v43-map-box {
+      width: 100%; max-width: 560px; max-height: 94vh; overflow-y: auto;
+      background: #0f172a; border: 1px solid rgba(56,189,248,.48); border-radius: 16px;
+      padding: 12px; display: flex; flex-direction: column; gap: 8px;
+      box-shadow: 0 20px 50px rgba(0,0,0,.65); overscroll-behavior: contain;
+    }
+    .v43-map-hdr { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .v43-map-hdr h3 { margin: 0; font-size: 13.5px; color: #e0f2fe; }
+    .v43-map-search { display: flex; gap: 6px; }
+    .v43-map-search input {
+      flex: 1; background: #020617; color: #f8fafc; border: 1px solid rgba(148,163,184,.4);
+      border-radius: 9px; padding: 8px 10px; font-size: 12.5px;
+    }
+    .v43-map-stage {
+      position: relative; width: 100%; height: 320px; border-radius: 11px; overflow: hidden;
+      border: 1px solid rgba(56,189,248,.45); background: #020617;
+    }
+    .v43-map-canvas {
+      width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none;
+    }
+    .v43-map-crosshair {
+      position: absolute; left: 50%; top: 50%; transform: translate(-50%, -100%);
+      z-index: 600; pointer-events: none; font-size: 32px; line-height: 1;
+      filter: drop-shadow(0 3px 6px rgba(0,0,0,.85));
+      transition: transform .12s ease;
+    }
+    .v43-map-crosshair.moving { transform: translate(-50%, -118%) scale(1.08); }
+    .v43-map-crosshair-dot {
+      position: absolute; left: 50%; top: 50%; width: 8px; height: 8px;
+      transform: translate(-50%, -50%); border-radius: 50%;
+      background: #38bdf8; border: 2px solid #ffffff; z-index: 599; pointer-events: none;
+      box-shadow: 0 0 0 3px rgba(56,189,248,.35);
+    }
+    .v43-map-hint {
+      position: absolute; top: 8px; right: 8px;
+      z-index: 600; pointer-events: none; background: rgba(2,6,23,.82); color: #e2e8f0;
+      border: 1px solid rgba(148,163,184,.35); border-radius: 999px;
+      padding: 3px 9px; font-size: 10px; font-weight: 700; white-space: nowrap;
+    }
+    .v43-map-tools { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+    .v43-map-coords {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px;
+      color: #fde68a; background: rgba(245,158,11,.12); border: 1px solid rgba(245,158,11,.35);
+      padding: 5px 9px; border-radius: 8px; flex: 1; text-align: center;
+    }
+    
   </style>
 </head>
 <body>
@@ -689,7 +872,7 @@
   <!-- Login Supervisor -->
   <div class="auth-overlay" id="supAuthOverlay">
     <div class="auth-box">
-      <h1>Supervisor PRO v4.2</h1>
+      <h1>Supervisor PRO v4.4</h1>
       <p>Acceso restringido al supervisor del proyecto Conteo Vehicular E02.</p>
       <form id="supLoginForm" novalidate>
         <div class="field">
@@ -711,12 +894,47 @@
     <div class="brand">
       <span class="badge">E02 PRO</span>
       <div class="brand-txt">
-        <h2>Supervisor v4.2</h2>
+        <h2>Supervisor v4.4</h2>
         <small id="liveStatus">Esperando autenticación…</small>
       </div>
     </div>
     <button type="button" class="btn btn-danger btn-sm" id="btnSupLogout">Salir</button>
   </header>
+
+  <!-- v4.4 Nivel 0: Selector Global de Proyecto (por encima de las 3 pestañas) -->
+  <section class="v44-level0" id="v44Level0Bar" aria-label="Proyecto global">
+    <div class="v44-l0-card">
+      <div class="v44-l0-top">
+        <span class="v44-l0-label">📁 Proyecto</span>
+        <span class="v44-status-pill st-active" id="v44ProjStatusBadge">🟢 Activo · Sellado 🔒</span>
+      </div>
+      <div class="v44-l0-row">
+        <select id="v44ProjectSelect" aria-label="Seleccionar proyecto"></select>
+        <button type="button" class="btn btn-sm" id="btnV44NewProject" style="background:rgba(167,139,250,.22);border-color:rgba(167,139,250,.58);color:#ede9fe;font-weight:800;">+ Nuevo</button>
+        <button type="button" class="btn btn-sm btn-danger" id="btnV44DelProject" title="Eliminar proyecto pendiente" style="display:none;">🗑</button>
+      </div>
+      <div class="v44-field-live-note" id="v44FieldLiveNote"></div>
+      <div class="v44-new-proj-form" id="v44NewProjForm">
+        <div style="font-size:11.5px;font-weight:800;color:#ddd6fe;">Crear Nuevo Proyecto Pendiente</div>
+        <input type="text" id="v44NewProjName" placeholder="Nombre del proyecto (ej. Arequipa Sur — Ene 2027)" />
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+          <div>
+            <label style="font-size:10px;color:#cbd5e1;font-weight:800;display:block;margin-bottom:2px;">📅 Inicio</label>
+            <input type="date" id="v44NewProjStart" />
+          </div>
+          <div>
+            <label style="font-size:10px;color:#cbd5e1;font-weight:800;display:block;margin-bottom:2px;">🏁 Fin</label>
+            <input type="date" id="v44NewProjEnd" />
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;">
+          <button type="button" class="btn btn-sm" id="btnV44CancelProj">Cancelar</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btnV44ConfirmProj">Crear proyecto</button>
+        </div>
+      </div>
+      <div class="v43-inline-msg" id="v44ProjFeedback"></div>
+    </div>
+  </section>
 
   <!-- Navegación fija de 3 pestañas -->
   <nav class="tab-nav" id="mainTabNav">
@@ -751,11 +969,11 @@
             <button type="button" class="btn btn-sm" id="btnRefreshPeriod" title="Actualizar datos">↻</button>
           </div>
         </div>
-        <div class="mp-bar">
-          <label for="filterStation">📍 Punto</label>
-          <select id="filterStation"><option value="all">Todos los puntos</option></select>
-        </div>
         <div class="filter-drawer" id="filterDrawer">
+          <div>
+            <label for="filterStation">📍 Punto</label>
+            <select id="filterStation"><option value="all">Todos los puntos</option></select>
+          </div>
           <div>
             <label for="filterHour">Hora puntual</label>
             <select id="filterHour"><option value="all">Todas las horas</option></select>
@@ -833,8 +1051,22 @@
     <section class="tab-pane" id="pane-operadores">
       <section class="section-card sec-shift-cfg">
         <div class="section-hdr">
-          <h3 style="color:#fde68a;">⚙ Horario Sincronizado y Puntos de Conteo</h3>
-          <small>El supervisor asigna horario global, sentidos de vía (E/S), titulares Día/Noche y reemplazos de emergencia. El operario recibe todo en automático.</small>
+          <h3 style="color:#fde68a;">⚙ Horario y Puntos del Proyecto</h3>
+          <small>Los proyectos pendientes se editan libremente; los proyectos activos quedan sellados salvo modificación de fuerza mayor.</small>
+        </div>
+        <div class="v44-seal-banner seal-active" id="v44SealBanner">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <div id="v44SealText"><strong>🔒 Proyecto Activo Sellado</strong> — Estructura protegida durante la operación.</div>
+            <button type="button" class="btn btn-sm" id="btnV44EmgUnlock" style="background:rgba(239,68,68,.18);border-color:rgba(239,68,68,.55);color:#fecaca;font-weight:800;">🔓 Modificación de emergencia</button>
+            <button type="button" class="btn btn-sm btn-primary" id="btnV44EmgRelock" style="display:none;font-weight:800;">🔒 Volver a sellar y guardar</button>
+          </div>
+          <div class="v44-emg-form" id="v44EmgForm">
+            <input type="text" id="v44EmgReason" placeholder="Motivo de fuerza mayor (ej. cierre de vía por policía o cambio de punto)" />
+            <div style="display:flex;gap:8px;justify-content:flex-end;">
+              <button type="button" class="btn btn-sm" id="btnV44EmgCancel">Cancelar</button>
+              <button type="button" class="btn btn-sm btn-danger" id="btnV44EmgConfirm">Confirmar desbloqueo</button>
+            </div>
+          </div>
         </div>
         <div class="shift-assign-grid">
           <div class="field">
@@ -864,15 +1096,19 @@
         <div class="mp-add-form" id="mpAddStationForm">
           <div style="font-size:11.5px;font-weight:800;color:#6ee7b7;">Nuevo Punto / Estación</div>
           <input type="text" id="mpNewStName" placeholder="Nombre del punto (ej. PE-1S Santa Rosa)" />
-          <input type="text" id="mpNewStRef" placeholder="Referencia o coordenadas opcionales (ej. -18.3035, -70.3149)" />
+          <input type="text" id="mpNewStRef" placeholder="Coordenadas o enlace de Google Maps (ej. -18.3035, -70.3149)" />
+          <div class="v43-loc-bar">
+            <button type="button" class="v43-loc-btn" id="btnV43OpenMapNew">🗺 Elegir en mapa</button>
+            <button type="button" class="v43-loc-btn gps" id="btnV43GpsNew">📍 Mi GPS actual</button>
+          </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
             <div>
               <label for="mpNewStDir1" style="font-size:10px;font-weight:800;color:#7dd3fc;display:block;margin-bottom:3px;">🛣 Sentido Col 1</label>
-              <select id="mpNewStDir1"><option value="E" selected>E (Entrada)</option><option value="S">S (Salida)</option></select>
+              <select id="mpNewStDir1"><option value="S" selected>S (Salida)</option><option value="E">E (Entrada)</option></select>
             </div>
             <div>
               <label for="mpNewStDir2" style="font-size:10px;font-weight:800;color:#fdba74;display:block;margin-bottom:3px;">🛣 Sentido Col 2</label>
-              <select id="mpNewStDir2"><option value="S" selected>S (Salida)</option><option value="E">E (Entrada)</option></select>
+              <select id="mpNewStDir2"><option value="E" selected>E (Entrada)</option><option value="S">S (Salida)</option></select>
             </div>
           </div>
           <div>
@@ -885,11 +1121,11 @@
           <div id="mpNewStAltWrap" style="display:none;grid-template-columns:1fr 1fr;gap:6px;">
             <div>
               <label for="mpNewStDir3" style="font-size:10px;font-weight:800;color:#a5f3fc;display:block;margin-bottom:3px;">🔀 Alt. Col 3</label>
-              <select id="mpNewStDir3"><option value="E Alt" selected>E Alt (Entrada Alt.)</option><option value="S Alt">S Alt (Salida Alt.)</option></select>
+              <select id="mpNewStDir3"><option value="S Alt" selected>S Alt (Salida Alt.)</option><option value="E Alt">E Alt (Entrada Alt.)</option></select>
             </div>
             <div>
               <label for="mpNewStDir4" style="font-size:10px;font-weight:800;color:#cbd5e1;display:block;margin-bottom:3px;">🔀 Alt. Col 4</label>
-              <select id="mpNewStDir4"><option value="S Alt" selected>S Alt (Salida Alt.)</option><option value="E Alt">E Alt (Entrada Alt.)</option></select>
+              <select id="mpNewStDir4"><option value="E Alt" selected>E Alt (Entrada Alt.)</option><option value="S Alt">S Alt (Salida Alt.)</option></select>
             </div>
           </div>
           <div style="display:flex;gap:8px;justify-content:flex-end;">
@@ -899,6 +1135,20 @@
         </div>
         <div id="mpNoticeFeedback" style="display:none;padding:8px 10px;border-radius:9px;background:rgba(16,185,129,.14);border:1px solid rgba(16,185,129,.45);color:#d1fae5;font-size:11.5px;font-weight:700;"></div>
         <div class="mp-stations-list" id="mpStationsList"></div>
+        <div class="v44-grp-card" id="v44GroupingCard">
+          <div class="v44-grp-head">
+            <span class="v44-grp-title">🧩 Agrupación de Vehículos del Proyecto</span>
+            <span class="v44-status-pill st-active" id="v44GrpStatePill">🔒 Sellado</span>
+          </div>
+          <div class="v44-grp-sub">Solo el Supervisor define qué vehículos van juntos. Aplica 1 a 1 a la pantalla del operario, al Excel y a la imagen PNG E02. Toca 2 o más vehículos para agruparlos, o usa ✂ para separarlos.</div>
+          <div class="v44-grp-actions">
+            <button type="button" class="btn btn-sm" id="btnV44GroupMerge" disabled style="background:rgba(16,185,129,.18);border-color:rgba(16,185,129,.52);color:#a7f3d0;font-size:11px;">🔗 Agrupar seleccionados (0)</button>
+            <button type="button" class="btn btn-sm" id="btnV44GroupPresetStd" style="background:rgba(139,92,246,.16);border-color:rgba(167,139,250,.45);color:#ddd6fe;font-size:11px;">↺ Estándar (Auto/SW + 2T2/2T3)</button>
+            <button type="button" class="btn btn-sm" id="btnV44GroupPresetAll" style="background:rgba(148,163,184,.14);border-color:rgba(148,163,184,.4);color:#e2e8f0;font-size:11px;">⊞ Separar todos (23)</button>
+          </div>
+          <div class="v44-grp-chips" id="v44GroupChips"></div>
+          <div class="v43-inline-msg" id="v44GrpFeedback"></div>
+        </div>
         <div class="relay-status-box" id="relayStatusBox" style="display:none;">
           <div><strong style="color:#7dd3fc;">Posta activa:</strong> <span id="relayStatusText">—</span></div>
           <button type="button" class="btn btn-sm btn-danger" id="btnForceReleaseRelay" style="display:none;">Forzar liberación</button>
@@ -913,11 +1163,11 @@
         <form id="createOpForm" class="mgmt-form">
           <div>
             <label for="newOpUser">Usuario corto (sin @)</label>
-            <input type="text" id="newOpUser" placeholder="ej. diego2" autocapitalize="none" autocorrect="off" required />
+            <input type="text" id="newOpUser" placeholder="ej. mateo" autocapitalize="none" autocorrect="off" required />
           </div>
           <div>
             <label for="newOpName">Nombre visible</label>
-            <input type="text" id="newOpName" placeholder="ej. Diego Quispe" />
+            <input type="text" id="newOpName" placeholder="ej. Mateo Vargas" />
           </div>
           <div>
             <label for="newOpPass">Contraseña (mín. 6)</label>
@@ -962,6 +1212,10 @@
             <button type="button" class="btn btn-primary btn-sm" id="btnGoLastClosed">⏮ Ir al último turno cerrado</button>
 
           </div>
+        </div>
+        <div class="v44-exp-proj-pill" id="v44ExportProjPill">
+          <span>📁 Proyecto: <strong id="v44ExportProjName">Proyecto Activo</strong></span>
+          <span id="v44ExportProjTag" style="font-size:10.5px;opacity:.85;">Nivel 0</span>
         </div>
         <div class="field" style="margin:0 0 8px 0;">
           <label for="exportStationSelect" style="font-size:10.5px;font-weight:800;text-transform:uppercase;color:#7dd3fc;display:block;margin-bottom:4px;">📍 Punto / Estación</label>
@@ -1057,6 +1311,40 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <!-- v4.4: Modal Mini-Mapa Satelital Hibrido Interactivo -->
+  <div class="v43-map-overlay" id="v43MapOverlay">
+    <div class="v43-map-box">
+      <div class="v43-map-hdr">
+        <h3 id="v43MapTitle">🗺 Seleccionar ubicación en mapa</h3>
+        <button type="button" class="btn btn-sm" id="btnV43MapClose">✕ Cerrar</button>
+      </div>
+      <div id="v43MapRenameRow" style="display:none;gap:6px;align-items:center;">
+        <label for="v43MapStationName" style="font-size:10.5px;font-weight:800;color:#93c5fd;white-space:nowrap;">NOMBRE:</label>
+        <input type="text" id="v43MapStationName" placeholder="Nombre del punto (ej. PE-1S Santa Rosa)" style="flex:1;background:#020617;color:#f8fafc;border:1px solid rgba(56,189,248,.4);border-radius:8px;padding:6px 9px;font-size:12px;" />
+      </div>
+      <div class="v43-map-search" id="v43MapSearchRow">
+        <input type="text" id="v43MapSearchInput" placeholder="Buscar lugar, vía o pegar coordenadas / Google Maps" />
+        <button type="button" class="btn btn-sm btn-primary" id="btnV43MapSearch">🔍 Ir</button>
+      </div>
+      <div class="v43-map-tools">
+        <button type="button" class="btn btn-sm" id="btnV43MapLayer" style="background:rgba(245,158,11,.18);border-color:rgba(245,158,11,.50);color:#fde68a;font-weight:800;">🗺 Mapa limpio</button>
+        <button type="button" class="btn btn-sm" id="btnV43MapGps" style="background:rgba(16,185,129,.18);border-color:rgba(16,185,129,.50);color:#a7f3d0;font-weight:800;">📍 Mi GPS</button>
+        <a id="btnV43MapExtLink" href="https://www.google.com/maps" target="_blank" rel="noopener" class="btn btn-sm" style="background:rgba(56,189,248,.16);border-color:rgba(56,189,248,.48);color:#bae6fd;font-weight:800;text-decoration:none;">↗ Maps</a>
+        <div class="v43-map-coords" id="v43MapCoords">Mueve el mapa o toca un punto</div>
+      </div>
+      <div class="v43-inline-msg" id="v43MapStatus"></div>
+      <div class="v43-map-stage">
+        <div class="v43-map-canvas" id="v43MapCanvas"></div>
+        <div class="v43-map-crosshair-dot" id="v43MapDot"></div>
+        <div class="v43-map-crosshair" id="v43MapCrosshair">📍</div>
+        <div class="v43-map-hint" id="v43MapHint">Arrastra el mapa o toca para centrar</div>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:2px;">
+        <button type="button" class="btn btn-sm" id="btnV43MapCancel">Cancelar</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btnV43MapConfirm">✅ Usar esta ubicación</button>
+      </div>
+    </div>
+  </div>
   <script>
   (function () {
     'use strict';
@@ -1115,6 +1403,99 @@
       moto: 'Moto', mototaxi: 'Mototaxi', motocarga: 'Motocarga'
     };
 
+    // v4.4b: Resuelve columnas de exportacion respetando la agrupacion activa del operario (columnGroups)
+    function sumColFromRow(col, rowObj) {
+      if (!rowObj) return 0;
+      if (col && Array.isArray(col.merge) && col.merge.length) {
+        var s = 0;
+        for (var i = 0; i < col.merge.length; i++) s += Math.max(0, Number(rowObj[col.merge[i]] || 0));
+        return s;
+      }
+      return Math.max(0, Number(rowObj[col.id] || 0));
+    }
+
+    function drawColHeaderText(ctx, text, cx, cy, maxW) {
+      var str = String(text || '');
+      ctx.font = 'bold 10px system-ui, Arial, sans-serif';
+      if (ctx.measureText(str).width <= maxW - 4) {
+        ctx.fillText(str, cx, cy);
+        return;
+      }
+      var parts = str.split(/\s*[\/+]\s*/);
+      if (parts.length >= 2) {
+        ctx.font = 'bold 8.5px system-ui, Arial, sans-serif';
+        ctx.fillText(parts[0].slice(0, 9), cx, cy - 6);
+        ctx.fillText(parts.slice(1).join('/').slice(0, 9), cx, cy + 6);
+        return;
+      }
+      ctx.font = 'bold 8.5px system-ui, Arial, sans-serif';
+      ctx.fillText(str.slice(0, 10), cx, cy);
+    }
+
+    function resolveExportColsForReports(reports, mode) {
+      var arr = Array.isArray(reports) ? reports : (reports ? [reports] : []);
+      var colById = {};
+      OFFICIAL_COLS.forEach(function (c) {
+        colById[c.id] = c;
+        if (Array.isArray(c.merge)) c.merge.forEach(function (m) { colById[m] = c; });
+      });
+      var groups = null;
+      for (var i = 0; i < arr.length; i++) {
+        if (arr[i] && Array.isArray(arr[i].columnGroups) && arr[i].columnGroups.length > 0) {
+          groups = arr[i].columnGroups;
+          break;
+        }
+      }
+      if (!groups && typeof window.__v44GetViewedColumnGroups === 'function') {
+        var projGrps = window.__v44GetViewedColumnGroups();
+        if (Array.isArray(projGrps) && projGrps.length > 0) groups = projGrps;
+      }
+      if (!groups) {
+        if (mode === 'xlsx') {
+          return Object.keys(VEH_LABELS).map(function (k) {
+            var base = colById[k] || { grp: 'OTROS', hdr: '#e2e8f0', cell: '#f8fafc' };
+            return { id: k, short: VEH_LABELS[k], label: VEH_LABELS[k], grp: base.grp, hdr: base.hdr, cell: base.cell, merge: [k] };
+          });
+        }
+        return OFFICIAL_COLS.map(function (c) {
+          return { id: c.id, short: c.short, label: c.short, grp: c.grp, hdr: c.hdr, cell: c.cell, merge: c.merge ? c.merge.slice() : [c.id] };
+        });
+      }
+      var covered = {};
+      var cols = [];
+      groups.forEach(function (g) {
+        var mems = (Array.isArray(g.members) && g.members.length) ? g.members.slice() : [g.id];
+        var base = colById[mems[0]] || colById[g.id] || { grp: (g.fam || 'OTROS').toUpperCase(), hdr: '#e2e8f0', cell: '#f8fafc', short: g.label || g.id };
+        var lbl = (g.label || base.short || g.id);
+        mems.forEach(function (m) { covered[m] = true; });
+        cols.push({
+          id: g.id || mems[0],
+          short: lbl,
+          label: lbl,
+          grp: base.grp,
+          hdr: base.hdr,
+          cell: base.cell,
+          merge: mems
+        });
+      });
+      // Red de seguridad: si algun reporte tiene conteos de un vehiculo fuera de los grupos, agregarlo al final
+      arr.forEach(function (r) {
+        if (!r || !r.counts) return;
+        ['1', '2', '3', '4'].forEach(function (rn) {
+          var rowObj = r.counts[rn] || {};
+          Object.keys(rowObj).forEach(function (vid) {
+            if (!covered[vid] && Number(rowObj[vid] || 0) > 0) {
+              covered[vid] = true;
+              var base = colById[vid] || { grp: 'OTROS', hdr: '#e2e8f0', cell: '#f8fafc', short: VEH_LABELS[vid] || vid };
+              cols.push({ id: vid, short: VEH_LABELS[vid] || base.short, label: VEH_LABELS[vid] || base.short, grp: base.grp, hdr: base.hdr, cell: base.cell, merge: [vid] });
+            }
+          });
+        });
+      });
+      return cols;
+    }
+
+
     var VEH_FAM_COLORS = {
       auto: '#60a5fa', station_wagon: '#60a5fa', pickup: '#60a5fa', panel: '#60a5fa',
       rural_combi: '#34d399', micro: '#34d399',
@@ -1144,7 +1525,7 @@
     var highlightedReportId = '';
     var K_SHIFT_START = 'conteo_sup_v4_shift_start_hour';
     var K_EXP_HISTORY = 'conteo_sup_v4_export_history';
-    var shiftStartHour = Number(localStorage.getItem(K_SHIFT_START));
+    var _rawShInit = localStorage.getItem(K_SHIFT_START); var shiftStartHour = (_rawShInit !== null && _rawShInit !== '') ? Number(_rawShInit) : 6;
     if (isNaN(shiftStartHour) || shiftStartHour < 0 || shiftStartHour > 11) shiftStartHour = 6;
     var forcePartialExport = false;
     var exportHistory = [];
@@ -1617,7 +1998,7 @@
       if (lastClosed) {
         scoped = (blockReports || []).filter(function (r) {
           var ms = r.blockStartMs || 0;
-          return ms >= lastClosed.startMs && ms < lastClosed.endMs && (isAll || r.uid === uid);
+          return ms >= lastClosed.startMs && ms < lastClosed.endMs && (isAll || (r.operatorUid || r.uid) === uid);
         });
         scoped.forEach(function (r) { sumVeh += Number(r.totalVehiculos || 0); });
       }
@@ -1729,16 +2110,17 @@
     function exportSingleReportPng(rep) {
       if (!rep) return;
       var opName = getOperatorName(rep.operatorUid, rep.operatorName);
-      var rl = rep.rowLabels || { r1: 'E', r2: 'S', r3: 'E Alt', r4: 'S Alt' };
-      var rowNames = { 1: rl.r1 || 'E', 2: rl.r2 || 'S', 3: rl.r3 || 'E Alt', 4: rl.r4 || 'S Alt' };
+      var rl = rep.rowLabels || { r1: 'S', r2: 'E', r3: 'S Alt', r4: 'E Alt' };
+      var rowNames = { 1: rl.r1 || 'S', 2: rl.r2 || 'E', 3: rl.r3 || 'S Alt', 4: rl.r4 || 'E Alt' };
       var rowBgs = { 1: '#e0f2fe', 2: '#fef3c7', 3: '#f3e8ff', 4: '#fae8ff' };
+      var cols = resolveExportColsForReports([rep], 'png');
       var famSpans = [];
-      OFFICIAL_COLS.forEach(function (c) {
+      cols.forEach(function (c) {
         if (!famSpans.length || famSpans[famSpans.length - 1].grp !== c.grp) famSpans.push({ grp: c.grp, hdr: c.hdr, count: 1 });
         else famSpans[famSpans.length - 1].count += 1;
       });
-      var colW = 54, horaW = 96, numW = 30, sentW = 56, totW = 64;
-      var tableW = horaW + numW + sentW + OFFICIAL_COLS.length * colW + totW;
+      var colW = 58, horaW = 96, numW = 30, sentW = 56, totW = 64;
+      var tableW = horaW + numW + sentW + cols.length * colW + totW;
       var pad = 24, titleH = 92, famH = 24, subH = 30, rowH = 24, footH = 26, metaH = 28;
       var W = tableW + pad * 2, H = pad + titleH + famH + subH + 4 * rowH + footH + metaH + pad;
       var canvas = document.createElement('canvas'); canvas.width = W * 2; canvas.height = H * 2;
@@ -1763,18 +2145,18 @@
       var fx = x + horaW + numW + sentW;
       famSpans.forEach(function (sp) { var sw = sp.count * colW; ctx.fillStyle = sp.hdr; ctx.fillRect(fx, y, sw, famH); ctx.strokeStyle = '#475569'; ctx.strokeRect(fx, y, sw, famH); ctx.fillStyle = '#0f172a'; ctx.font = 'bold 10px system-ui, Arial, sans-serif'; ctx.fillText(sp.grp, fx + sw / 2, y + famH / 2); fx += sw; });
       var cx = x + horaW + numW + sentW;
-      OFFICIAL_COLS.forEach(function (col) { ctx.fillStyle = col.cell; ctx.fillRect(cx, y + famH, colW, subH); ctx.strokeStyle = '#475569'; ctx.strokeRect(cx, y + famH, colW, subH); ctx.fillStyle = '#0f172a'; ctx.font = 'bold 10px system-ui, Arial, sans-serif'; ctx.fillText(col.short, cx + colW / 2, y + famH + subH / 2); cx += colW; });
+      cols.forEach(function (col) { ctx.fillStyle = col.cell; ctx.fillRect(cx, y + famH, colW, subH); ctx.strokeStyle = '#475569'; ctx.strokeRect(cx, y + famH, colW, subH); ctx.fillStyle = '#0f172a'; drawColHeaderText(ctx, col.short, cx + colW / 2, y + famH + subH / 2, colW); cx += colW; });
       ctx.fillStyle = '#0f172a'; ctx.fillRect(cx, y, totW, famH + subH); ctx.strokeStyle = '#475569'; ctx.strokeRect(cx, y, totW, famH + subH); ctx.fillStyle = '#ffffff'; ctx.font = 'bold 11px system-ui, Arial, sans-serif'; ctx.fillText('TOTAL', cx + totW / 2, y + (famH + subH) / 2);
       y += famH + subH;
       ctx.fillStyle = '#f8fafc'; ctx.fillRect(x, y, horaW, 4 * rowH); ctx.strokeStyle = '#64748b'; ctx.strokeRect(x, y, horaW, 4 * rowH); ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11px system-ui, Arial, sans-serif'; ctx.fillText(rep.blockLabel || '', x + horaW / 2, y + 2 * rowH);
-      var colTotals = OFFICIAL_COLS.map(function () { return 0; }), grandTotal = 0;
+      var colTotals = cols.map(function () { return 0; }), grandTotal = 0;
       for (var rn = 1; rn <= 4; rn++) {
         var ry = y + (rn - 1) * rowH, rowObj = (rep.counts && rep.counts[String(rn)]) ? rep.counts[String(rn)] : {};
         ctx.fillStyle = rowBgs[rn]; ctx.fillRect(x + horaW, ry, numW + sentW, rowH); ctx.strokeStyle = '#94a3b8'; ctx.strokeRect(x + horaW, ry, numW, rowH); ctx.strokeRect(x + horaW + numW, ry, sentW, rowH);
         ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11px system-ui, Arial, sans-serif'; ctx.fillText(String(rn), x + horaW + numW / 2, ry + rowH / 2); ctx.fillText(rowNames[rn], x + horaW + numW + sentW / 2, ry + rowH / 2);
         var rSum = 0, rx = x + horaW + numW + sentW;
-        OFFICIAL_COLS.forEach(function (col, ci) {
-          var v = 0; if (col.merge) col.merge.forEach(function (mid) { v += Math.max(0, Number(rowObj[mid] || 0)); }); else v = Math.max(0, Number(rowObj[col.id] || 0));
+        cols.forEach(function (col, ci) {
+          var v = sumColFromRow(col, rowObj);
           rSum += v; colTotals[ci] += v;
           ctx.fillStyle = v > 0 ? col.cell : '#ffffff'; ctx.fillRect(rx, ry, colW, rowH); ctx.strokeStyle = '#cbd5e1'; ctx.strokeRect(rx, ry, colW, rowH);
           ctx.fillStyle = v > 0 ? '#0f172a' : '#94a3b8'; ctx.font = v > 0 ? 'bold 11px system-ui, Arial, sans-serif' : '10px system-ui, Arial, sans-serif'; ctx.fillText(v > 0 ? String(v) : '0', rx + colW / 2, ry + rowH / 2); rx += colW;
@@ -1784,7 +2166,7 @@
       y += 4 * rowH;
       ctx.fillStyle = '#0f172a'; ctx.fillRect(x, y, horaW + numW + sentW, footH); ctx.strokeStyle = '#334155'; ctx.strokeRect(x, y, horaW + numW + sentW, footH); ctx.fillStyle = '#ffffff'; ctx.font = 'bold 11px system-ui, Arial, sans-serif'; ctx.fillText('TOTAL BLOQUE', x + (horaW + numW + sentW) / 2, y + footH / 2);
       var tx = x + horaW + numW + sentW;
-      OFFICIAL_COLS.forEach(function (col, ci) { ctx.fillStyle = '#e2e8f0'; ctx.fillRect(tx, y, colW, footH); ctx.strokeStyle = '#64748b'; ctx.strokeRect(tx, y, colW, footH); ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11px system-ui, Arial, sans-serif'; ctx.fillText(String(colTotals[ci]), tx + colW / 2, y + footH / 2); tx += colW; });
+      cols.forEach(function (col, ci) { ctx.fillStyle = '#e2e8f0'; ctx.fillRect(tx, y, colW, footH); ctx.strokeStyle = '#64748b'; ctx.strokeRect(tx, y, colW, footH); ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11px system-ui, Arial, sans-serif'; ctx.fillText(String(colTotals[ci]), tx + colW / 2, y + footH / 2); tx += colW; });
       ctx.fillStyle = '#0f172a'; ctx.fillRect(tx, y, totW, footH); ctx.strokeStyle = '#334155'; ctx.strokeRect(tx, y, totW, footH); ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 12px system-ui, Arial, sans-serif'; ctx.fillText(String(grandTotal), tx + totW / 2, y + footH / 2);
       y += footH;
       var t = rep.telemetry || {}, pks = (t.top9Picos1Min || t.top8Picos1Min || t.top5Picos1Min || []).map(function (p) { return p.minute + '(' + p.count + ')'; }).join(', ');
@@ -1796,20 +2178,20 @@
     function exportSingleReportXlsx(rep) {
       if (!rep) return;
       var opName = getOperatorName(rep.operatorUid, rep.operatorName);
-      var rl = rep.rowLabels || { r1: 'E', r2: 'S', r3: 'E Alt', r4: 'S Alt' };
-      var rowNames = { 1: rl.r1 || 'E', 2: rl.r2 || 'S', 3: rl.r3 || 'E Alt', 4: rl.r4 || 'S Alt' };
-      var vehKeys = Object.keys(VEH_LABELS);
+      var rl = rep.rowLabels || { r1: 'S', r2: 'E', r3: 'S Alt', r4: 'E Alt' };
+      var rowNames = { 1: rl.r1 || 'S', 2: rl.r2 || 'E', 3: rl.r3 || 'S Alt', 4: rl.r4 || 'E Alt' };
+      var cols = resolveExportColsForReports([rep], 'xlsx');
       var s1 = [
         ['FORMATO DE CLASIFICACIÓN VEHICULAR — E02 (REPORTE DE BLOQUE)'],
         ['Operador', opName, 'Estación', rep.station || 'Sin estación', 'Fecha', rep.date || '', 'Bloque', rep.blockLabel || ''],
         ['Tipo', rep.reportType || 'AUTO', 'Motivo Emergencia', rep.emergencyReason || '—', 'Cerrado', rep.closedAtLocal || '—'],
         [],
-        ['FECHA', 'HORA', 'N°', 'SENT.'].concat(vehKeys.map(function (k) { return VEH_LABELS[k]; })).concat(['TOTAL'])
+        ['FECHA', 'HORA', 'N°', 'SENT.'].concat(cols.map(function (c) { return c.label; })).concat(['TOTAL'])
       ];
-      var colTot = vehKeys.map(function () { return 0; }), grand = 0;
+      var colTot = cols.map(function () { return 0; }), grand = 0;
       for (var rn = 1; rn <= 4; rn++) {
         var rowObj = (rep.counts && rep.counts[String(rn)]) ? rep.counts[String(rn)] : {}, rSum = 0;
-        var vals = vehKeys.map(function (vid, ci) { var v = Math.max(0, Number(rowObj[vid] || 0)); rSum += v; colTot[ci] += v; return v; });
+        var vals = cols.map(function (col, ci) { var v = sumColFromRow(col, rowObj); rSum += v; colTot[ci] += v; return v; });
         grand += rSum; s1.push([rep.date || '', rep.blockLabel || '', rn, rowNames[rn]].concat(vals).concat([rSum]));
       }
       s1.push(['', '', '', 'TOTAL BLOQUE'].concat(colTot).concat([grand]));
@@ -1829,16 +2211,16 @@
     }
 
     function exportShiftXlsx() {
-      var range = getActiveRange(), scoped = getFilteredReports(), vehKeys = Object.keys(VEH_LABELS);
-      var s1 = [['MATRIZ E02 CONSOLIDADA — ' + range.label], [], ['FECHA', 'BLOQUE', 'OPERADOR', 'N°', 'SENT.'].concat(vehKeys.map(function (k) { return VEH_LABELS[k]; })).concat(['TOTAL'])];
-      var s2 = [['FECHA', 'BLOQUE', 'TIPO', 'MOTIVO EMERGENCIA', 'OPERADOR', 'ESTACIÓN', 'TOTAL', 'PRIMER TOQUE', 'ÚLTIMO TOQUE', 'MIN ACTIVOS', 'ÚLTIMOS 3M', 'DESHACER', 'TOP 9 PICOS', 'ALERTAS GRAVES']];
+      var range = getActiveRange(), scoped = getFilteredReports(), cols = resolveExportColsForReports(scoped, 'xlsx');
+      var s1 = [['MATRIZ E02 CONSOLIDADA — ' + range.label], [], ['FECHA', 'BLOQUE', 'OPERADOR', 'N°', 'SENT.'].concat(cols.map(function (c) { return c.label; })).concat(['TOTAL'])];
+      var s2 = [['FECHA', 'BLOQUE', 'TIPO', 'MOTIVO EMERGENCIA', 'OPERADOR', 'ESTACIÓN', 'TOTAL', 'PRIMER TOQUE', 'ÚLTIMO TOQUE', 'MIN ACTIVOS', 'ÚLTIMOS 5M', 'DESHACER', 'TOP 9 PICOS', 'ALERTAS GRAVES']];
       scoped.forEach(function (r) {
         var opName = getOperatorName(r.operatorUid, r.operatorName);
-        var rl = r.rowLabels || { r1: 'E', r2: 'S', r3: 'E Alt', r4: 'S Alt' };
-        var rowNames = { 1: rl.r1 || 'E', 2: rl.r2 || 'S', 3: rl.r3 || 'E Alt', 4: rl.r4 || 'S Alt' };
+        var rl = r.rowLabels || { r1: 'S', r2: 'E', r3: 'S Alt', r4: 'E Alt' };
+        var rowNames = { 1: rl.r1 || 'S', 2: rl.r2 || 'E', 3: rl.r3 || 'S Alt', 4: rl.r4 || 'E Alt' };
         for (var rn = 1; rn <= 4; rn++) {
           var rowObj = (r.counts && r.counts[String(rn)]) ? r.counts[String(rn)] : {}, rSum = 0;
-          var vals = vehKeys.map(function (vid) { var v = Math.max(0, Number(rowObj[vid] || 0)); rSum += v; return v; });
+          var vals = cols.map(function (col) { var v = sumColFromRow(col, rowObj); rSum += v; return v; });
           s1.push([r.date || '', r.blockLabel || '', opName, rn, rowNames[rn]].concat(vals).concat([rSum]));
         }
         var t = r.telemetry || {}, peaks = (t.top9Picos1Min || t.top8Picos1Min || t.top5Picos1Min || []).map(function (p) { return p.minute + ':' + p.count; }).join(' | ');
@@ -1852,7 +2234,7 @@
     function exportOfficialPng() {
       var opFilter = selectedUid || document.getElementById('filterOp').value;
       var hourVal = document.getElementById('filterHour').value;
-      var range = getActiveRange(), scoped = getFilteredReports();
+      var range = getActiveRange(), scoped = getFilteredReports(), cols = resolveExportColsForReports(scoped, 'png');
       var hourList = [];
       if (hourVal !== 'all') hourList = [Number(hourVal)];
       else if (periodMode === 'shift_night') { for (var in1 = 0; in1 < 12; in1++) hourList.push((shiftStartHour + 12 + in1) % 24); }
@@ -1867,15 +2249,15 @@
           var rn = Number(rnStr), rowObj = (r.counts && r.counts[rnStr]) ? r.counts[rnStr] : {};
           Object.keys(rowObj).forEach(function (vehId) {
             var val = Number(rowObj[vehId] || 0); if (!val) return;
-            for (var ci = 0; ci < OFFICIAL_COLS.length; ci++) {
-              var col = OFFICIAL_COLS[ci];
+            for (var ci = 0; ci < cols.length; ci++) {
+              var col = cols[ci];
               if (col.merge ? col.merge.indexOf(vehId) >= 0 : col.id === vehId) { matrix[h][rn][ci] = (matrix[h][rn][ci] || 0) + val; break; }
             }
           });
         });
       });
       var stationTxt = Object.keys(stationSet).join(', ') || 'Sin estación';
-      var colW = 54, hourW = 92, rowNumW = 36, totalW = 64, tableW = hourW + rowNumW + OFFICIAL_COLS.length * colW + totalW;
+      var colW = 58, hourW = 92, rowNumW = 36, totalW = 64, tableW = hourW + rowNumW + cols.length * colW + totalW;
       var pad = 24, titleH = 92, hdrGrpH = 26, hdrColH = 30, dataRowH = 20, footH = 5 * 24, bodyH = hourList.length * 4 * dataRowH;
       var W = tableW + pad * 2, H = pad + titleH + hdrGrpH + hdrColH + bodyH + footH + pad;
       var canvas = document.createElement('canvas'); canvas.width = W * 2; canvas.height = H * 2;
@@ -1890,7 +2272,7 @@
       ctx.fillStyle = '#1e293b'; ctx.fillRect(x, y, hourW + rowNumW, hdrGrpH + hdrColH); ctx.strokeStyle = '#475569'; ctx.strokeRect(x, y, hourW, hdrGrpH + hdrColH); ctx.strokeRect(x + hourW, y, rowNumW, hdrGrpH + hdrColH);
       ctx.fillStyle = '#ffffff'; ctx.font = 'bold 11px system-ui, Arial, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('HORA', x + hourW / 2, y + (hdrGrpH + hdrColH) / 2); ctx.fillText('VÍA', x + hourW + rowNumW / 2, y + (hdrGrpH + hdrColH) / 2);
       var cx = x + hourW + rowNumW;
-      OFFICIAL_COLS.forEach(function (col) { ctx.fillStyle = col.hdr; ctx.fillRect(cx, y, colW, hdrGrpH + hdrColH); ctx.strokeStyle = '#475569'; ctx.strokeRect(cx, y, colW, hdrGrpH + hdrColH); ctx.fillStyle = '#0f172a'; ctx.font = 'bold 10px system-ui, Arial, sans-serif'; ctx.fillText(col.short, cx + colW / 2, y + (hdrGrpH + hdrColH) / 2); cx += colW; });
+      cols.forEach(function (col) { ctx.fillStyle = col.hdr; ctx.fillRect(cx, y, colW, hdrGrpH + hdrColH); ctx.strokeStyle = '#475569'; ctx.strokeRect(cx, y, colW, hdrGrpH + hdrColH); ctx.fillStyle = '#0f172a'; drawColHeaderText(ctx, col.short, cx + colW / 2, y + (hdrGrpH + hdrColH) / 2, colW); cx += colW; });
       ctx.fillStyle = '#0f172a'; ctx.fillRect(cx, y, totalW, hdrGrpH + hdrColH); ctx.strokeStyle = '#475569'; ctx.strokeRect(cx, y, totalW, hdrGrpH + hdrColH); ctx.fillStyle = '#ffffff'; ctx.fillText('TOTAL', cx + totalW / 2, y + (hdrGrpH + hdrColH) / 2);
       y += hdrGrpH + hdrColH;
       var grandByRow = { 1: {}, 2: {}, 3: {}, 4: {} }, grandRowTot = { 1: 0, 2: 0, 3: 0, 4: 0 };
@@ -1899,7 +2281,7 @@
         for (var rn = 1; rn <= 4; rn++) {
           var ry = hY + (rn - 1) * dataRowH; ctx.fillStyle = (rn % 2 === 1) ? '#ffffff' : '#f1f5f9'; ctx.fillRect(x + hourW, ry, rowNumW, dataRowH); ctx.strokeStyle = '#94a3b8'; ctx.strokeRect(x + hourW, ry, rowNumW, dataRowH); ctx.fillStyle = '#0f172a'; ctx.fillText(String(rn), x + hourW + rowNumW / 2, ry + dataRowH / 2);
           var rowSum = 0, rx = x + hourW + rowNumW;
-          OFFICIAL_COLS.forEach(function (col, ci) {
+          cols.forEach(function (col, ci) {
             var v = Math.max(0, Number((matrix[h][rn] && matrix[h][rn][ci]) || 0)); rowSum += v; grandByRow[rn][ci] = (grandByRow[rn][ci] || 0) + v;
             ctx.fillStyle = col.cell; ctx.fillRect(rx, ry, colW, dataRowH); ctx.strokeStyle = '#cbd5e1'; ctx.strokeRect(rx, ry, colW, dataRowH);
             ctx.fillStyle = v > 0 ? '#0f172a' : '#64748b'; ctx.font = v > 0 ? 'bold 11px system-ui, Arial, sans-serif' : '10px system-ui, Arial, sans-serif'; ctx.fillText(v > 0 ? String(v) : '', rx + colW / 2, ry + dataRowH / 2); rx += colW;
@@ -1912,7 +2294,7 @@
       for (var rnF = 1; rnF <= 4; rnF++) {
         ctx.fillStyle = '#e2e8f0'; ctx.fillRect(x, y, hourW + rowNumW, 24); ctx.strokeStyle = '#475569'; ctx.strokeRect(x, y, hourW + rowNumW, 24); ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11px system-ui, Arial, sans-serif'; ctx.fillText('TOTAL VÍA ' + rnF, x + (hourW + rowNumW) / 2, y + 12);
         var fx = x + hourW + rowNumW;
-        OFFICIAL_COLS.forEach(function (col, ci) { var v = grandByRow[rnF][ci] || 0; ctx.fillStyle = '#f8fafc'; ctx.fillRect(fx, y, colW, 24); ctx.strokeStyle = '#94a3b8'; ctx.strokeRect(fx, y, colW, 24); ctx.fillStyle = '#0f172a'; ctx.fillText(String(v), fx + colW / 2, y + 12); fx += colW; });
+        cols.forEach(function (col, ci) { var v = grandByRow[rnF][ci] || 0; ctx.fillStyle = '#f8fafc'; ctx.fillRect(fx, y, colW, 24); ctx.strokeStyle = '#94a3b8'; ctx.strokeRect(fx, y, colW, 24); ctx.fillStyle = '#0f172a'; ctx.fillText(String(v), fx + colW / 2, y + 12); fx += colW; });
         totalAll += grandRowTot[rnF]; ctx.fillStyle = '#cbd5e1'; ctx.fillRect(fx, y, totalW, 24); ctx.strokeStyle = '#475569'; ctx.strokeRect(fx, y, totalW, 24); ctx.fillStyle = '#0f172a'; ctx.fillText(String(grandRowTot[rnF]), fx + totalW / 2, y + 12); y += 24;
       }
       ctx.fillStyle = '#0f172a'; ctx.fillRect(x, y, tableW, 24); ctx.fillStyle = '#ffffff'; ctx.font = 'bold 12px system-ui, Arial, sans-serif'; ctx.fillText('TOTAL GENERAL: ' + totalAll + ' VEHÍCULOS', x + tableW / 2, y + 12);
@@ -1921,7 +2303,7 @@
 
     function exportCsv() {
       var filtered = getFilteredReports();
-      var rows = [['Fecha', 'Bloque', 'Tipo', 'Motivo Emergencia', 'Operador', 'Estación', 'Total', 'Vía 1 (E)', 'Vía 2 (S)', 'Alt 3', 'Alt 4', 'Primer Toque', 'Último Toque', 'Min Activos', 'Últimos 3m', 'Deshacer', 'Top 9 Picos', 'Alertas Graves']];
+      var rows = [['Fecha', 'Bloque', 'Tipo', 'Motivo Emergencia', 'Operador', 'Estación', 'Total', 'Vía 1 (S)', 'Vía 2 (E)', 'Alt 3', 'Alt 4', 'Primer Toque', 'Último Toque', 'Min Activos', 'Últimos 3m', 'Deshacer', 'Top 9 Picos', 'Alertas Graves']];
       filtered.forEach(function (r) {
         var t = r.telemetry || {}, rt = r.rowTotals || {};
         var peaks = (t.top9Picos1Min || t.top8Picos1Min || t.top5Picos1Min || []).map(function (p) { return p.minute + ':' + p.count; }).join(' | ');
@@ -2445,12 +2827,13 @@
             var x = dailyMap[d];
             s1.push([d, x.bloques, x.veh, x.emg, x.alertas]);
           });
-          var s2 = [['FECHA', 'BLOQUE', 'TIPO', 'OPERADOR', 'ESTACIÓN', 'TOTAL', 'MIN ACTIVOS', 'ULT 3M', 'DESHACER', 'MOTIVO'].concat(vehKeys.map(function (k) { return VEH_LABELS[k]; }))];
+          var cols = resolveExportColsForReports(arr, 'xlsx');
+          var s2 = [['FECHA', 'BLOQUE', 'TIPO', 'OPERADOR', 'ESTACIÓN', 'TOTAL', 'MIN ACTIVOS', 'ULT 5M', 'DESHACER', 'MOTIVO'].concat(cols.map(function (c) { return c.label; }))];
           arr.forEach(function (r) {
             var row = [r.fechaLocal || '', r.blockLabel || '', r.reportType || 'AUTO', r.operatorName || '', r.stationName || '', r.totalVehiculos || 0, r.minutosActivos || 0, (typeof r.ultimos5MinCount === 'number' ? r.ultimos5MinCount : (r.ultimos3MinCount || 0)), r.totalDeshacer || 0, r.emergencyReason || ''];
-            vehKeys.forEach(function (vk) {
+            cols.forEach(function (col) {
               var sum = 0;
-              ['1', '2', '3', '4'].forEach(function (ln) { sum += Number((((r.counts || {})[ln] || {})[vk]) || 0); });
+              ['1', '2', '3', '4'].forEach(function (ln) { sum += sumColFromRow(col, (r.counts || {})[ln]); });
               row.push(sum);
             });
             s2.push(row);
@@ -2690,12 +3073,13 @@
               var x = dailyMap[d];
               s1.push([d, x.bloques, x.veh, x.emg, x.alertas]);
             });
-            var s2 = [['FECHA', 'BLOQUE', 'TIPO', 'OPERADOR', 'ESTACIÓN', 'TOTAL', 'MIN ACTIVOS', 'ULT 3M', 'DESHACER', 'MOTIVO'].concat(vehKeys.map(function (k) { return VEH_LABELS[k]; }))];
+            var cols = resolveExportColsForReports(arr, 'xlsx');
+            var s2 = [['FECHA', 'BLOQUE', 'TIPO', 'OPERADOR', 'ESTACIÓN', 'TOTAL', 'MIN ACTIVOS', 'ULT 5M', 'DESHACER', 'MOTIVO'].concat(cols.map(function (c) { return c.label; }))];
             arr.forEach(function (r) {
               var row = [r.fechaLocal || '', r.blockLabel || '', r.reportType || 'AUTO', r.operatorName || '', r.stationName || '', r.totalVehiculos || 0, r.minutosActivos || 0, (typeof r.ultimos5MinCount === 'number' ? r.ultimos5MinCount : (r.ultimos3MinCount || 0)), r.totalDeshacer || 0, r.emergencyReason || ''];
-              vehKeys.forEach(function (vk) {
+              cols.forEach(function (col) {
                 var sum = 0;
-                ['1', '2', '3', '4'].forEach(function (ln) { sum += Number((((r.counts || {})[ln] || {})[vk]) || 0); });
+                ['1', '2', '3', '4'].forEach(function (ln) { sum += sumColFromRow(col, (r.counts || {})[ln]); });
                 row.push(sum);
               });
               s2.push(row);
@@ -2808,7 +3192,7 @@
           var scoped = arr.filter(function (r) {
             var ms = r.blockStartMs || 0;
             var inWin = (ms >= bounds.startMs && ms < bounds.endMs);
-            var inOp = (uid === 'all' || r.uid === uid);
+            var inOp = (uid === 'all' || (r.operatorUid || r.uid) === uid);
             return inWin && inOp;
           });
           if (stEl) stEl.textContent = '✓ ' + scoped.length + ' bloque(s) encontrados para ' + bounds.label + '. Generando ' + fmt + '...';
@@ -2917,7 +3301,7 @@
           var scoped = (blockReports || []).filter(function (r) {
             var ms = r.blockStartMs || 0;
             var inWin = (ms >= lastClosed.startMs && ms < lastClosed.endMs);
-            var inOp = isAll || (r.uid === uid);
+            var inOp = isAll || ((r.operatorUid || r.uid) === uid);
             return inWin && inOp;
           });
           var totalVeh = 0;
@@ -3094,14 +3478,14 @@
       var ST_COLORS = ['#38bdf8', '#10b981', '#f59e0b', '#a855f7', '#ec4899', '#14b8a6'];
 
       var defaultDemoStations = [
-        { id: 'P1', name: 'PE-1S Tacna Sur', ref: '-18.090675, -70.306547', color: '#38bdf8', dayLeadUid: 'op1', nightLeadUid: 'op3', emergencyReplaceUid: '', hasAltRoad: false, dir1: 'E', dir2: 'S', dir3: 'E Alt', dir4: 'S Alt' },
-        { id: 'P2', name: 'PE-1S Santa Rosa', ref: '-18.303500, -70.314952', color: '#10b981', dayLeadUid: 'op2', nightLeadUid: 'op4', emergencyReplaceUid: '', hasAltRoad: true, dir1: 'E', dir2: 'S', dir3: 'E Alt', dir4: 'S Alt' }
+        { id: 'P1', name: 'PE-1S Tacna Sur', ref: '-18.090675, -70.306547', color: '#38bdf8', dayLeadUid: 'op1', nightLeadUid: 'op3', emergencyReplaceUid: '', hasAltRoad: false, dir1: 'S', dir2: 'E', dir3: 'S Alt', dir4: 'E Alt' },
+        { id: 'P2', name: 'PE-1S Santa Rosa', ref: '-18.303500, -70.314952', color: '#10b981', dayLeadUid: 'op2', nightLeadUid: 'op4', emergencyReplaceUid: '', hasAltRoad: true, dir1: 'S', dir2: 'E', dir3: 'S Alt', dir4: 'E Alt' }
       ];
 
       if (!Array.isArray(shiftAssign.stations) || !shiftAssign.stations.length || isPrevMP) {
         shiftAssign.stations = isPrevMP
           ? defaultDemoStations.slice()
-          : [{ id: 'P1', name: 'Estación Principal', ref: '', color: '#38bdf8', dayLeadUid: shiftAssign.titularDayUid || '', nightLeadUid: shiftAssign.titularNightUid || '', emergencyReplaceUid: '', hasAltRoad: false, dir1: 'E', dir2: 'S', dir3: 'E Alt', dir4: 'S Alt' }];
+          : [{ id: 'P1', name: 'Estación Principal', ref: '', color: '#38bdf8', dayLeadUid: shiftAssign.titularDayUid || '', nightLeadUid: shiftAssign.titularNightUid || '', emergencyReplaceUid: '', hasAltRoad: false, dir1: 'S', dir2: 'E', dir3: 'S Alt', dir4: 'E Alt' }];
       }
 
       var _todayIso = (function () { var d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); })();
@@ -3265,10 +3649,10 @@
 
         wrap.innerHTML = sts.map(function (st, idx) {
           var col = st.color || ST_COLORS[idx % ST_COLORS.length];
-          var d1 = (st.dir1 === 'S') ? 'S' : 'E';
-          var d2 = (st.dir2 === 'E') ? 'E' : (d1 === 'E' ? 'S' : 'E');
-          var d3 = (st.dir3 === 'S Alt') ? 'S Alt' : 'E Alt';
-          var d4 = (st.dir4 === 'E Alt') ? 'E Alt' : (d3 === 'E Alt' ? 'S Alt' : 'E Alt');
+          var d1 = (st.dir1 === 'E') ? 'E' : 'S';
+          var d2 = (st.dir2 === 'S') ? 'S' : (d1 === 'S' ? 'E' : 'S');
+          var d3 = (st.dir3 === 'E Alt') ? 'E Alt' : 'S Alt';
+          var d4 = (st.dir4 === 'S Alt') ? 'S Alt' : (d3 === 'S Alt' ? 'E Alt' : 'S Alt');
           var activeUid = st.emergencyReplaceUid || (nowKind === 'DIA' ? st.dayLeadUid : st.nightLeadUid);
           var activeName = activeUid ? getOperatorName(activeUid) : '';
           var emgCls = st.emergencyReplaceUid ? 'mp-emg-box has-emg' : 'mp-emg-box';
@@ -3424,7 +3808,8 @@
           var altLines = s.hasAltRoad
             ? ('\n🔀 *Col 3:* ' + (s.dir3 || 'E Alt') + '\n🔀 *Col 4:* ' + (s.dir4 || 'S Alt'))
             : '';
-          return '📋 *ASIGNACIÓN CONTEO E02*\n' +
+          var pLbl = shiftAssign.activeProjectName ? ('\n📁 *Proyecto:* ' + shiftAssign.activeProjectName) : '';
+          return '📋 *ASIGNACIÓN CONTEO E02*\n' + pLbl +
             '\n📍 *Punto:* ' + s.id + ' · ' + s.name +
             '\n📅 *Fechas:* ' + fmtDateShort(shiftAssign.projectStartDate) + ' al ' + fmtDateShort(shiftAssign.projectEndDate) + ' (' + days + 'd)\n' +
             '\n*TURNOS*\n' +
@@ -3447,7 +3832,8 @@
           var altLines = s.hasAltRoad
             ? ('\n🔀 *Col 3:* ' + (s.dir3 || 'E Alt') + '\n🔀 *Col 4:* ' + (s.dir4 || 'S Alt'))
             : '';
-          return '🚨 *REEMPLAZO EMERGENCIA E02*\n' +
+          var pLbl = shiftAssign.activeProjectName ? ('\n📁 *Proyecto:* ' + shiftAssign.activeProjectName) : '';
+          return '🚨 *REEMPLAZO EMERGENCIA E02*\n' + pLbl +
             '\n👤 *Operario:* ' + getOperatorName(s.emergencyReplaceUid) +
             '\n📍 *Punto:* ' + s.id + ' · ' + s.name +
             '\n⏰ *Turno:* ' + turnoTxt + '\n' +
@@ -3579,8 +3965,8 @@
           var nextNum = (shiftAssign.stations || []).length + 1;
           var id = 'P' + nextNum;
           while (getStationById(id)) { nextNum++; id = 'P' + nextNum; }
-          var d1Val = (newD1 && newD1.value === 'S') ? 'S' : 'E';
-          var d2Val = (d1Val === 'E') ? 'S' : 'E';
+          var d1Val = (newD1 && newD1.value === 'E') ? 'E' : 'S';
+          var d2Val = (d1Val === 'S') ? 'E' : 'S';
           shiftAssign.stations.push({
             id: id,
             name: nm,
@@ -3592,8 +3978,8 @@
             hasAltRoad: !!(newAltMode && newAltMode.value === '2'),
             dir1: d1Val,
             dir2: d2Val,
-            dir3: (newD3 && newD3.value === 'S Alt') ? 'S Alt' : 'E Alt',
-            dir4: (newD3 && newD3.value === 'S Alt') ? 'E Alt' : 'S Alt'
+            dir3: (newD3 && newD3.value === 'E Alt') ? 'E Alt' : 'S Alt',
+            dir4: (newD3 && newD3.value === 'E Alt') ? 'S Alt' : 'E Alt'
           });
           if (nmEl) nmEl.value = '';
           if (refEl) refEl.value = '';
@@ -3705,6 +4091,1168 @@
       syncAllStationDropdowns();
       renderStationsManager();
       render();
+    })();
+
+
+    // ======== v4.4: Nivel 0 Global + Sellado de Proyecto Activo + Aislamiento Campo + Mapa Satelital Hibrido ========
+    (function () {
+      var isPrevV44 = false;
+      var K_V44_PROJECTS = 'conteo_sup_v44_projects';
+      var v44ViewedProjectId = '';
+      var v44EmgUnlockedId = null;
+      var v44EmgReasonText = '';
+      var v44DelArmed = false;
+      var v44DelTimer = null;
+
+      function todayIsoV44() {
+        var d = new Date();
+        return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+      }
+      function addDaysIsoV44(n) {
+        var d = new Date(Date.now() + n * 86400000);
+        return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+      }
+      function fmtShortV44(iso) {
+        if (!iso || iso.length < 10) return iso || '—';
+        return iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(2, 4);
+      }
+      function parseCoordsText(txt) {
+        if (!txt) return null;
+        var m = String(txt).match(/(-?\d{1,2}\.\d{3,8})\s*[,\s]\s*(-?\d{1,3}\.\d{3,8})/);
+        if (!m) return null;
+        var lat = parseFloat(m[1]), lng = parseFloat(m[2]);
+        if (isNaN(lat) || isNaN(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
+        return { lat: lat, lng: lng };
+      }
+      function showInlineMsg(elId, msg, isErr) {
+        var el = document.getElementById(elId);
+        if (!el) return;
+        el.textContent = msg;
+        el.className = 'v43-inline-msg ' + (isErr ? 'err' : 'ok');
+        clearTimeout(el._v44T);
+        el._v44T = setTimeout(function () { el.className = 'v43-inline-msg'; }, 4800);
+      }
+
+      // Estado del ciclo de vida: PENDIENTE | ACTIVO | FINALIZADO
+      function getProjectLifecycle(p) {
+        var td = todayIsoV44();
+        if (!p) return { code: 'pending', cls: 'st-pending', emoji: '🟡', label: '🟡 Pendiente · Editable' };
+        if (p.startDate && td < p.startDate) return { code: 'pending', cls: 'st-pending', emoji: '🟡', label: '🟡 Pendiente · Editable' };
+        if (p.endDate && td > p.endDate) return { code: 'done', cls: 'st-done', emoji: '🏁', label: '🏁 Finalizado · Solo lectura' };
+        return { code: 'active', cls: 'st-active', emoji: '🟢', label: '🟢 Activo · Sellado 🔒' };
+      }
+
+      function isProjectEditable(p) {
+        if (!p) return false;
+        var st = getProjectLifecycle(p);
+        if (st.code === 'pending') return true;
+        if (st.code === 'active' && v44EmgUnlockedId === p.id) return true;
+        return false;
+      }
+
+      // Proyecto real en operacion para los operarios en campo (siempre el ACTIVO, o el proximo pendiente si no hay activo)
+      function getLiveFieldProject() {
+        var list = shiftAssign.projects || [];
+        var active = list.find(function (p) { return getProjectLifecycle(p).code === 'active'; });
+        if (active) return active;
+        var pending = list.filter(function (p) { return getProjectLifecycle(p).code === 'pending'; })
+          .sort(function (a, b) { return String(a.startDate || '').localeCompare(String(b.startDate || '')); });
+        if (pending.length) return pending[0];
+        return list[0] || null;
+      }
+
+      function getViewedProject() {
+  
+initProjects();
+      if (isPrevV44 && typeof blockReports !== 'undefined' && Array.isArray(blockReports)) {
+        var prevGroups = [
+          { id: 'auto_sw', label: 'Auto / St.W.', fam: 'Ligeros', members: ['auto', 'station_wagon'] },
+          { id: 'pickup_panel', label: 'Pick Up / Panel', fam: 'Ligeros', members: ['pickup', 'panel'] },
+          { id: 'rural_combi', label: 'Rural', fam: 'Ligeros', members: ['rural_combi'] },
+          { id: 'micro', label: 'Micro', fam: 'Buses', members: ['micro'] },
+          { id: 'bus_2e', label: 'Bus 2E', fam: 'Buses', members: ['bus_2e'] },
+          { id: 'bus_3e', label: 'Bus 3E', fam: 'Buses', members: ['bus_3e'] },
+          { id: 'bus_4e', label: 'Bus 4E', fam: 'Buses', members: ['bus_4e'] },
+          { id: 'camion_2e', label: 'C 2E', fam: 'Camiones', members: ['camion_2e'] },
+          { id: 'camion_3e', label: 'C 3E', fam: 'Camiones', members: ['camion_3e'] },
+          { id: 'camion_4e', label: 'C 4E', fam: 'Camiones', members: ['camion_4e'] },
+          { id: 'semi_2s1_2s2', label: '2S1/2S2', fam: 'Semitrayler', members: ['semi_2s1_2s2'] },
+          { id: 'semi_2s3', label: '2S3', fam: 'Semitrayler', members: ['semi_2s3'] },
+          { id: 'semi_3s1_3s2', label: '3S1/3S2', fam: 'Semitrayler', members: ['semi_3s1_3s2'] },
+          { id: 'semi_3s3_mas', label: '>=3S3', fam: 'Semitrayler', members: ['semi_3s3_mas'] },
+          { id: 'trayler_2t2_2t3', label: '2T2 / 2T3', fam: 'Trayler', members: ['trayler_2t2', 'trayler_2t3'] },
+          { id: 'trayler_3t2', label: '3T2', fam: 'Trayler', members: ['trayler_3t2'] },
+          { id: 'trayler_3t3_mas', label: '>=3T3', fam: 'Trayler', members: ['trayler_3t3_mas'] },
+          { id: 'moto', label: 'Moto', fam: 'Motos', members: ['moto'] },
+          { id: 'mototaxi', label: 'Mototaxi', fam: 'Motos', members: ['mototaxi'] },
+          { id: 'motocarga', label: 'Motocarga', fam: 'Motos', members: ['motocarga'] }
+        ];
+        blockReports.forEach(function (r) {
+          if (!r.columnGroups) r.columnGroups = prevGroups;
+          if (!r.rowLabels || (r.rowLabels.r1 === 'E' && r.rowLabels.r2 === 'S')) {
+            r.rowLabels = { r1: 'S', r2: 'E', r3: 'S Alt', r4: 'E Alt' };
+          }
+        });
+      }
+        return (shiftAssign.projects || []).find(function (p) { return p.id === v44ViewedProjectId; }) || getLiveFieldProject() || shiftAssign.projects[0];
+      }
+
+      function initProjects() {
+        if (isPrevV44 && (!Array.isArray(shiftAssign.projects) || !shiftAssign.projects.length)) {
+          try {
+            var raw = localStorage.getItem(K_V44_PROJECTS);
+            if (raw) {
+              var parsed = JSON.parse(raw);
+              if (parsed && Array.isArray(parsed.projects) && parsed.projects.length) {
+                shiftAssign.projects = parsed.projects;
+                v44ViewedProjectId = parsed.viewedProjectId || '';
+              }
+            }
+          } catch (e) {}
+        }
+        if (!Array.isArray(shiftAssign.projects) || !shiftAssign.projects.length) {
+          var pActive = {
+            id: shiftAssign.activeProjectId || 'proj_tacna_dic',
+            name: shiftAssign.activeProjectName || (isPrevV44 ? 'Tacna PE-1S — Dic 2026' : 'Proyecto Principal'),
+            startDate: shiftAssign.projectStartDate || todayIsoV44(),
+            endDate: shiftAssign.projectEndDate || addDaysIsoV44(6),
+            shiftStartHour: (typeof shiftStartHour === 'number' ? shiftStartHour : 6),
+            stations: JSON.parse(JSON.stringify(shiftAssign.stations || [])),
+            emergencyLog: []
+          };
+          shiftAssign.projects = [pActive];
+          if (isPrevV44) {
+            shiftAssign.projects.push({
+              id: 'proj_moquegua_ene',
+              name: 'Moquegua Sur — Ene 2027',
+              startDate: addDaysIsoV44(10),
+              endDate: addDaysIsoV44(16),
+              shiftStartHour: 6,
+              stations: [
+                { id: 'P1', name: 'Panamericana Sur Km 1140', ref: '-17.193400, -70.935600', color: '#f59e0b', dayLeadUid: 'op2', nightLeadUid: 'op4', emergencyReplaceUid: '', hasAltRoad: false, dir1: 'S', dir2: 'E', dir3: 'S Alt', dir4: 'E Alt' }
+              ],
+              emergencyLog: []
+            });
+            shiftAssign.projects.push({
+              id: 'proj_arequipa_nov',
+              name: 'Arequipa Norte — Nov 2026',
+              startDate: addDaysIsoV44(-35),
+              endDate: addDaysIsoV44(-29),
+              shiftStartHour: 6,
+              stations: [
+                { id: 'P1', name: 'Variante de Uchumayo Km 4', ref: '-16.418800, -71.563200', color: '#a78bfa', dayLeadUid: 'op1', nightLeadUid: 'op3', emergencyReplaceUid: '', hasAltRoad: false, dir1: 'S', dir2: 'E', dir3: 'S Alt', dir4: 'E Alt' }
+              ],
+              emergencyLog: []
+            });
+          }
+        }
+        if (!v44ViewedProjectId || !shiftAssign.projects.some(function (p) { return p.id === v44ViewedProjectId; })) {
+          var liveP = getLiveFieldProject();
+          v44ViewedProjectId = liveP ? liveP.id : shiftAssign.projects[0].id;
+        }
+      }
+      // ======== v4.4c: Motor de Agrupacion Exclusiva del Supervisor (incluye 2T2 / 2T3 por defecto) ========
+      var V44_VEH_META = {
+        auto: { label: 'Auto', fam: 'Ligeros', color: '#38bdf8' },
+        station_wagon: { label: 'St.W.', fam: 'Ligeros', color: '#38bdf8' },
+        pickup: { label: 'Pick Up', fam: 'Ligeros', color: '#38bdf8' },
+        panel: { label: 'Panel', fam: 'Ligeros', color: '#38bdf8' },
+        rural_combi: { label: 'Rural', fam: 'Ligeros', color: '#38bdf8' },
+        micro: { label: 'Micro', fam: 'Buses', color: '#10b981' },
+        bus_2e: { label: 'Bus 2E', fam: 'Buses', color: '#10b981' },
+        bus_3e: { label: 'Bus 3E', fam: 'Buses', color: '#10b981' },
+        bus_4e: { label: 'Bus 4E', fam: 'Buses', color: '#10b981' },
+        camion_2e: { label: 'C 2E', fam: 'Camiones', color: '#f59e0b' },
+        camion_3e: { label: 'C 3E', fam: 'Camiones', color: '#f59e0b' },
+        camion_4e: { label: 'C 4E', fam: 'Camiones', color: '#f59e0b' },
+        semi_2s1_2s2: { label: '2S1/2S2', fam: 'Semitrayler', color: '#a78bfa' },
+        semi_2s3: { label: '2S3', fam: 'Semitrayler', color: '#a78bfa' },
+        semi_3s1_3s2: { label: '3S1/3S2', fam: 'Semitrayler', color: '#a78bfa' },
+        semi_3s3_mas: { label: '>=3S3', fam: 'Semitrayler', color: '#a78bfa' },
+        trayler_2t2: { label: '2T2', fam: 'Trayler', color: '#fb7185' },
+        trayler_2t3: { label: '2T3', fam: 'Trayler', color: '#fb7185' },
+        trayler_3t2: { label: '3T2', fam: 'Trayler', color: '#fb7185' },
+        trayler_3t3_mas: { label: '>=3T3', fam: 'Trayler', color: '#fb7185' },
+        moto: { label: 'Moto', fam: 'Motos', color: '#22d3ee' },
+        mototaxi: { label: 'Mototaxi', fam: 'Motos', color: '#22d3ee' },
+        motocarga: { label: 'Motocarga', fam: 'Motos', color: '#22d3ee' }
+      };
+      var V44_VEH_ORDER = Object.keys(V44_VEH_META);
+      var v44SelectedGrpIdx = [];
+
+      function getDefaultColumnGroupsV44() {
+        return [
+          { id: 'auto_sw', label: 'Auto / St.W.', fam: 'Ligeros', members: ['auto', 'station_wagon'] },
+          { id: 'pickup_panel', label: 'Pick Up / Panel', fam: 'Ligeros', members: ['pickup', 'panel'] },
+          { id: 'rural_combi', label: 'Rural', fam: 'Ligeros', members: ['rural_combi'] },
+          { id: 'micro', label: 'Micro', fam: 'Buses', members: ['micro'] },
+          { id: 'bus_2e', label: 'Bus 2E', fam: 'Buses', members: ['bus_2e'] },
+          { id: 'bus_3e', label: 'Bus 3E', fam: 'Buses', members: ['bus_3e'] },
+          { id: 'bus_4e', label: 'Bus 4E', fam: 'Buses', members: ['bus_4e'] },
+          { id: 'camion_2e', label: 'C 2E', fam: 'Camiones', members: ['camion_2e'] },
+          { id: 'camion_3e', label: 'C 3E', fam: 'Camiones', members: ['camion_3e'] },
+          { id: 'camion_4e', label: 'C 4E', fam: 'Camiones', members: ['camion_4e'] },
+          { id: 'semi_2s1_2s2', label: '2S1/2S2', fam: 'Semitrayler', members: ['semi_2s1_2s2'] },
+          { id: 'semi_2s3', label: '2S3', fam: 'Semitrayler', members: ['semi_2s3'] },
+          { id: 'semi_3s1_3s2', label: '3S1/3S2', fam: 'Semitrayler', members: ['semi_3s1_3s2'] },
+          { id: 'semi_3s3_mas', label: '>=3S3', fam: 'Semitrayler', members: ['semi_3s3_mas'] },
+          { id: 'trayler_2t2_2t3', label: '2T2 / 2T3', fam: 'Trayler', members: ['trayler_2t2', 'trayler_2t3'] },
+          { id: 'trayler_3t2', label: '3T2', fam: 'Trayler', members: ['trayler_3t2'] },
+          { id: 'trayler_3t3_mas', label: '>=3T3', fam: 'Trayler', members: ['trayler_3t3_mas'] },
+          { id: 'moto', label: 'Moto', fam: 'Motos', members: ['moto'] },
+          { id: 'mototaxi', label: 'Mototaxi', fam: 'Motos', members: ['mototaxi'] },
+          { id: 'motocarga', label: 'Motocarga', fam: 'Motos', members: ['motocarga'] }
+        ];
+      }
+
+      function getAllIndividualGroupsV44() {
+        return V44_VEH_ORDER.map(function (vid) {
+          var m = V44_VEH_META[vid];
+          return { id: vid, label: m.label, fam: m.fam, members: [vid] };
+        });
+      }
+
+      function ensureProjectColumnGroups(p) {
+        if (!p) return getDefaultColumnGroupsV44();
+        if (!Array.isArray(p.columnGroups) || !p.columnGroups.length) {
+          p.columnGroups = getDefaultColumnGroupsV44();
+        }
+        return p.columnGroups;
+      }
+
+      window.__v44GetViewedColumnGroups = function () {
+        var vp = getViewedProject();
+        return ensureProjectColumnGroups(vp);
+      };
+
+      function applyProjectGroupsToPreviewReports(proj) {
+        if (!isPrevV44 || !proj || typeof blockReports === 'undefined' || !Array.isArray(blockReports)) return;
+        blockReports.forEach(function (r) {
+          if (!r.projectId || r.projectId === proj.id) {
+            r.columnGroups = JSON.parse(JSON.stringify(proj.columnGroups || getDefaultColumnGroupsV44()));
+          }
+        });
+      }
+
+      function renderGroupingManagerV44() {
+        var wrap = document.getElementById('v44GroupChips');
+        if (!wrap) return;
+        var vp = getViewedProject();
+        var editable = isProjectEditable(vp);
+        var lc = getProjectLifecycle(vp);
+        var groups = ensureProjectColumnGroups(vp);
+        var pill = document.getElementById('v44GrpStatePill');
+        if (pill) {
+          if (editable && lc.code === 'active') { pill.className = 'v44-status-pill st-emg'; pill.textContent = '🔓 Emergencia'; }
+          else if (editable) { pill.className = 'v44-status-pill st-pending'; pill.textContent = '✏️ Editable'; }
+          else if (lc.code === 'done') { pill.className = 'v44-status-pill st-done'; pill.textContent = '🏁 Solo lectura'; }
+          else { pill.className = 'v44-status-pill st-active'; pill.textContent = '🔒 Sellado'; }
+        }
+        var btnMerge = document.getElementById('btnV44GroupMerge');
+        var btnStd = document.getElementById('btnV44GroupPresetStd');
+        var btnAll = document.getElementById('btnV44GroupPresetAll');
+        if (!editable) v44SelectedGrpIdx = [];
+        if (btnMerge) {
+          btnMerge.disabled = (!editable || v44SelectedGrpIdx.length < 2);
+          btnMerge.textContent = '🔗 Agrupar seleccionados (' + v44SelectedGrpIdx.length + ')';
+        }
+        if (btnStd) btnStd.disabled = !editable;
+        if (btnAll) btnAll.disabled = !editable;
+
+        wrap.innerHTML = '';
+        groups.forEach(function (g, idx) {
+          var mems = Array.isArray(g.members) && g.members.length ? g.members : [g.id];
+          var meta = V44_VEH_META[mems[0]] || { color: '#94a3b8' };
+          var isSel = v44SelectedGrpIdx.indexOf(idx) >= 0;
+          var chip = document.createElement('div');
+          chip.className = 'v44-grp-chip' + (mems.length > 1 ? ' is-merged' : '') + (isSel ? ' selected' : '') + (!editable ? ' locked' : '');
+          chip.style.borderLeftColor = meta.color;
+          var lblSpan = document.createElement('span');
+          lblSpan.textContent = g.label + (mems.length > 1 ? (' (' + mems.length + ')') : '');
+          chip.appendChild(lblSpan);
+          if (editable) {
+            chip.addEventListener('click', function () {
+              var pos = v44SelectedGrpIdx.indexOf(idx);
+              if (pos >= 0) v44SelectedGrpIdx.splice(pos, 1);
+              else v44SelectedGrpIdx.push(idx);
+              renderGroupingManagerV44();
+            });
+          }
+          if (mems.length > 1) {
+            var spBtn = document.createElement('button');
+            spBtn.type = 'button';
+            spBtn.className = 'v44-grp-split';
+            spBtn.textContent = '✂';
+            spBtn.title = 'Separar grupo';
+            spBtn.disabled = !editable;
+            spBtn.addEventListener('click', function (ev) {
+              ev.stopPropagation();
+              if (!isProjectEditable(getViewedProject())) return;
+              var expanded = mems.map(function (mid) {
+                var vm = V44_VEH_META[mid] || { label: mid, fam: g.fam || 'Otros' };
+                return { id: mid, label: vm.label, fam: vm.fam, members: [mid] };
+              });
+              groups.splice.apply(groups, [idx, 1].concat(expanded));
+              v44SelectedGrpIdx = [];
+              applyProjectGroupsToPreviewReports(vp);
+              persistProjectsCloudSafe();
+              renderGroupingManagerV44();
+              showInlineMsg('v44GrpFeedback', '✓ Grupo separado. Aplicará a operarios, Excel y PNG E02.', false);
+            });
+            chip.appendChild(spBtn);
+          }
+          wrap.appendChild(chip);
+        });
+      }
+
+      var btnGrpMerge = document.getElementById('btnV44GroupMerge');
+      if (btnGrpMerge) btnGrpMerge.addEventListener('click', function () {
+        var vp = getViewedProject();
+        if (!isProjectEditable(vp) || v44SelectedGrpIdx.length < 2) return;
+        var groups = ensureProjectColumnGroups(vp);
+        var sorted = v44SelectedGrpIdx.slice().sort(function (a, b) { return a - b; });
+        var mergedMembers = [];
+        var mergedLabels = [];
+        var firstFam = groups[sorted[0]].fam || 'Ligeros';
+        sorted.forEach(function (i) {
+          var g = groups[i];
+          if (!g) return;
+          (g.members || [g.id]).forEach(function (m) { if (mergedMembers.indexOf(m) === -1) mergedMembers.push(m); });
+          mergedLabels.push(g.label);
+        });
+        var newGrp = {
+          id: mergedMembers.join('_'),
+          label: mergedLabels.join(' / '),
+          fam: firstFam,
+          members: mergedMembers
+        };
+        for (var k = sorted.length - 1; k >= 1; k--) groups.splice(sorted[k], 1);
+        groups[sorted[0]] = newGrp;
+        v44SelectedGrpIdx = [];
+        applyProjectGroupsToPreviewReports(vp);
+        persistProjectsCloudSafe();
+        renderGroupingManagerV44();
+        showInlineMsg('v44GrpFeedback', '✓ Agrupado como "' + newGrp.label + '". Aplicará a operarios, Excel y PNG E02.', false);
+      });
+
+      var btnGrpStd = document.getElementById('btnV44GroupPresetStd');
+      if (btnGrpStd) btnGrpStd.addEventListener('click', function () {
+        var vp = getViewedProject();
+        if (!isProjectEditable(vp)) return;
+        vp.columnGroups = getDefaultColumnGroupsV44();
+        v44SelectedGrpIdx = [];
+        applyProjectGroupsToPreviewReports(vp);
+        persistProjectsCloudSafe();
+        renderGroupingManagerV44();
+        showInlineMsg('v44GrpFeedback', '✓ Estándar aplicado (Auto / St.W., Pick Up / Panel y 2T2 / 2T3; Motos separadas).', false);
+      });
+
+      var btnGrpAll = document.getElementById('btnV44GroupPresetAll');
+      if (btnGrpAll) btnGrpAll.addEventListener('click', function () {
+        var vp = getViewedProject();
+        if (!isProjectEditable(vp)) return;
+        vp.columnGroups = getAllIndividualGroupsV44();
+        v44SelectedGrpIdx = [];
+        applyProjectGroupsToPreviewReports(vp);
+        persistProjectsCloudSafe();
+        renderGroupingManagerV44();
+        showInlineMsg('v44GrpFeedback', '✓ Todos los vehículos separados (23 columnas individuales).', false);
+      });
+
+
+      initProjects();
+      (shiftAssign.projects || []).forEach(function (p) { ensureProjectColumnGroups(p); });
+
+      function syncWorkspaceIntoViewedProject() {
+        var p = getViewedProject();
+        if (!p) return;
+        // Solo sincroniza estructura si el proyecto es editable (Pendiente o Activo con desbloqueo de emergencia)
+        if (isProjectEditable(p)) {
+          var pStartEl = document.getElementById('cfgProjectStart');
+          var pEndEl = document.getElementById('cfgProjectEnd');
+          if (pStartEl && pStartEl.value) shiftAssign.projectStartDate = pStartEl.value;
+          if (pEndEl && pEndEl.value) shiftAssign.projectEndDate = pEndEl.value;
+          p.startDate = shiftAssign.projectStartDate || p.startDate;
+          p.endDate = shiftAssign.projectEndDate || p.endDate;
+          p.shiftStartHour = (typeof shiftStartHour === 'number' ? shiftStartHour : p.shiftStartHour);
+          p.stations = JSON.parse(JSON.stringify(shiftAssign.stations || []));
+        } else if (getProjectLifecycle(p).code === 'active') {
+          // En proyecto Activo sellado, solo se permite sincronizar reemplazos de emergencia operativos
+          (shiftAssign.stations || []).forEach(function (wsSt) {
+            var target = (p.stations || []).find(function (x) { return x.id === wsSt.id; });
+            if (target) target.emergencyReplaceUid = wsSt.emergencyReplaceUid || '';
+          });
+        }
+      }
+
+      // Persistencia segura: los campos raiz de Firestore SIEMPRE espejan el proyecto ACTIVO en campo,
+      // de modo que editar un Pendiente o consultar un Finalizado JAMAS interrumpe a los operarios.
+      function persistProjectsCloudSafe() {
+        syncWorkspaceIntoViewedProject();
+        var liveField = getLiveFieldProject();
+        try {
+          localStorage.setItem(K_V44_PROJECTS, JSON.stringify({
+            viewedProjectId: v44ViewedProjectId,
+            projects: shiftAssign.projects
+          }));
+        } catch (e) {}
+        if (!isPrevV44 && db && liveField) {
+          db.collection('config').doc('shift').set({
+            activeProjectId: liveField.id,
+            activeProjectName: liveField.name,
+            projectStartDate: liveField.startDate || todayIsoV44(),
+            projectEndDate: liveField.endDate || addDaysIsoV44(6),
+            shiftStartHour: (typeof liveField.shiftStartHour === 'number' ? liveField.shiftStartHour : 6),
+            stations: liveField.stations || [],
+            columnGroups: liveField.columnGroups || getDefaultColumnGroupsV44(),
+            notices: shiftAssign.notices || [],
+            projects: shiftAssign.projects,
+            updatedBy: SUPERVISOR_UID,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true }).catch(function () {});
+        }
+      }
+
+      // Reemplazar persistStationsCloud para garantizar aislamiento total de campo
+      if (typeof persistStationsCloud === 'function') {
+        persistStationsCloud = function () {
+          persistProjectsCloudSafe();
+        };
+      }
+
+      function loadViewedProjectIntoUI(projId, skipSavePrev) {
+        if (!skipSavePrev) syncWorkspaceIntoViewedProject();
+        var p = (shiftAssign.projects || []).find(function (x) { return x.id === projId; });
+        if (!p) return;
+        v44ViewedProjectId = p.id;
+        // Al cambiar de proyecto se cierra cualquier desbloqueo de emergencia previo
+        if (v44EmgUnlockedId && v44EmgUnlockedId !== p.id) {
+          v44EmgUnlockedId = null;
+          v44EmgReasonText = '';
+        }
+        shiftAssign.activeProjectId = p.id;
+        shiftAssign.activeProjectName = p.name;
+        shiftAssign.projectStartDate = p.startDate || todayIsoV44();
+        shiftAssign.projectEndDate = p.endDate || addDaysIsoV44(6);
+        if (typeof p.shiftStartHour === 'number') shiftStartHour = p.shiftStartHour;
+        shiftAssign.stations = JSON.parse(JSON.stringify(p.stations && p.stations.length ? p.stations : [
+          { id: 'P1', name: 'Punto 1', ref: '', color: '#38bdf8', dayLeadUid: '', nightLeadUid: '', emergencyReplaceUid: '', hasAltRoad: false, dir1: 'S', dir2: 'E', dir3: 'S Alt', dir4: 'E Alt' }
+        ]));
+        var pStartEl = document.getElementById('cfgProjectStart');
+        var pEndEl = document.getElementById('cfgProjectEnd');
+        var pHourEl = document.getElementById('cfgShiftStartHour');
+        if (pStartEl) pStartEl.value = shiftAssign.projectStartDate;
+        if (pEndEl) pEndEl.value = shiftAssign.projectEndDate;
+        if (pHourEl) pHourEl.value = String(shiftStartHour);
+
+        try {
+          localStorage.setItem(K_V44_PROJECTS, JSON.stringify({
+            viewedProjectId: v44ViewedProjectId,
+            projects: shiftAssign.projects
+          }));
+        } catch (e) {}
+        renderLevel0UI();
+        if (typeof renderStationsManager === 'function') renderStationsManager();
+        render();
+      }
+
+      function applySealingToOperadoresUI() {
+        var p = getViewedProject();
+        if (!p) return;
+        var st = getProjectLifecycle(p);
+        var editable = isProjectEditable(p);
+        var isDone = (st.code === 'done');
+        var isEmgOpen = (st.code === 'active' && v44EmgUnlockedId === p.id);
+
+        // Banner de sellado en Operadores
+        var banner = document.getElementById('v44SealBanner');
+        var txt = document.getElementById('v44SealText');
+        var btnUnlock = document.getElementById('btnV44EmgUnlock');
+        var btnRelock = document.getElementById('btnV44EmgRelock');
+        var emgForm = document.getElementById('v44EmgForm');
+        if (banner && txt) {
+          if (st.code === 'pending') {
+            banner.className = 'v44-seal-banner seal-pending';
+            txt.innerHTML = '<strong>🟡 Proyecto Pendiente (Editable)</strong> — Prepara fechas, mapa satelital, puntos y titulares antes del inicio (' + esc(fmtShortV44(p.startDate)) + ').';
+            if (btnUnlock) btnUnlock.style.display = 'none';
+            if (btnRelock) btnRelock.style.display = 'none';
+            if (emgForm) emgForm.classList.remove('open');
+          } else if (isEmgOpen) {
+            banner.className = 'v44-seal-banner seal-emg';
+            txt.innerHTML = '<strong>⚠️ MODO EMERGENCIA ACTIVO</strong> — Motivo: ' + esc(v44EmgReasonText || 'Fuerza mayor') + '. Al terminar vuelve a sellar.';
+            if (btnUnlock) btnUnlock.style.display = 'none';
+            if (btnRelock) btnRelock.style.display = 'inline-flex';
+            if (emgForm) emgForm.classList.remove('open');
+          } else if (st.code === 'active') {
+            banner.className = 'v44-seal-banner seal-active';
+            txt.innerHTML = '<strong>🔒 Proyecto Activo Sellado</strong> — Estructura protegida en operación. Solo Reemplazo de Emergencia y avisos quedan libres.';
+            if (btnUnlock) btnUnlock.style.display = 'inline-flex';
+            if (btnRelock) btnRelock.style.display = 'none';
+          } else {
+            banner.className = 'v44-seal-banner seal-done';
+            txt.innerHTML = '<strong>🏁 Proyecto Finalizado (Solo lectura)</strong> — Archivo histórico sellado. Consulta y exporta en Supervisión o Exportar.';
+            if (btnUnlock) btnUnlock.style.display = 'none';
+            if (btnRelock) btnRelock.style.display = 'none';
+            if (emgForm) emgForm.classList.remove('open');
+          }
+        }
+
+        // Bloquear/desbloquear controles globales de horario y fechas
+        ['cfgShiftStartHour', 'cfgProjectStart', 'cfgProjectEnd', 'btnToggleAddStation', 'btnSaveShiftAssign'].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (!el) return;
+          el.disabled = !editable;
+          el.style.opacity = editable ? '1' : '0.52';
+          el.style.pointerEvents = editable ? '' : 'none';
+        });
+
+        // Ocultar formulario + Agregar punto si está sellado
+        renderGroupingManagerV44();
+        var addForm = document.getElementById('mpAddStationForm');
+        if (addForm && !editable) addForm.style.display = 'none';
+
+        // Bloquear controles estructurales en tarjetas de puntos (manteniendo Reemplazo de Emergencia + Avisos libres en Activo!)
+        var list = document.getElementById('mpStationsList');
+        if (list) {
+          list.querySelectorAll('.mp-dir1-sel, .mp-dir2-sel, .mp-alt-mode-sel, .mp-dir3-sel, .mp-dir4-sel, .mp-lead-day, .mp-lead-night').forEach(function (el) {
+            el.disabled = !editable;
+            el.style.opacity = editable ? '1' : '0.58';
+          });
+          list.querySelectorAll('.mp-del-st').forEach(function (btn) {
+            btn.style.display = editable ? '' : 'none';
+          });
+          list.querySelectorAll('.mp-emg-sel, .mp-notify-start, .mp-wa-start, .mp-notify-emg, .mp-wa-emg').forEach(function (el) {
+            el.disabled = isDone;
+            el.style.opacity = isDone ? '0.45' : '1';
+          });
+        }
+      }
+
+      function renderLevel0UI() {
+        initProjects();
+        var vp = getViewedProject();
+        var st = getProjectLifecycle(vp);
+        var isEmgOpen = (st.code === 'active' && v44EmgUnlockedId === vp.id);
+        var liveField = getLiveFieldProject();
+
+        var badge = document.getElementById('v44ProjStatusBadge');
+        if (badge) {
+          if (isEmgOpen) {
+            badge.className = 'v44-status-pill st-emg';
+            badge.textContent = '⚠️ Activo · Emergencia 🔓';
+          } else {
+            badge.className = 'v44-status-pill ' + st.cls;
+            badge.textContent = st.label;
+          }
+        }
+
+        var sel = document.getElementById('v44ProjectSelect');
+        if (sel) {
+          sel.innerHTML = shiftAssign.projects.map(function (p) {
+            var ps = getProjectLifecycle(p);
+            return '<option value="' + esc(p.id) + '">' + ps.emoji + ' ' + esc(p.name) + ' (' + fmtShortV44(p.startDate) + '→' + fmtShortV44(p.endDate) + ')</option>';
+          }).join('');
+          sel.value = vp.id;
+        }
+
+        // Solo se permite borrar un proyecto PENDIENTE (nunca un Activo ni Finalizado)
+        var delBtn = document.getElementById('btnV44DelProject');
+        if (delBtn) {
+          delBtn.style.display = (st.code === 'pending' && shiftAssign.projects.length > 1) ? 'inline-flex' : 'none';
+        }
+
+        // Aviso de aislamiento cuando se visualiza un proyecto distinto al que esta operando en campo
+        var liveNote = document.getElementById('v44FieldLiveNote');
+        if (liveNote) {
+          if (liveField && liveField.id !== vp.id && getProjectLifecycle(liveField).code === 'active') {
+            liveNote.textContent = '📡 Operando en campo ahora: ' + liveField.name + ' (tus cambios aquí no interrumpen a los operarios).';
+            liveNote.classList.add('show');
+          } else {
+            liveNote.classList.remove('show');
+          }
+        }
+
+        // Actualizar pill de solo lectura en Tab Exportar
+        var expNm = document.getElementById('v44ExportProjName');
+        var expTag = document.getElementById('v44ExportProjTag');
+        if (expNm) expNm.textContent = vp.name + ' (' + fmtShortV44(vp.startDate) + '→' + fmtShortV44(vp.endDate) + ')';
+        if (expTag) expTag.textContent = st.emoji + ' ' + (st.code === 'active' ? 'Activo' : (st.code === 'pending' ? 'Pendiente' : 'Finalizado'));
+
+        applySealingToOperadoresUI();
+      }
+
+      // Sincronizar los 4 selectores de puntos (Supervision + Exportar) con el Proyecto de Nivel 0
+      function syncAllStationSelectorsToLevel0() {
+        var vp = getViewedProject();
+        var sts = (vp && Array.isArray(vp.stations) && vp.stations.length) ? vp.stations : (shiftAssign.stations || []);
+        var optsHtml = '<option value="all">Todos los puntos (' + sts.length + ')</option>' + sts.map(function (s) {
+          return '<option value="' + esc(s.id) + '">' + esc(s.id + ' · ' + s.name) + '</option>';
+        }).join('');
+        ['filterStation', 'exportStationSelect', 'histStationSelect', 'pickShiftStation'].forEach(function (id) {
+          var selEl = document.getElementById(id);
+          if (!selEl) return;
+          var prev = selEl.value || 'all';
+          selEl.innerHTML = optsHtml;
+          if (Array.from(selEl.options).some(function (o) { return o.value === prev; })) selEl.value = prev;
+          else selEl.value = 'all';
+        });
+      }
+
+      function reportMatchesViewedProject(r) {
+        var vp = getViewedProject();
+        if (!vp) return true;
+        if (r.projectId) return r.projectId === vp.id;
+        if (vp.startDate && vp.endDate && r.date) {
+          return r.date >= vp.startDate && r.date <= vp.endDate;
+        }
+        return false;
+      }
+
+      // Filtrado global por Proyecto Nivel 0 en Supervision
+      var _origGetFilteredV44 = getFilteredReports;
+      getFilteredReports = function () {
+        return _origGetFilteredV44().filter(reportMatchesViewedProject);
+      };
+
+      // Filtrado global por Proyecto Nivel 0 en Historial 7/30 dias
+      if (typeof fetchReportsInRange === 'function') {
+        var _origFetchRangeV44 = fetchReportsInRange;
+        fetchReportsInRange = function (fromStr, toStr, cb) {
+          _origFetchRangeV44(fromStr, toStr, function (arr) {
+            cb((arr || []).filter(reportMatchesViewedProject));
+          });
+        };
+      }
+
+      // Resumen de Exportar Ultimo Turno Cerrado sincronizado al 100% con Nivel 0 + Punto + Operario
+      function refreshExportSummaryV44() {
+        var listClosed = (typeof getRecentClosedShifts === 'function') ? getRecentClosedShifts(1) : [];
+        var lastClosed = (listClosed && listClosed.length) ? listClosed[0] : null;
+        if (!lastClosed) return;
+        var vp = getViewedProject();
+        var es = document.getElementById('exportStationSelect');
+        var stVal = es ? (es.value || 'all') : 'all';
+        var opSel = document.getElementById('exportOpSelect');
+        var uid = opSel ? (opSel.value || 'all') : 'all';
+        var isAll = (uid === 'all');
+        var opLabel = isAll ? 'Todos los operarios (solo Excel)' : getOperatorName(uid);
+        var scoped = (blockReports || []).filter(function (r) {
+          var ms = r.blockStartMs || 0;
+          if (!(ms >= lastClosed.startMs && ms < lastClosed.endMs)) return false;
+          if (!isAll && (r.operatorUid || r.uid) !== uid) return false;
+          if (!reportMatchesViewedProject(r)) return false;
+          if (stVal !== 'all' && typeof getReportStationId === 'function' && getReportStationId(r) !== stVal) return false;
+          return true;
+        });
+        var sumVeh = scoped.reduce(function (acc, r) { return acc + Number(r.totalVehiculos || 0); }, 0);
+        var stTxt = (stVal === 'all') ? 'Todos los puntos' : stVal;
+        var sumEl = document.getElementById('exportScopeSummary');
+        if (sumEl) {
+          sumEl.innerHTML =
+            '<div style="color:#6ee7b7;font-weight:800;margin-bottom:3px;">✓ Último turno cerrado listo para exportar</div>' +
+            '<div><strong>Proyecto:</strong> ' + esc(vp ? vp.name : 'Proyecto') + ' · <strong>Punto:</strong> ' + esc(stTxt) + '</div>' +
+            '<div><strong>Turno previo:</strong> ' + esc(lastClosed.label) + '</div>' +
+            '<div><strong>Operador:</strong> ' + esc(opLabel) + ' · <strong>Bloques:</strong> ' + scoped.length + ' (' + sumVeh + ' vehículos)</div>' +
+            '<div style="color:#94a3b8;font-size:10.5px;margin-top:3px;">🔒 Independiente del turno en curso (siempre listo al abrir).</div>';
+        }
+      }
+
+      // ======== Eventos Nivel 0 ========
+      var pSel = document.getElementById('v44ProjectSelect');
+      if (pSel) pSel.addEventListener('change', function () {
+        loadViewedProjectIntoUI(this.value, false);
+      });
+
+      var newForm = document.getElementById('v44NewProjForm');
+      var btnNewP = document.getElementById('btnV44NewProject');
+      if (btnNewP) btnNewP.addEventListener('click', function () {
+        if (!newForm) return;
+        newForm.classList.toggle('open');
+        var sEl = document.getElementById('v44NewProjStart');
+        var eEl = document.getElementById('v44NewProjEnd');
+        // Por defecto sugiere fecha futura (+3 dias) para crearlo como Pendiente editable
+        if (sEl && !sEl.value) sEl.value = addDaysIsoV44(3);
+        if (eEl && !eEl.value) eEl.value = addDaysIsoV44(9);
+      });
+      var btnCanP = document.getElementById('btnV44CancelProj');
+      if (btnCanP) btnCanP.addEventListener('click', function () { if (newForm) newForm.classList.remove('open'); });
+
+      var btnConfP = document.getElementById('btnV44ConfirmProj');
+      if (btnConfP) btnConfP.addEventListener('click', function () {
+        var nm = ((document.getElementById('v44NewProjName') || {}).value || '').trim();
+        if (!nm) { showInlineMsg('v44ProjFeedback', 'Escribe un nombre para el proyecto.', true); return; }
+        var sd = (document.getElementById('v44NewProjStart') || {}).value || addDaysIsoV44(3);
+        var ed = (document.getElementById('v44NewProjEnd') || {}).value || addDaysIsoV44(9);
+        if (ed < sd) { showInlineMsg('v44ProjFeedback', 'La fecha de fin no puede ser anterior a la de inicio.', true); return; }
+        syncWorkspaceIntoViewedProject();
+        var pid = 'proj_' + Date.now().toString(36);
+        var newP = {
+          id: pid,
+          name: nm,
+          startDate: sd,
+          endDate: ed,
+          shiftStartHour: 6,
+          stations: [
+            { id: 'P1', name: nm + ' — Punto 1', ref: '', color: '#38bdf8', dayLeadUid: '', nightLeadUid: '', emergencyReplaceUid: '', hasAltRoad: false, dir1: 'S', dir2: 'E', dir3: 'S Alt', dir4: 'E Alt' }
+          ],
+          emergencyLog: []
+        };
+        shiftAssign.projects.push(newP);
+        if (document.getElementById('v44NewProjName')) document.getElementById('v44NewProjName').value = '';
+        if (newForm) newForm.classList.remove('open');
+        loadViewedProjectIntoUI(pid, true);
+        persistProjectsCloudSafe();
+        showInlineMsg('v44ProjFeedback', '✓ Proyecto "' + nm + '" creado. Configura sus puntos y horarios en Operadores.', false);
+      });
+
+      var btnDelP = document.getElementById('btnV44DelProject');
+      if (btnDelP) btnDelP.addEventListener('click', function () {
+        var cur = getViewedProject();
+        if (!cur || getProjectLifecycle(cur).code !== 'pending' || shiftAssign.projects.length <= 1) return;
+        if (!v44DelArmed) {
+          v44DelArmed = true;
+          btnDelP.textContent = '¿Seguro?';
+          showInlineMsg('v44ProjFeedback', 'Toca "¿Seguro?" otra vez para eliminar el proyecto pendiente "' + cur.name + '".', true);
+          clearTimeout(v44DelTimer);
+          v44DelTimer = setTimeout(function () { v44DelArmed = false; btnDelP.textContent = '🗑'; }, 4500);
+          return;
+        }
+        v44DelArmed = false;
+        clearTimeout(v44DelTimer);
+        btnDelP.textContent = '🗑';
+        var remName = cur.name;
+        shiftAssign.projects = shiftAssign.projects.filter(function (p) { return p.id !== cur.id; });
+        var nextP = getLiveFieldProject() || shiftAssign.projects[0];
+        loadViewedProjectIntoUI(nextP.id, true);
+        persistProjectsCloudSafe();
+        showInlineMsg('v44ProjFeedback', '✓ Proyecto pendiente "' + remName + '" eliminado.', false);
+      });
+
+      // ======== Eventos Desbloqueo de Fuerza Mayor (Proyecto Activo) ========
+      var btnUnlock = document.getElementById('btnV44EmgUnlock');
+      var emgForm = document.getElementById('v44EmgForm');
+      var btnEmgCan = document.getElementById('btnV44EmgCancel');
+      var btnEmgConf = document.getElementById('btnV44EmgConfirm');
+      var btnRelock = document.getElementById('btnV44EmgRelock');
+
+      if (btnUnlock) btnUnlock.addEventListener('click', function () {
+        if (emgForm) emgForm.classList.toggle('open');
+      });
+      if (btnEmgCan) btnEmgCan.addEventListener('click', function () {
+        if (emgForm) emgForm.classList.remove('open');
+      });
+      if (btnEmgConf) btnEmgConf.addEventListener('click', function () {
+        var rIn = document.getElementById('v44EmgReason');
+        var reason = (rIn ? rIn.value : '').trim();
+        if (reason.length < 4) {
+          showInlineMsg('v44ProjFeedback', 'Escribe un motivo breve de fuerza mayor para desbloquear el proyecto activo.', true);
+          return;
+        }
+        var vp = getViewedProject();
+        if (!vp) return;
+        v44EmgUnlockedId = vp.id;
+        v44EmgReasonText = reason;
+        if (rIn) rIn.value = '';
+        if (emgForm) emgForm.classList.remove('open');
+        renderLevel0UI();
+        if (typeof renderStationsManager === 'function') renderStationsManager();
+        showInlineMsg('v44ProjFeedback', '⚠️ Proyecto desbloqueado por emergencia. Vuelve a sellar al terminar.', true);
+      });
+      if (btnRelock) btnRelock.addEventListener('click', function () {
+        var vp = getViewedProject();
+        if (vp) {
+          syncWorkspaceIntoViewedProject();
+          vp.emergencyLog = vp.emergencyLog || [];
+          vp.emergencyLog.push({ at: new Date().toISOString(), reason: v44EmgReasonText || 'Modificación de emergencia' });
+        }
+        v44EmgUnlockedId = null;
+        v44EmgReasonText = '';
+        persistProjectsCloudSafe();
+        renderLevel0UI();
+        if (typeof renderStationsManager === 'function') renderStationsManager();
+        render();
+        showInlineMsg('v44ProjFeedback', '🔒 Cambios de emergencia guardados y proyecto sellado nuevamente.', false);
+      });
+
+      // Sincronizar cuando cambian fechas/horario/guardar en proyectos editables
+      var btnSaveSh = document.getElementById('btnSaveShiftAssign');
+      if (btnSaveSh) btnSaveSh.addEventListener('click', function () {
+        setTimeout(function () { persistProjectsCloudSafe(); renderLevel0UI(); render(); }, 60);
+      });
+      ['cfgProjectStart', 'cfgProjectEnd', 'cfgShiftStartHour'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.addEventListener('change', function () {
+          setTimeout(function () {
+            var sEl = document.getElementById('cfgProjectStart');
+            var eEl = document.getElementById('cfgProjectEnd');
+            if (sEl && eEl && sEl.value && eEl.value && eEl.value < sEl.value) {
+              showInlineMsg('v44ProjFeedback', 'Aviso: la fecha de fin es anterior a la de inicio.', true);
+            }
+            persistProjectsCloudSafe();
+            renderLevel0UI();
+            render();
+          }, 60);
+        });
+      });
+
+      // Escuchar proyectos desde Firestore en vivo (modo produccion)
+      if (!isPrevV44 && db) {
+        db.collection('config').doc('shift').onSnapshot(function (snap) {
+          if (snap.exists && snap.data()) {
+            var d = snap.data();
+            if (Array.isArray(d.projects) && d.projects.length) {
+              shiftAssign.projects = d.projects;
+              renderLevel0UI();
+              syncAllStationSelectorsToLevel0();
+            }
+          }
+        }, function () {});
+      }
+
+      // ======== Mini-Mapa Limpio Estilo Google Maps (Esri World Street Map gratis, sin API key + Satelite opcional) ========
+      var v43Map = null;
+      var v43OtherMarkers = [];
+      var v43LayerClean = null;
+      var v43LayerSat = null;
+      var v43IsSat = false;
+      var v43PickedCoords = null;
+      var v43TargetStationId = null;
+      var v44MapReadOnly = false;
+
+      function updateMapCoordsDisplay(lat, lng) {
+        if (isNaN(lat) || isNaN(lng)) return;
+        v43PickedCoords = { lat: Number(lat.toFixed(6)), lng: Number(lng.toFixed(6)) };
+        var el = document.getElementById('v43MapCoords');
+        if (el) el.textContent = v43PickedCoords.lat.toFixed(6) + ', ' + v43PickedCoords.lng.toFixed(6);
+        var ext = document.getElementById('btnV43MapExtLink');
+        if (ext) ext.href = 'https://www.google.com/maps?q=' + v43PickedCoords.lat.toFixed(6) + ',' + v43PickedCoords.lng.toFixed(6);
+      }
+
+      function focusMapAt(lat, lng, zoom) {
+        updateMapCoordsDisplay(lat, lng);
+        if (!v43Map || typeof L === 'undefined') return;
+        if (typeof zoom === 'number') v43Map.setView([lat, lng], zoom, { animate: true });
+        else v43Map.panTo([lat, lng], { animate: true });
+      }
+
+      function refreshOtherStationPins() {
+        if (!v43Map || typeof L === 'undefined') return;
+        v43OtherMarkers.forEach(function (m) { try { v43Map.removeLayer(m); } catch (e) {} });
+        v43OtherMarkers = [];
+        (shiftAssign.stations || []).forEach(function (st) {
+          if (st.id === v43TargetStationId) return;
+          var c = parseCoordsText(st.ref);
+          if (!c) return;
+          var cm = L.circleMarker([c.lat, c.lng], {
+            radius: 7, color: '#ffffff', weight: 2, fillColor: st.color || '#38bdf8', fillOpacity: 0.92
+          }).addTo(v43Map);
+          if (cm.bindTooltip) cm.bindTooltip(st.id + ' · ' + st.name);
+          v43OtherMarkers.push(cm);
+        });
+      }
+
+      function destroyMapInstances() {
+        if (v43Map) {
+          try { v43Map.remove(); } catch (e) {}
+          v43Map = null;
+        }
+        v43OtherMarkers = [];
+        v43LayerClean = null;
+        v43LayerSat = null;
+        var canvasDiv = document.getElementById('v43MapCanvas');
+        if (canvasDiv) canvasDiv.innerHTML = '';
+      }
+
+      function openSatelliteMap(initialRef, targetStationId, titleTxt, readOnlyMode) {
+        v43TargetStationId = targetStationId || null;
+        v44MapReadOnly = Boolean(readOnlyMode);
+        v43IsSat = false;
+        var layerBtn = document.getElementById('btnV43MapLayer');
+        if (layerBtn) layerBtn.textContent = '🗺 Mapa limpio';
+
+        var ov = document.getElementById('v43MapOverlay');
+        var tEl = document.getElementById('v43MapTitle');
+        if (tEl) tEl.textContent = titleTxt || '🗺 Seleccionar ubicación en mapa';
+        var stEl = document.getElementById('v43MapStatus');
+        if (stEl) stEl.className = 'v43-inline-msg';
+
+        var renRow = document.getElementById('v43MapRenameRow');
+        var renIn = document.getElementById('v43MapStationName');
+        if (renRow && renIn) {
+          if (v43TargetStationId && !v44MapReadOnly) {
+            var curSt = (shiftAssign.stations || []).find(function (x) { return x.id === v43TargetStationId; });
+            renRow.style.display = 'flex';
+            renIn.value = curSt ? (curSt.name || '') : '';
+          } else {
+            renRow.style.display = 'none';
+            renIn.value = '';
+          }
+        }
+        var searchRow = document.getElementById('v43MapSearchRow');
+        if (searchRow) searchRow.style.display = v44MapReadOnly ? 'none' : 'flex';
+        var confirmBtn = document.getElementById('btnV43MapConfirm');
+        if (confirmBtn) confirmBtn.style.display = v44MapReadOnly ? 'none' : 'inline-flex';
+        var gpsBtn = document.getElementById('btnV43MapGps');
+        if (gpsBtn) gpsBtn.style.display = v44MapReadOnly ? 'none' : 'inline-flex';
+        var hintEl = document.getElementById('v43MapHint');
+        if (hintEl) hintEl.textContent = v44MapReadOnly ? '🔒 Solo lectura (proyecto sellado)' : 'Arrastra el mapa o toca para centrar';
+
+        if (ov) ov.classList.add('open');
+
+        var parsed = parseCoordsText(initialRef);
+        var defLat = parsed ? parsed.lat : -18.0146;
+        var defLng = parsed ? parsed.lng : -70.2536;
+        var defZoom = parsed ? 16 : 13;
+        updateMapCoordsDisplay(defLat, defLng);
+
+        if (typeof L === 'undefined') {
+          showInlineMsg('v43MapStatus', 'Mapa requiere internet. Puedes pegar coordenadas o usar 📍 Mi GPS.', true);
+          return;
+        }
+
+        setTimeout(function () {
+          destroyMapInstances();
+          v43Map = L.map('v43MapCanvas', {
+            zoomControl: true, tap: false, dragging: true, touchZoom: true, scrollWheelZoom: true
+          }).setView([defLat, defLng], defZoom);
+
+          // Mapa limpio callejero estilo Google Maps (Esri World Street Map: $0, sin API key, sin techos)
+          v43LayerClean = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+            maxNativeZoom: 18, maxZoom: 19, attribution: 'Esri Street Map'
+          });
+          // Vista satelital hibrida opcional
+          var satBase = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+            maxNativeZoom: 17, maxZoom: 19, attribution: 'Satélite Esri'
+          });
+          var satRoads = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}', {
+            maxNativeZoom: 17, maxZoom: 19, opacity: 0.9
+          });
+          var satLabels = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
+            maxNativeZoom: 17, maxZoom: 19, opacity: 0.95
+          });
+          v43LayerSat = (typeof L.layerGroup === 'function') ? L.layerGroup([satBase, satRoads, satLabels]) : satBase;
+
+          v43LayerClean.addTo(v43Map);
+          v43IsSat = false;
+
+          var ch = document.getElementById('v43MapCrosshair');
+          v43Map.on('movestart', function () { if (!v44MapReadOnly && ch) ch.classList.add('moving'); });
+          v43Map.on('move', function () {
+            if (v44MapReadOnly) return;
+            var c = v43Map.getCenter();
+            if (c) updateMapCoordsDisplay(c.lat, c.lng);
+          });
+          v43Map.on('moveend', function () {
+            if (ch) ch.classList.remove('moving');
+            if (v44MapReadOnly) return;
+            var c = v43Map.getCenter();
+            if (c) updateMapCoordsDisplay(c.lat, c.lng);
+          });
+          v43Map.on('click', function (ev) {
+            if (v44MapReadOnly) return;
+            if (ev && ev.latlng) focusMapAt(ev.latlng.lat, ev.latlng.lng);
+          });
+
+          refreshOtherStationPins();
+          setTimeout(function () { if (v43Map) v43Map.invalidateSize(true); }, 220);
+          setTimeout(function () { if (v43Map) v43Map.invalidateSize(true); }, 500);
+        }, 60);
+      }
+
+      function closeSatelliteMap() {
+        var ov = document.getElementById('v43MapOverlay');
+        if (ov) ov.classList.remove('open');
+        destroyMapInstances();
+      }
+
+      var btnOpenNew = document.getElementById('btnV43OpenMapNew');
+      if (btnOpenNew) btnOpenNew.addEventListener('click', function () {
+        if (!isProjectEditable(getViewedProject())) return;
+        var curRef = (document.getElementById('mpNewStRef') || {}).value || '';
+        openSatelliteMap(curRef, null, '🗺 Ubicación del nuevo punto', false);
+      });
+
+      function captureGps(onSuccess, feedbackId) {
+        if (!navigator.geolocation) { showInlineMsg(feedbackId || 'v43MapStatus', 'Tu navegador no soporta GPS.', true); return; }
+        showInlineMsg(feedbackId || 'v43MapStatus', 'Obteniendo señal GPS…', false);
+        navigator.geolocation.getCurrentPosition(function (pos) {
+          onSuccess(pos.coords.latitude, pos.coords.longitude);
+        }, function (err) {
+          showInlineMsg(feedbackId || 'v43MapStatus', 'No se pudo obtener GPS (' + (err && err.message ? err.message : 'permiso denegado') + ').', true);
+        }, { enableHighAccuracy: true, timeout: 10000 });
+      }
+
+      var btnGpsNew = document.getElementById('btnV43GpsNew');
+      if (btnGpsNew) btnGpsNew.addEventListener('click', function () {
+        if (!isProjectEditable(getViewedProject())) return;
+        captureGps(function (lat, lng) {
+          var refEl = document.getElementById('mpNewStRef');
+          if (refEl) refEl.value = lat.toFixed(6) + ', ' + lng.toFixed(6);
+          showInlineMsg('v44ProjFeedback', '✓ GPS capturado: ' + lat.toFixed(6) + ', ' + lng.toFixed(6), false);
+        }, 'v44ProjFeedback');
+      });
+
+      var btnMapGps = document.getElementById('btnV43MapGps');
+      if (btnMapGps) btnMapGps.addEventListener('click', function () {
+        captureGps(function (lat, lng) {
+          focusMapAt(lat, lng, 17);
+          showInlineMsg('v43MapStatus', '✓ Ubicación centrada en tu GPS actual.', false);
+        }, 'v43MapStatus');
+      });
+
+      var btnMapLayer = document.getElementById('btnV43MapLayer');
+      if (btnMapLayer) btnMapLayer.addEventListener('click', function () {
+        if (!v43Map || !v43LayerSat || !v43LayerClean) return;
+        if (v43IsSat) {
+          v43Map.removeLayer(v43LayerSat);
+          v43LayerClean.addTo(v43Map);
+          v43IsSat = false;
+          this.textContent = '🗺 Mapa limpio';
+        } else {
+          v43Map.removeLayer(v43LayerClean);
+          v43LayerSat.addTo(v43Map);
+          v43IsSat = true;
+          this.textContent = '🛰 Satélite';
+        }
+      });
+
+      function runMapSearch() {
+        var q = ((document.getElementById('v43MapSearchInput') || {}).value || '').trim();
+        if (!q) return;
+        var direct = parseCoordsText(q);
+        if (direct) {
+          focusMapAt(direct.lat, direct.lng, 16);
+          showInlineMsg('v43MapStatus', '✓ Coordenadas detectadas y centradas.', false);
+          return;
+        }
+        var btnMapSearch = document.getElementById('btnV43MapSearch');
+        if (btnMapSearch) { btnMapSearch.disabled = true; btnMapSearch.textContent = '…'; }
+        fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(q))
+          .then(function (r) { return r.json(); })
+          .then(function (arr) {
+            if (btnMapSearch) { btnMapSearch.disabled = false; btnMapSearch.textContent = '🔍 Ir'; }
+            if (Array.isArray(arr) && arr[0]) {
+              focusMapAt(parseFloat(arr[0].lat), parseFloat(arr[0].lon), 15);
+              showInlineMsg('v43MapStatus', '✓ Centrado en: ' + (arr[0].display_name || q).slice(0, 75), false);
+            } else {
+              showInlineMsg('v43MapStatus', 'No se encontró "' + q + '". Agrega ciudad o país (ej. "Tacna Perú") o pega coordenadas.', true);
+            }
+          })
+          .catch(function () {
+            if (btnMapSearch) { btnMapSearch.disabled = false; btnMapSearch.textContent = '🔍 Ir'; }
+            showInlineMsg('v43MapStatus', 'Sin conexión al buscador. Arrastra el mapa o pega coordenadas directamente.', true);
+          });
+      }
+
+      var btnMapSearch = document.getElementById('btnV43MapSearch');
+      if (btnMapSearch) btnMapSearch.addEventListener('click', runMapSearch);
+      var searchIn = document.getElementById('v43MapSearchInput');
+      if (searchIn) searchIn.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter') { ev.preventDefault(); runMapSearch(); }
+      });
+
+      var btnMapClose = document.getElementById('btnV43MapClose');
+      var btnMapCancel = document.getElementById('btnV43MapCancel');
+      if (btnMapClose) btnMapClose.addEventListener('click', closeSatelliteMap);
+      if (btnMapCancel) btnMapCancel.addEventListener('click', closeSatelliteMap);
+      var mapOvEl = document.getElementById('v43MapOverlay');
+      if (mapOvEl) mapOvEl.addEventListener('click', function (ev) {
+        if (ev.target === mapOvEl) closeSatelliteMap();
+      });
+      document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape' && mapOvEl && mapOvEl.classList.contains('open')) closeSatelliteMap();
+      });
+
+      var btnMapConfirm = document.getElementById('btnV43MapConfirm');
+      if (btnMapConfirm) btnMapConfirm.addEventListener('click', function () {
+        if (v44MapReadOnly) { closeSatelliteMap(); return; }
+        if (v43Map && typeof v43Map.getCenter === 'function') {
+          var c = v43Map.getCenter();
+          if (c) updateMapCoordsDisplay(c.lat, c.lng);
+        }
+        if (!v43PickedCoords) { showInlineMsg('v43MapStatus', 'Mueve el mapa para fijar una ubicación.', true); return; }
+        var coordStr = v43PickedCoords.lat.toFixed(6) + ', ' + v43PickedCoords.lng.toFixed(6);
+        if (v43TargetStationId) {
+          var st = (shiftAssign.stations || []).find(function (x) { return x.id === v43TargetStationId; });
+          if (st) {
+            st.ref = coordStr;
+            var renIn = document.getElementById('v43MapStationName');
+            if (renIn && renIn.value.trim()) st.name = renIn.value.trim();
+            persistProjectsCloudSafe();
+            if (typeof renderStationsManager === 'function') renderStationsManager();
+            render();
+            showInlineMsg('v44ProjFeedback', '✓ Ubicación actualizada para ' + st.id + ' (' + coordStr + ').', false);
+          }
+        } else {
+          var refEl = document.getElementById('mpNewStRef');
+          if (refEl) refEl.value = coordStr;
+          showInlineMsg('v44ProjFeedback', '✓ Coordenadas listas para el nuevo punto: ' + coordStr, false);
+        }
+        closeSatelliteMap();
+      });
+
+      var refIn = document.getElementById('mpNewStRef');
+      if (refIn) refIn.addEventListener('blur', function () {
+        var c = parseCoordsText(this.value);
+        if (c) this.value = c.lat.toFixed(6) + ', ' + c.lng.toFixed(6);
+      });
+
+      // Inyectar boton Mapa (editable en Pendiente/Emergencia, solo lectura Ver mapa en Activo sellado/Finalizado)
+      function injectMapButtonsOnStations() {
+        var list = document.getElementById('mpStationsList');
+        if (!list) return;
+        var editable = isProjectEditable(getViewedProject());
+        list.querySelectorAll('.mp-st-card').forEach(function (card) {
+          if (card.querySelector('.btn-v43-st-map')) return;
+          var badge = card.querySelector('.mp-st-badge');
+          var stId = badge ? badge.textContent.trim() : '';
+          var st = (shiftAssign.stations || []).find(function (x) { return x.id === stId; });
+          if (!st) return;
+          var hdr = card.querySelector('.mp-st-hdr');
+          if (!hdr) return;
+          var mapBtn = document.createElement('button');
+          mapBtn.type = 'button';
+          mapBtn.className = 'btn btn-sm btn-v43-st-map';
+          mapBtn.style.cssText = 'background:rgba(56,189,248,.16);border-color:rgba(56,189,248,.48);color:#bae6fd;font-size:11px;padding:4px 8px;';
+          mapBtn.textContent = editable ? '🗺 Mapa' : '🗺 Ver mapa';
+          mapBtn.addEventListener('click', function () {
+            var ro = !isProjectEditable(getViewedProject());
+            openSatelliteMap(st.ref || '', st.id, (ro ? '🔒 ' : '🗺 ') + st.id + ' · ' + st.name, ro);
+          });
+          var delBtn = hdr.querySelector('.mp-del-st');
+          var actWrap = document.createElement('div');
+          actWrap.style.cssText = 'display:flex;align-items:center;gap:6px;flex-shrink:0;';
+          actWrap.appendChild(mapBtn);
+          if (delBtn) actWrap.appendChild(delBtn);
+          hdr.appendChild(actWrap);
+        });
+        applySealingToOperadoresUI();
+      }
+
+      if (typeof renderStationsManager === 'function') {
+        var _origRenderStationsV44 = renderStationsManager;
+        renderStationsManager = function () {
+          _origRenderStationsV44();
+          injectMapButtonsOnStations();
+        };
+      }
+
+      var _origRenderV44 = render;
+      render = function () {
+        _origRenderV44();
+        renderLevel0UI();
+        syncAllStationSelectorsToLevel0();
+        refreshExportSummaryV44();
+        var vp = getViewedProject();
+        var pm = document.getElementById('periodMeta');
+        if (pm && vp && pm.textContent.indexOf(vp.name) === -1) {
+          pm.textContent = pm.textContent + ' · 📁 ' + vp.name;
+        }
+        injectMapButtonsOnStations();
+      };
+
+      // Arranque inicial sincronizado en Nivel 0
+      loadViewedProjectIntoUI(v44ViewedProjectId, true);
     })();
 
   })();

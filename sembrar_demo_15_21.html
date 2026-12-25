@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>Sembrador Demo 15–21 · Conteo Vehicular Pro v4.2</title>
+  <title>Sembrador Demo 15–21 · Conteo Vehicular Pro v4.4</title>
   <style>
     :root {
       --bg: #020617;
@@ -168,8 +168,8 @@
     ];
 
     var DEMO_STATIONS = [
-      { id: 'P1', name: 'PE-1S Tacna Sur', ref: '-18.090675, -70.306547', color: '#38bdf8', dayLeadUid: 'demo_op1', nightLeadUid: 'demo_op3', emergencyReplaceUid: '', hasAltRoad: false, dir1: 'E', dir2: 'S', dir3: 'E Alt', dir4: 'S Alt' },
-      { id: 'P2', name: 'PE-1S Santa Rosa', ref: '-18.303500, -70.314952', color: '#10b981', dayLeadUid: 'demo_op2', nightLeadUid: 'demo_op4', emergencyReplaceUid: '', hasAltRoad: true, dir1: 'E', dir2: 'S', dir3: 'E Alt', dir4: 'S Alt' }
+      { id: 'P1', name: 'PE-1S Tacna Sur', ref: '-18.090675, -70.306547', color: '#38bdf8', dayLeadUid: 'demo_op1', nightLeadUid: 'demo_op3', emergencyReplaceUid: '', hasAltRoad: false, dir1: 'S', dir2: 'E', dir3: 'S Alt', dir4: 'E Alt' },
+      { id: 'P2', name: 'PE-1S Santa Rosa', ref: '-18.303500, -70.314952', color: '#10b981', dayLeadUid: 'demo_op2', nightLeadUid: 'demo_op4', emergencyReplaceUid: '', hasAltRoad: true, dir1: 'S', dir2: 'E', dir3: 'S Alt', dir4: 'E Alt' }
     ];
 
     var DATES = [
@@ -230,6 +230,8 @@
           operatorUid: op.uid,
           operatorEmail: op.email,
           operatorName: op.displayName,
+          projectId: 'proj_tacna_dic_2026',
+          projectName: 'Tacna PE-1S — Dic 2026',
           stationId: st.id,
           stationName: st.name,
           station: st.name,
@@ -298,8 +300,11 @@
           ref: db.collection('config').doc('shift'),
           data: {
             shiftStartHour: 6,
+            activeProjectId: 'proj_tacna_dic_2026',
+            activeProjectName: 'Tacna PE-1S — Dic 2026',
             projectStartDate: '2026-12-15',
             projectEndDate: '2026-12-21',
+            projects: [{ id: 'proj_tacna_dic_2026', name: 'Tacna PE-1S — Dic 2026', startDate: '2026-12-15', endDate: '2026-12-21', shiftStartHour: 6, stations: DEMO_STATIONS, emergencyLog: [] }],
             stations: DEMO_STATIONS,
             titularDayUid: 'demo_op1',
             titularNightUid: 'demo_op3',
