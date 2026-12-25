@@ -1,11 +1,14 @@
-const CACHE_NAME = 'conteo-e02-pro-v3-2-r3';
+const CACHE_NAME = 'conteo-e02-pro-v4-2-r3';
 const APP_SHELL = [
   './',
   './index.html',
   './supervisor.html',
   './manifest.json',
   './icon-192.png',
-  './icon-512.png'
+  './icon-512.png',
+  './manifest-supervisor.json',
+  './icon-supervisor-192.png',
+  './icon-supervisor-512.png'
 ];
 
 self.addEventListener('install', (event) => {

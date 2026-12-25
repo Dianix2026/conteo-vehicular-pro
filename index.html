@@ -710,12 +710,43 @@
       transform: translateX(-50%) translateY(0);
     }
 
-    /* v2.1: Color-coding por familia vehicular e intensidad (layout intacto) */
+    /* v3.3: Bloques fusionados de contorno cerrado por familia (grilla continua sin huecos) */
+    .v-grid.fam-fused {
+      gap: 0;
+    }
     .v-card.has-fam {
-      border-left: 5px solid var(--fam-accent, var(--border));
-      border-color: var(--fam-border, var(--border));
-      border-left-color: var(--fam-accent, var(--border));
-      background: var(--fam-bg, var(--surface));
+      border: 0;
+      border-radius: 0;
+      background: var(--fam-card-bg, var(--fam-bg, var(--surface)));
+      position: relative;
+    }
+    .v-card.has-fam.edge-top    { border-top: 2.5px solid var(--fam-border-strong, var(--border)); }
+    .v-card.has-fam.edge-bottom { border-bottom: 2.5px solid var(--fam-border-strong, var(--border)); }
+    .v-card.has-fam.edge-left   { border-left: 2.5px solid var(--fam-border-strong, var(--border)); }
+    .v-card.has-fam.edge-right  { border-right: 2.5px solid var(--fam-border-strong, var(--border)); }
+    .v-card.has-fam.seam-top    { border-top: 1px solid rgba(255, 255, 255, 0.12); }
+    .v-card.has-fam.seam-left   { border-left: 1px solid rgba(255, 255, 255, 0.12); }
+    .v-card.has-fam.rad-tl { border-top-left-radius: 10px; }
+    .v-card.has-fam.rad-tr { border-top-right-radius: 10px; }
+    .v-card.has-fam.rad-br { border-bottom-right-radius: 10px; }
+    .v-card.has-fam.rad-bl { border-bottom-left-radius: 10px; }
+    .v-card.has-fam.row-gap-top { margin-top: 6px; }
+    .v-card.has-fam .v-tot {
+      color: #e2e8f0;
+    }
+    .cnt-btn.subida:not(.is-alt):not(.minus-mode) {
+      box-shadow: 0 0 0 1px rgba(2, 6, 23, 0.55);
+      border-color: #38bdf8;
+    }
+    .cnt-btn.bajada:not(.is-alt):not(.minus-mode) {
+      box-shadow: 0 0 0 1px rgba(2, 6, 23, 0.55);
+      border-color: #fbbf24;
+    }
+    @media (max-width: 390px) {
+      .cnt-btn {
+        padding-left: 5px;
+        padding-right: 5px;
+      }
     }
     .v-name-wrap {
       display: flex;
@@ -755,14 +786,19 @@
       box-shadow: 0 0 0 1px rgba(192, 132, 252, 0.35);
     }
     .cnt-btn.subida.is-alt {
-      background: #3b0764;
-      border-color: #c084fc;
-      color: #f3e8ff;
+      background: var(--subida-bg);
+      border-color: #38bdf8;
+      color: #e0f2fe;
+      box-shadow: 0 0 0 1px rgba(2, 6, 23, 0.55);
+    }
+    .cnt-btn.subida.is-alt:active {
+      background: #0369a1;
     }
     .cnt-btn.bajada.is-alt {
       background: linear-gradient(135deg, #475569 0%, #64748b 100%);
-      border-color: #e2e8f0;
-      color: #f8fafc;
+      border-color: #f1f5f9;
+      color: #ffffff;
+      box-shadow: 0 0 0 1px rgba(2, 6, 23, 0.55);
     }
     .cnt-btn.bajada.is-alt:active {
       background: #334155;
@@ -976,6 +1012,281 @@
       text-align: center;
       line-height: 1.4;
     }
+  
+    /* v4.0: Badge de frecuencia global y botón de cierre parcial de emergencia */
+    .pro-mode-badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+    }
+    .pro-emg-btn {
+      background: rgba(239, 68, 68, 0.18) !important;
+      color: #fca5a5 !important;
+      border: 1px solid rgba(248, 113, 113, 0.55) !important;
+      font-weight: 800 !important;
+    }
+    .pro-emg-btn:hover {
+      background: rgba(239, 68, 68, 0.32) !important;
+      color: #ffffff !important;
+    }
+    .emg-summary-box {
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.10), rgba(2, 6, 23, 0.94) 55%);
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      border-left: 4px solid #ef4444;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .op-id-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 5px;
+      vertical-align: middle;
+      box-shadow: 0 0 0 1.5px rgba(255,255,255,0.45);
+      flex-shrink: 0;
+    }
+    .pro-acc-banner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.10), rgba(15, 23, 42, 0.94) 55%);
+      border: 1px solid rgba(56, 189, 248, 0.30);
+      border-left: 4px solid var(--op-accent, #38bdf8);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+    .pro-acc-banner-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--op-accent, #38bdf8);
+      box-shadow: 0 0 0 3px rgba(255,255,255,0.16);
+      flex-shrink: 0;
+    }
+    .pro-acc-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+    .pro-acc-tile {
+      background: #020617;
+      border: 1px solid #1e293b;
+      border-left: 3px solid #475569;
+      border-radius: 9px;
+      padding: 8px 9px;
+    }
+    .pro-acc-tile .t-lbl {
+      font-size: 9.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #94a3b8;
+      margin-bottom: 3px;
+    }
+    .pro-acc-tile .t-val {
+      font-size: 12px;
+      font-weight: 800;
+      color: #f8fafc;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+    .pro-acc-tile.t-ok { border-left-color: #10b981; border-color: rgba(16,185,129,0.32); background: rgba(16,185,129,0.08); }
+    .pro-acc-tile.t-ok .t-val { color: #6ee7b7; }
+    .pro-acc-tile.t-warn { border-left-color: #f59e0b; border-color: rgba(245,158,11,0.35); background: rgba(245,158,11,0.09); }
+    .pro-acc-tile.t-warn .t-val { color: #fcd34d; }
+    .pro-acc-tile.t-err { border-left-color: #ef4444; border-color: rgba(239,68,68,0.35); background: rgba(239,68,68,0.09); }
+    .pro-acc-tile.t-err .t-val { color: #fca5a5; }
+    .pro-acc-tile.t-sky { border-left-color: #38bdf8; border-color: rgba(56,189,248,0.32); background: rgba(56,189,248,0.08); }
+    .pro-acc-tile.t-sky .t-val { color: #7dd3fc; }
+    .pro-acc-tile.t-ind { border-left-color: #818cf8; border-color: rgba(129,140,248,0.32); background: rgba(129,140,248,0.08); }
+    .pro-acc-tile.t-ind .t-val { color: #c7d2fe; }
+    /* v4.0 UX: Cabecera limpia + Modal Ajustes (Configuración) */
+    .topbar-row1.v4-clean {
+      align-items: center !important;
+      gap: 6px !important;
+      flex-wrap: nowrap !important;
+    }
+    .topbar-row1.v4-clean .brand {
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      gap: 6px !important;
+      flex-wrap: wrap !important;
+      min-width: 0;
+    }
+    .topbar-row1.v4-clean .hour-controls {
+      display: flex !important;
+      align-items: center !important;
+      gap: 5px !important;
+      flex-shrink: 0 !important;
+    }
+    .view-bar.v4-clean {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 6px !important;
+      flex-wrap: nowrap !important;
+    }
+    .cfg-card {
+      border-radius: 11px;
+      padding: 10px 11px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .cfg-card h4 {
+      margin: 0;
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.45px;
+    }
+    .cfg-card.cfg-sky {
+      background: linear-gradient(135deg, rgba(56,189,248,.11), rgba(15,23,42,.95) 60%);
+      border: 1px solid rgba(56,189,248,.34);
+      border-left: 4px solid #38bdf8;
+    }
+    .cfg-card.cfg-sky h4 { color: #7dd3fc; }
+    .cfg-card.cfg-ind {
+      background: linear-gradient(135deg, rgba(129,140,248,.11), rgba(15,23,42,.95) 60%);
+      border: 1px solid rgba(129,140,248,.34);
+      border-left: 4px solid #818cf8;
+    }
+    .cfg-card.cfg-ind h4 { color: #c7d2fe; }
+    .cfg-card.cfg-red {
+      background: linear-gradient(135deg, rgba(239,68,68,.12), rgba(15,23,42,.95) 60%);
+      border: 1px solid rgba(248,113,113,.38);
+      border-left: 4px solid #ef4444;
+    }
+    .cfg-card.cfg-red h4 { color: #fca5a5; }
+    .cfg-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .cfg-card .mini-btn, .cfg-card .pro-mini-btn {
+      font-size: 12px !important;
+      padding: 8px 11px !important;
+      border-radius: 9px !important;
+      font-weight: 700 !important;
+    }
+    .bot-btn.cfg-btn {
+      background: linear-gradient(180deg, #1e293b, #0f172a);
+      border: 1px solid rgba(129,140,248,.42);
+      color: #c7d2fe;
+    }
+    .pro-emg-compact {
+      padding: 6px 9px !important;
+      border-radius: 9px !important;
+      font-size: 11px !important;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .emg-input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 13px;
+      outline: none;
+    }
+    .emg-input:focus {
+      border-color: #f87171;
+      box-shadow: 0 0 0 2px rgba(248, 113, 113, 0.22);
+    }
+    .emg-hint {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-top: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .emg-hint.err { color: #fca5a5; }
+
+
+    
+    /* v4.2: Asignación Automática del Supervisor (Solo lectura para operario) */
+    .mp-station-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800;
+      background: rgba(56,189,248,.16); border: 1px solid rgba(56,189,248,.45); color: #bae6fd;
+      white-space: nowrap;
+    }
+    .mp-cfg-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-top: 6px; padding: 8px 10px; border-radius: 9px;
+      background: rgba(56,189,248,.10); border: 1px solid rgba(56,189,248,.35);
+      font-size: 11.5px; color: #e0f2fe; flex-wrap: wrap;
+    }
+    .bottombar.cols-3 {
+      grid-template-columns: repeat(3, 1fr) !important;
+    }
+    .relay-banner.rb-practice {
+      background: linear-gradient(135deg, rgba(245,158,11,.18), rgba(15,23,42,.96) 65%);
+      border-color: rgba(245,158,11,.55);
+      border-left: 4px solid #f59e0b;
+      color: #fef3c7;
+    }
+    
+    /* v4.1: Cola de relevo y vista enfocada al último turno */
+    .relay-banner {
+      margin: 6px 10px 0;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 11.5px;
+      line-height: 1.35;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .relay-banner.rb-owner {
+      background: linear-gradient(90deg, rgba(16,185,129,.14), rgba(15,23,42,.95));
+      border: 1px solid rgba(16,185,129,.42); border-left: 4px solid #10b981; color: #d1fae5;
+    }
+    .relay-banner.rb-waiting {
+      background: linear-gradient(90deg, rgba(245,158,11,.16), rgba(15,23,42,.95));
+      border: 1px solid rgba(245,158,11,.50); border-left: 4px solid #f59e0b; color: #fef3c7;
+    }
+    .relay-banner.rb-incoming {
+      background: linear-gradient(90deg, rgba(56,189,248,.16), rgba(15,23,42,.95));
+      border: 1px solid rgba(56,189,248,.48); border-left: 4px solid #38bdf8; color: #e0f2fe;
+    }
+    .relay-lock-pill {
+      font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+      background: rgba(148,163,184,.16); color: #cbd5e1; border: 1px solid rgba(148,163,184,.35);
+    }
+    
+
+    /* v4.1b: Modal Exportar ultra-simple para el operario (solo su último turno 12h, sin fechas) */
+    #modalExport .seg-group,
+    #exportHourRow,
+    #export12hRow,
+    #export24hRow,
+    #btnCopyBackupCode,
+    #btnToggleRestoreBox,
+    #restoreCodeBox {
+      display: none !important;
+    }
+    
   </style>
   <meta name="theme-color" content="#020617" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -1024,21 +1335,37 @@
         <button type="button" class="close-btn" data-close="modalProAccount">✕</button>
       </div>
       <div class="modal-body" style="font-size:13px;line-height:1.5;">
-        <div style="background:#020617;border:1px solid #334155;border-radius:9px;padding:10px 12px;margin-bottom:10px;">
-          <div><strong>Usuario:</strong> <span id="proAccEmail">—</span></div>
-          <div><strong>Nombre visible:</strong> <span id="proAccName">—</span></div>
-          <div><strong>Estado nube:</strong> <span id="proAccStatus">—</span></div>
-          <div><strong>Eventos en bitácora local:</strong> <span id="proAccLogCount">0</span></div>
-          <div><strong>Pendientes por subir:</strong> <span id="proAccPending">0</span></div>
-          <div><strong>Última sincronización:</strong> <span id="proAccLastSync">—</span></div>
+        <div class="pro-acc-banner" id="proAccBanner">
+          <span class="pro-acc-banner-dot" id="proAccColorDot"></span>
+          <div style="min-width:0;">
+            <div style="font-weight:800;color:#f8fafc;font-size:13.5px;line-height:1.2;" id="proAccName">—</div>
+            <div style="color:#94a3b8;font-size:11px;overflow:hidden;text-overflow:ellipsis;" id="proAccEmail">—</div>
+          </div>
         </div>
-        <div class="pro-field" style="margin-top:6px;">
-          <label for="proOperatorNameInput">Nombre / código del operador (para la bitácora)</label>
-          <input type="text" id="proOperatorNameInput" maxlength="40" placeholder="Ej. Juan - Op01" />
+        <div class="pro-acc-grid">
+          <div class="pro-acc-tile t-ok" id="proAccTileStatus">
+            <div class="t-lbl">Estado Nube</div>
+            <div class="t-val" id="proAccStatus">—</div>
+          </div>
+          <div class="pro-acc-tile t-sky" id="proAccTileBlock">
+            <div class="t-lbl">Bloque Activo</div>
+            <div class="t-val" id="proAccLogCount">0</div>
+          </div>
+          <div class="pro-acc-tile t-ok" id="proAccTilePending">
+            <div class="t-lbl">Cola Pendiente</div>
+            <div class="t-val" id="proAccPending">0</div>
+          </div>
+          <div class="pro-acc-tile t-ind" id="proAccTileSync">
+            <div class="t-lbl">Última Sync · Turno</div>
+            <div class="t-val" id="proAccLastSync">—</div>
+          </div>
         </div>
-        <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
-          <button type="button" class="btn btn-primary" id="btnProSaveOpName" style="flex:1;">Guardar nombre</button>
-          <button type="button" class="btn btn-ghost" id="btnProSyncNow" style="flex:1;">Sincronizar ahora</button>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;padding:7px 10px;border-radius:9px;background:rgba(129,140,248,.09);border:1px solid rgba(129,140,248,.30);font-size:11.5px;color:#e0e7ff;">
+          <span>🔒 Nombre y color asignados por el supervisor</span>
+          <span class="relay-lock-pill">Solo lectura</span>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" id="btnProSyncNow" style="flex:1;">Sincronizar ahora</button>
         </div>
         <div style="margin-top:12px;">
           <button type="button" class="btn btn-danger" id="btnProLogout" style="width:100%;">Cerrar sesión</button>
@@ -1053,17 +1380,41 @@
     </div>
   </div>
 
+  <!-- Modal v4.0: Cierre Parcial de Emergencia (motivo obligatorio en 1 línea) -->
+  <div class="modal-backdrop" id="modalEmergencyClose">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 style="color:#fca5a5;">🚨 Cierre Parcial de Emergencia</h3>
+        <button type="button" class="close-btn" data-close="modalEmergencyClose">✕</button>
+      </div>
+      <div class="modal-body" style="font-size:13px;line-height:1.5;">
+        <div class="emg-summary-box">
+          <div><strong>Bloque activo:</strong> <span id="emgBlockWindow">—</span> (<span id="emgShiftMode">60m</span>)</div>
+          <div><strong>Vehículos acumulados en este bloque:</strong> <span id="emgBlockTotal" style="color:#38bdf8;font-weight:800;">0</span></div>
+          <div style="color:#94a3b8;font-size:11px;margin-top:4px;">Este cierre envía lo contado hasta este instante marcado como <strong>EMERGENCIA</strong> y reinicia el acumulador del bloque para evitar doble conteo.</div>
+        </div>
+        <label for="emergencyReasonInput" style="display:block;font-weight:700;margin-bottom:6px;font-size:12px;color:#e2e8f0;">
+          Motivo de la emergencia (obligatorio, 1 línea):
+        </label>
+        <input type="text" id="emergencyReasonInput" class="emg-input" maxlength="180" autocomplete="off" placeholder="Ej: Lluvia fuerte / corte de vía / batería crítica / relevo urgente" />
+        <div id="emgCharHint" class="emg-hint">
+          <span>Mínimo 8 caracteres explicando la emergencia.</span>
+          <span id="emgCharCount">0 / 180</span>
+        </div>
+      </div>
+      <div class="modal-footer" style="display:flex;gap:8px;justify-content:flex-end;">
+        <button type="button" class="btn btn-ghost" data-close="modalEmergencyClose">Cancelar</button>
+        <button type="button" class="btn btn-danger" id="btnConfirmEmergencyClose" disabled style="opacity:0.5;cursor:not-allowed;">Enviar cierre de emergencia</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Compact Sticky Header -->
   <header class="topbar">
-    <div class="topbar-row1">
+    <div class="topbar-row1 v4-clean">
       <div class="brand">
-        <span class="brand-title">Conteo E02 <span style="background:#10b981;color:#020617;font-size:10px;padding:1px 6px;border-radius:999px;font-weight:900;vertical-align:middle;margin-left:3px;">PRO</span></span>
-        <span class="brand-sub" id="stationSubtitle">Sin estación · Guardado local automático</span>
-        <div class="pro-sync-row">
-          <span class="pro-pill offline" id="proSyncPill">● Sin sesión</span>
-          <button type="button" class="pro-mini-btn" id="btnProAccount" title="Cuenta y sincronización">Cuenta</button>
-          <a class="pro-mini-btn pro-sup-link" id="linkProSupervisor" href="./supervisor.html" style="display:none;">Supervisor</a>
-        </div>
+        <span class="brand-title">E02 <span style="background:#10b981;color:#020617;font-size:9px;padding:1px 5px;border-radius:999px;font-weight:900;vertical-align:middle;">PRO</span></span>
+        <span class="pro-pill offline" id="proSyncPill" style="cursor:pointer;" title="Toca para ver ajustes y cuenta">● Sin sesión</span>
       </div>
       <div class="hour-controls">
         <span class="clock-badge" id="clockBadge" title="Cierre automático al llegar a :00">--:--</span>
@@ -1088,6 +1439,17 @@
       </div>
     </div>
   </header>
+  <div class="relay-banner rb-waiting" id="mpNoticeBanner" style="display:none;border-left-width:5px;">
+    <div style="flex:1;min-width:190px;" id="mpNoticeText">—</div>
+    <button type="button" class="pro-mini-btn" id="btnMpNoticeAck" style="font-size:11px;padding:5px 10px;white-space:nowrap;background:rgba(16,185,129,.22);border-color:rgba(16,185,129,.55);color:#d1fae5;font-weight:800;">✓ Enterado</button>
+  </div>
+  <div class="relay-banner rb-owner" id="relayBanner" style="display:none;">
+    <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;flex:1;">
+      <span class="mp-station-pill" id="mpStationPill">📍 P1 · PE-1S Tacna Sur</span>
+      <span id="relayBannerText">—</span>
+    </div>
+    <span class="relay-lock-pill" id="mpAssignLockBadge">🔒 Automático</span>
+  </div>
 
   <!-- Main Content -->
   <main class="container">
@@ -1101,22 +1463,9 @@
       <button type="button" class="mini-btn" id="btnReturnLiveHour">Volver a hora actual</button>
     </div>
 
-    <div class="view-bar">
-      <div class="seg-group">
-        <button type="button" class="seg-btn active" data-level="hour">Hora</button>
-        <button type="button" class="seg-btn" data-level="12h">12 Horas</button>
-        <button type="button" class="seg-btn" data-level="24h">Día (24h)</button>
-      </div>
-      <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
-        <div class="dir-pick-group" id="dirPickGroup">
-          <span class="dir-pick-lbl" id="dirPickLbl1">1:</span>
-          <select class="dir-pick-sel" id="mainCol1Select" aria-label="Sentido columna 1"></select>
-          <span class="dir-pick-lbl" id="dirPickLbl2">2:</span>
-          <select class="dir-pick-sel" id="mainCol2Select" aria-label="Sentido columna 2"></select>
-        </div>
-        <button type="button" class="mini-btn" id="btnFullscreen" title="Pantalla completa vertical">⛶ Pantalla</button>
-        <button type="button" class="mini-btn" id="btnToggleCols">2 Col</button>
-      </div>
+    <div class="view-bar v4-clean">
+      <button type="button" class="mini-btn" id="btnFullscreenQuick" style="padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.16);border:1px solid rgba(56,189,248,.48);color:#bae6fd;font-weight:800;font-size:12px;">⛶ Pantalla completa</button>
+      <button type="button" class="pro-mini-btn pro-emg-btn pro-emg-compact" id="btnEmergencyQuick" title="Enviar cierre parcial por emergencia">🚨 Emergencia</button>
     </div>
 
     <div id="vehicleList"></div>
@@ -1127,8 +1476,8 @@
     <button type="button" class="bot-btn undo" id="btnUndo">
       <span>↩</span><span>Deshacer</span>
     </button>
-    <button type="button" class="bot-btn" id="btnGroupConfig">
-      <span>⊞</span><span>Agrupar</span>
+    <button type="button" class="bot-btn cfg-btn" id="btnSettingsModal" title="Configuración, agrupación y cuenta">
+      <span>⚙</span><span>Ajustes</span>
     </button>
     <button type="button" class="bot-btn alt-road" id="btnToggleAltRoad" title="Cambiar entre vía Principal (1-2) y Carretera Alternativa (3-4)">
       <span>⇄</span><span id="btnAltRoadText">Principal 1-2</span>
@@ -1140,6 +1489,72 @@
 
   <!-- Toast -->
   <div class="toast" id="toast"></div>
+
+
+  <!-- Modal v4.0: Configuración / Ajustes (Agrupar, Vista, Cuenta y Emergencia) -->
+  <div class="modal-backdrop" id="modalSettings">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h2 class="modal-title">⚙ Ajustes y Configuración</h2>
+        <button type="button" class="close-btn" data-close="modalSettings">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="cfg-card cfg-sky">
+          <h4>Organización de Botones y Pantalla</h4>
+          <div class="cfg-row">
+            <button type="button" class="mini-btn" id="btnGroupConfig" style="flex:1;min-width:140px;background:rgba(56,189,248,.16);border-color:rgba(56,189,248,.48);color:#bae6fd;">⊞ Agrupar / Divisiones</button>
+            <button type="button" class="mini-btn" id="btnToggleCols" style="min-width:86px;">2 Col</button>
+            <button type="button" class="mini-btn" id="btnFullscreen" title="Pantalla completa vertical">⛶ Pantalla</button>
+          </div>
+          <div class="cfg-row" style="flex-direction:column;align-items:stretch;gap:5px;padding:8px 10px;border-radius:9px;background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.28);">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+              <span style="font-size:11px;color:#bae6fd;font-weight:800;">🛣 Sentidos de vía (estándar del punto)</span>
+              <span class="relay-lock-pill">🔒 Solo supervisor</span>
+            </div>
+            <div id="mpDirReadonlyText" style="font-size:11.5px;color:#f8fafc;font-weight:700;">Col 1: E (Entrada)  ·  Col 2: S (Salida)</div>
+            <div class="dir-pick-group" id="dirPickGroup" style="display:none;">
+              <span class="dir-pick-lbl" id="dirPickLbl1">1:</span>
+              <select class="dir-pick-sel" id="mainCol1Select" disabled aria-label="Sentido columna 1"></select>
+              <span class="dir-pick-lbl" id="dirPickLbl2">2:</span>
+              <select class="dir-pick-sel" id="mainCol2Select" disabled aria-label="Sentido columna 2"></select>
+            </div>
+          </div>
+        </div>
+
+        <div class="cfg-card cfg-ind">
+          <h4>Cuenta, Bloque y Estación</h4>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <span class="brand-sub" id="stationSubtitle" style="font-size:11.5px;color:#e2e8f0;">Sin estación · Guardado local automático</span>
+            <span class="pro-mode-badge" id="proShiftModeBadge" title="Frecuencia fijada por el supervisor">Bloque 1h</span>
+          </div>
+          <div class="cfg-row">
+            <button type="button" class="pro-mini-btn" id="btnProAccount" style="flex:1;background:rgba(129,140,248,.18);border-color:rgba(129,140,248,.5);color:#e0e7ff;">👤 Cuenta y Sincronización</button>
+            <a class="pro-mini-btn pro-sup-link" id="linkProSupervisor" href="./supervisor.html" style="display:none;text-align:center;">Panel Supervisor</a>
+          </div>
+        </div>
+
+                <div class="cfg-card" style="background:linear-gradient(135deg, rgba(16,185,129,.10), rgba(15,23,42,.95) 60%);border:1px solid rgba(16,185,129,.35);border-left:4px solid #10b981;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+            <h4 style="color:#a7f3d0;margin:0;">📍 Punto y Turno Asignado</h4>
+            <span class="relay-lock-pill">🔒 Solo supervisor</span>
+          </div>
+          <div class="mp-cfg-row" id="mpCfgStationRow" style="margin-top:2px;">
+            <span id="mpCfgStationLabel">P1 · PE-1S Tacna Sur</span>
+          </div>
+          <p style="margin:0;font-size:11.5px;color:#d1fae5;line-height:1.35;" id="cfgRelayDesc">El supervisor asigna tu punto, horario de turno y sentidos de vía automáticamente. Ante cualquier incidencia, usa <strong>Emergencia</strong> para reportarlo y recibir reemplazo.</p>
+        </div>
+
+        <div class="cfg-card cfg-red">
+          <h4>Contingencia en Campo</h4>
+          <p style="margin:0;font-size:11.5px;color:#fecaca;line-height:1.35;">Cierra y envía el bloque actual antes de la hora en punto si debes retirarte o ocurre una incidencia.</p>
+          <button type="button" class="pro-mini-btn pro-emg-btn" id="btnEmergencyClose" style="width:100%;">🚨 Cierre Parcial de Emergencia</button>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ok" data-close="modalSettings">Listo</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Modal: Cambiar Hora Directo -->
   <div class="modal-backdrop" id="modalHourPick">
@@ -1225,12 +1640,15 @@
         <button type="button" class="close-btn" data-close="modalExport">✕</button>
       </div>
       <div class="modal-body">
+                <div style="background:rgba(245,158,11,.10);border:1px solid rgba(245,158,11,.36);border-left:4px solid #f59e0b;color:#fde68a;border-radius:9px;padding:8px 10px;font-size:11.5px;line-height:1.35;">
+          <strong>Alcance del operario:</strong> solo puedes consultar y descargar tu <strong>turno actual</strong> y tu <strong>último turno cerrado</strong> (disponible durante las siguientes 12 h). El historial de 30 días lo resguarda el supervisor.
+        </div>
         <div id="exportStatusBanner" style="display:none; background:#451a03; border:1px solid #d97706; color:#fde68a; border-radius:8px; padding:8px 10px; font-size:11.5px; line-height:1.35;"></div>
 
-        <div style="background:#0f172a; border:1px solid #334155; border-radius:10px; padding:10px;">
-          <div style="font-size:12px; font-weight:800; margin-bottom:6px; color:#4ade80;">1. EXCEL ESTRUCTURADO (.XLSX)</div>
+        <div style="background:linear-gradient(135deg, rgba(16,185,129,0.09), rgba(15,23,42,0.96) 55%); border:1px solid rgba(16,185,129,0.34); border-left:4px solid #10b981; border-radius:10px; padding:10px;">
+          <div style="font-size:12px; font-weight:800; margin-bottom:6px; color:#6ee7b7;">1. EXCEL ESTRUCTURADO (.XLSX)</div>
           <p style="margin:0 0 8px; font-size:11.5px; color:#cbd5e1;">
-            Incluye <strong>Hoja 1 (Matriz E02 24 horas continuas desde tu fecha/hora de inicio)</strong> y <strong>Hoja 2 (Resumen 12h y Total Día)</strong>.
+            Descarga tu <strong>último turno trabajado (12 horas)</strong> en formato Excel E02 listo para entregar.
           </p>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button type="button" class="btn btn-ok" id="btnDownloadXlsx" style="flex:1; min-width:130px;">Descargar .xlsx</button>
@@ -1248,8 +1666,8 @@
           </div>
         </div>
 
-        <div style="background:#0f172a; border:1px solid #334155; border-radius:10px; padding:10px;">
-          <div style="font-size:12px; font-weight:800; margin-bottom:6px; color:#38bdf8;">2. DOCUMENTO EN IMAGEN (PNG)</div>
+        <div style="background:linear-gradient(135deg, rgba(56,189,248,0.09), rgba(15,23,42,0.96) 55%); border:1px solid rgba(56,189,248,0.34); border-left:4px solid #38bdf8; border-radius:10px; padding:10px;">
+          <div style="font-size:12px; font-weight:800; margin-bottom:6px; color:#7dd3fc;">2. IMAGEN DEL ÚLTIMO TURNO (12H)</div>
           <div class="preset-row" style="margin-bottom:8px;">
             <button type="button" class="chip-btn selected" id="btnScopeCurrent">Franja horaria</button>
             <button type="button" class="chip-btn" id="btnScope12h">12 Horas</button>
@@ -1349,18 +1767,18 @@
 
       // Paleta v2.1 colores PLANOS (un solo color por grupo según agrupación definida)
       var FAMILY_META = {
-        'AutosPickup':  { label: 'AUTOS / PICK UP',  accent: '#0284c7', bg: 'rgba(2, 132, 199, 0.22)',   border: 'rgba(56, 189, 248, 0.50)',  sheetFill: 'FF93C5FD', sheetHex: 'FFBAE6FD' },
-        'RuralMicro':   { label: 'RURAL / MICRO',    accent: '#10b981', bg: 'rgba(16, 185, 129, 0.22)',  border: 'rgba(52, 211, 153, 0.50)',  sheetFill: 'FF86EFAC', sheetHex: 'FFBBF7D0' },
-        'Bus':          { label: 'BUSES',            accent: '#eab308', bg: 'rgba(234, 179, 8, 0.22)',   border: 'rgba(250, 204, 21, 0.50)',  sheetFill: 'FFFDE047', sheetHex: 'FFFEF08A' },
-        'Camión':       { label: 'CAMIONES',         accent: '#f97316', bg: 'rgba(249, 115, 22, 0.22)',  border: 'rgba(251, 146, 60, 0.50)',  sheetFill: 'FFFDBA74', sheetHex: 'FFFED7AA' },
-        'Semi Trayler': { label: 'SEMI TRAYLER',     accent: '#ef4444', bg: 'rgba(239, 68, 68, 0.22)',   border: 'rgba(248, 113, 113, 0.50)', sheetFill: 'FFFCA5A5', sheetHex: 'FFFECACA' },
-        'Trayler':      { label: 'TRAYLER',          accent: '#a855f7', bg: 'rgba(168, 85, 247, 0.22)',  border: 'rgba(192, 132, 252, 0.50)', sheetFill: 'FFD8B4FE', sheetHex: 'FFE9D5FF' },
-        'Motos':        { label: 'MOTOS / LIG.',     accent: '#64748b', bg: 'rgba(100, 116, 139, 0.22)', border: 'rgba(148, 163, 184, 0.45)', sheetFill: 'FFCBD5E1', sheetHex: 'FFE2E8F0' }
+        'AutosPickup':  { label: 'AUTOS / PICK UP',  accent: '#60a5fa', bg: 'rgba(30, 58, 138, 0.30)',   border: 'rgba(96, 165, 250, 0.55)',  cardBg: '#1e3a8a', borderStrong: '#60a5fa', sheetFill: 'FF93C5FD', sheetHex: 'FFBAE6FD' },
+        'RuralMicro':   { label: 'RURAL / MICRO',    accent: '#34d399', bg: 'rgba(6, 95, 70, 0.30)',     border: 'rgba(52, 211, 153, 0.55)',  cardBg: '#065f46', borderStrong: '#34d399', sheetFill: 'FF86EFAC', sheetHex: 'FFBBF7D0' },
+        'Bus':          { label: 'BUSES',            accent: '#facc15', bg: 'rgba(113, 63, 18, 0.30)',   border: 'rgba(250, 204, 21, 0.55)',  cardBg: '#713f12', borderStrong: '#facc15', sheetFill: 'FFFDE047', sheetHex: 'FFFEF08A' },
+        'Camión':       { label: 'CAMIONES',         accent: '#c084fc', bg: 'rgba(88, 28, 135, 0.30)',   border: 'rgba(192, 132, 252, 0.55)', cardBg: '#581c87', borderStrong: '#c084fc', sheetFill: 'FFFDBA74', sheetHex: 'FFFED7AA' },
+        'Semi Trayler': { label: 'SEMI TRAYLER',     accent: '#f87171', bg: 'rgba(153, 27, 27, 0.30)',   border: 'rgba(248, 113, 113, 0.55)', cardBg: '#991b1b', borderStrong: '#f87171', sheetFill: 'FFFCA5A5', sheetHex: 'FFFECACA' },
+        'Trayler':      { label: 'TRAYLER',          accent: '#22d3ee', bg: 'rgba(21, 94, 117, 0.30)',   border: 'rgba(34, 211, 238, 0.55)',  cardBg: '#155e75', borderStrong: '#22d3ee', sheetFill: 'FFD8B4FE', sheetHex: 'FFE9D5FF' },
+        'Motos':        { label: 'MOTOS / LIG.',     accent: '#cbd5e1', bg: 'rgba(51, 65, 85, 0.30)',    border: 'rgba(203, 213, 225, 0.50)', cardBg: '#334155', borderStrong: '#cbd5e1', sheetFill: 'FFCBD5E1', sheetHex: 'FFE2E8F0' }
       };
 
       function flatStyle(famKey) {
         var fm = FAMILY_META[famKey] || FAMILY_META['Motos'];
-        return { fam: famKey, accent: fm.accent, bg: fm.bg, border: fm.border, sheetHex: fm.sheetHex };
+        return { fam: famKey, accent: fm.accent, bg: fm.bg, border: fm.border, cardBg: fm.cardBg, borderStrong: fm.borderStrong, sheetHex: fm.sheetHex };
       }
 
       var VEHICLE_STYLE = {
@@ -1397,7 +1815,7 @@
       };
 
       function getVehStyle(vehId) {
-        return VEHICLE_STYLE[vehId] || { fam: 'Motos', accent: '#64748b', bg: 'rgba(100,116,139,0.16)', border: '#334155', sheetHex: 'FFF1F5F9' };
+        return VEHICLE_STYLE[vehId] || { fam: 'Motos', accent: '#94a3b8', bg: 'rgba(100,116,139,0.16)', border: '#334155', cardBg: '#344256', borderStrong: '#94a3b8', sheetHex: 'FFF1F5F9' };
       }
 
       function getSlotStyle(slot) {
@@ -1719,7 +2137,25 @@
           };
         },
         openModal: openModal,
-        toast: showToast
+        toast: showToast,
+        clearUndoStack: function () {
+          state.undoStack = [];
+          saveState();
+          if (typeof updateUndoBtn === 'function') updateUndoBtn();
+        },
+        resetCurrentHourCounts: function () {
+          var dKey = state.liveDate;
+          var hIdx = state.liveHour;
+          if (!state.historyByDate) state.historyByDate = {};
+          if (!state.historyByDate[dKey]) {
+            state.historyByDate[dKey] = Array.from({ length: 24 }, function () { return createEmptyCounts(); });
+          }
+          state.historyByDate[dKey][hIdx] = createEmptyCounts();
+          state.undoStack = [];
+          saveState();
+          if (typeof updateUndoBtn === 'function') updateUndoBtn();
+          if (typeof renderAll === 'function') renderAll();
+        }
       };
 
       var state = loadState();
@@ -2004,7 +2440,7 @@
       window.addEventListener('focus', function () { syncClock(true); });
       window.addEventListener('pageshow', function () { syncClock(true); });
 
-      function renderCard(slot, countsObj) {
+      function renderCard(slot, countsObj, extraCls) {
         var st = getSlotTotals(slot, countsObj);
         var vs = getSlotStyle(slot);
         var isAlt = (state.activeRoad === 'alt');
@@ -2017,8 +2453,8 @@
         var val2 = isAlt ? st.ba : st.b;
         var altCls = isAlt ? ' is-alt' : '';
         var altHint = (!isAlt && st.altTotal > 0) ? '<span class="v-alt-badge">Alt:' + st.altTotal + '</span>' : '';
-        var styleAttr = '--fam-accent:' + vs.accent + ';--fam-bg:' + vs.bg + ';--fam-border:' + vs.border + ';';
-        var html = '<div class="v-card has-fam" data-slot="' + slot.key + '" style="' + styleAttr + '">';
+        var styleAttr = '--fam-accent:' + vs.accent + ';--fam-bg:' + vs.bg + ';--fam-border:' + vs.border + ';--fam-card-bg:' + (vs.cardBg || vs.bg) + ';--fam-border-strong:' + (vs.borderStrong || vs.border) + ';';
+        var html = '<div class="v-card has-fam' + (extraCls ? (' ' + extraCls) : '') + '" data-slot="' + slot.key + '" style="' + styleAttr + '">';
         html += '  <div class="v-head">';
         html += '    <div class="v-name-wrap"><span class="v-fam-dot"></span><div class="v-name" title="' + escapeHtml(slot.label) + '">' + escapeHtml(slot.label) + '</div></div>';
         html += '    <div class="v-tot">T:' + st.total + altHint + '</div>';
@@ -2168,10 +2604,38 @@
           return;
         }
 
-        var gridClass = 'v-grid' + (state.cols === 1 ? ' single-col' : '');
+        var cols = (state.cols === 1) ? 1 : 2;
+        var gridClass = 'v-grid fam-fused' + (cols === 1 ? ' single-col' : '');
+        var fams = visibleSlots.map(function (sl) { return getSlotStyle(sl).fam || 'Motos'; });
+        var n = visibleSlots.length;
         var html = '<div class="' + gridClass + '">';
-        visibleSlots.forEach(function (slot) {
-          html += renderCard(slot, countsObj);
+        visibleSlots.forEach(function (slot, idx) {
+          var fam = fams[idx];
+          var sameTop    = (idx >= cols && fams[idx - cols] === fam);
+          var sameBottom = (idx + cols < n && fams[idx + cols] === fam);
+          var sameLeft   = (cols === 2 && (idx % 2 === 1) && fams[idx - 1] === fam);
+          var sameRight  = (cols === 2 && (idx % 2 === 0) && (idx + 1 < n) && fams[idx + 1] === fam);
+
+          // Separar verticalmente solo filas completas que no comparten familia con la fila anterior
+          var rowStart = Math.floor(idx / cols) * cols;
+          var rowConnectsUp = false;
+          if (rowStart >= cols) {
+            for (var k = 0; k < cols && (rowStart + k) < n; k++) {
+              if (fams[rowStart + k] === fams[rowStart + k - cols]) { rowConnectsUp = true; break; }
+            }
+          }
+          var cls = [];
+          cls.push(sameTop ? 'seam-top' : 'edge-top');
+          if (!sameBottom) cls.push('edge-bottom');
+          cls.push(sameLeft ? 'seam-left' : 'edge-left');
+          if (!sameRight) cls.push('edge-right');
+          if (!sameTop && !sameLeft) cls.push('rad-tl');
+          if (!sameTop && !sameRight) cls.push('rad-tr');
+          if (!sameBottom && !sameRight) cls.push('rad-br');
+          if (!sameBottom && !sameLeft) cls.push('rad-bl');
+          if (rowStart >= cols && !rowConnectsUp) cls.push('row-gap-top');
+
+          html += renderCard(slot, countsObj, cls.join(' '));
         });
         html += '</div>';
 
@@ -3780,23 +4244,19 @@
     };
     var SUPERVISOR_UID = 's5en0nMPs7emULz4zGWARQifYvm1';
 
-    var K_LOG = 'conteo_vehicular_e02_turnos12h_v2_eventlog';
-    var K_QUEUE = 'conteo_vehicular_e02_turnos12h_v2_syncqueue';
-    var K_PROFILE = 'conteo_vehicular_e02_turnos12h_v2_pro_profile';
+    var K_PROFILE      = 'conteo_vehicular_e02_turnos12h_v2_pro_profile';
+    var K_SHIFT_CFG    = 'conteo_vehicular_e02_v4_shift_cfg';
+    var K_ACTIVE_BLOCK = 'conteo_vehicular_e02_v4_active_block';
+    var K_REPORT_QUEUE = 'conteo_vehicular_e02_v4_report_queue';
+    var K_SENT_IDS     = 'conteo_vehicular_e02_v4_sent_report_ids';
 
     var auth = null;
     var db = null;
     var fbReady = false;
-    var currentProfile = loadJson(K_PROFILE, null);
-    var eventLog = loadJson(K_LOG, []);
-    var syncQueue = loadJson(K_QUEUE, []);
-    if (!Array.isArray(eventLog)) eventLog = [];
-    if (!Array.isArray(syncQueue)) syncQueue = [];
-
     var isFlushing = false;
     var lastSyncAt = '';
-    var syncTimer = null;
-    var heartbeatTimer = null;
+    var unsubShiftCfg = null;
+    var unsubOpDoc = null;
 
     function loadJson(key, fallback) {
       try {
@@ -3811,22 +4271,299 @@
     function formatHoraLocal(d) {
       return pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
     }
-    function makeEventId(uid) {
-      var rand = Math.random().toString(36).slice(2, 8);
-      return (uid ? uid.slice(0, 8) : 'op') + '_' + Date.now() + '_' + rand;
+    function formatMinLocal(d) {
+      return pad2(d.getHours()) + ':' + pad2(d.getMinutes());
     }
-    function dirToRowInfo(dir, rl) {
-      var map = rl || { r1: 'E', r2: 'S', r3: 'E Alt', r4: 'S Alt' };
-      if (dir === 's') return { rowNum: 1, rowLabel: map.r1 || 'E' };
-      if (dir === 'b') return { rowNum: 2, rowLabel: map.r2 || 'S' };
-      if (dir === 'sa') return { rowNum: 3, rowLabel: map.r3 || 'E Alt' };
-      return { rowNum: 4, rowLabel: map.r4 || 'S Alt' };
+    function formatDateLocal(d) {
+      return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+    }
+    function dirToRowNum(dir) {
+      if (dir === 's') return 1;
+      if (dir === 'b') return 2;
+      if (dir === 'sa') return 3;
+      return 4;
+    }
+
+    var currentProfile = loadJson(K_PROFILE, null);
+    var shiftCfg = loadJson(K_SHIFT_CFG, { blockMode: '60', pendingBlockMode: null, effectiveFromMs: 0, shiftStartHour: 6 });
+    function applySyncedShiftStartHour(hVal) {
+      var h = parseInt(hVal, 10);
+      if (isNaN(h) || h < 0 || h > 11) h = 6;
+      try {
+        var sel12 = document.getElementById('exportShiftStartSelect');
+        if (sel12 && sel12.options && sel12.options.length) {
+          var v = String(h);
+          if (sel12.value !== v) {
+            sel12.value = v;
+            sel12.dispatchEvent(new Event('change'));
+          }
+        }
+        var sel24 = document.getElementById('export24hStartSelect');
+        if (sel24 && sel24.options && sel24.options.length) {
+          var v2 = String(h);
+          if (sel24.value !== v2) {
+            sel24.value = v2;
+            sel24.dispatchEvent(new Event('change'));
+          }
+        }
+      } catch (e) {}
+    }
+    var reportQueue = loadJson(K_REPORT_QUEUE, []);
+    var sentIdsMap = loadJson(K_SENT_IDS, {});
+    if (!Array.isArray(reportQueue)) reportQueue = [];
+    if (!sentIdsMap || typeof sentIdsMap !== 'object') sentIdsMap = {};
+
+    function getEffectiveMode(nowMs) {
+      var m = (shiftCfg && shiftCfg.blockMode) ? shiftCfg.blockMode : '60';
+      if (shiftCfg && shiftCfg.pendingBlockMode && shiftCfg.effectiveFromMs && nowMs >= shiftCfg.effectiveFromMs) {
+        m = shiftCfg.pendingBlockMode;
+        shiftCfg.blockMode = m;
+        shiftCfg.pendingBlockMode = null;
+        shiftCfg.effectiveFromMs = 0;
+        saveJson(K_SHIFT_CFG, shiftCfg);
+      }
+      if (m !== '30' && m !== '60' && m !== 'dual') m = '60';
+      return m;
+    }
+
+    function getBlockDurationForMode(mode) {
+      return (mode === '30' || mode === 'dual') ? 30 : 60;
+    }
+
+    function formatModeLabel(mode) {
+      if (mode === '30') return 'Bloque 30m';
+      if (mode === 'dual') return 'Dual 30+60';
+      return 'Bloque 1h';
+    }
+
+    function createBlockForTime(nowMs, mode) {
+      var dur = getBlockDurationForMode(mode);
+      var d = new Date(nowMs);
+      var startMin = (dur === 30) ? (d.getMinutes() < 30 ? 0 : 30) : 0;
+      var startDateObj = new Date(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), startMin, 0, 0);
+      var startMs = startDateObj.getTime();
+      var endMs = startMs + dur * 60000;
+      var endDateObj = new Date(endMs);
+      var dateIso = formatDateLocal(startDateObj);
+      var hIdx = startDateObj.getHours();
+      var label = pad2(hIdx) + ':' + pad2(startMin) + '-' + pad2(endDateObj.getHours()) + ':' + pad2(endDateObj.getMinutes());
+      var bKey = dateIso + '_H' + pad2(hIdx) + '_B' + pad2(startMin) + '_' + dur;
+      return {
+        blockKey: bKey,
+        date: dateIso,
+        hourIdx: hIdx,
+        blockStartMin: startMin,
+        blockDurationMin: dur,
+        blockLabel: label,
+        blockStartMs: startMs,
+        blockEndMs: endMs,
+        shiftMode: mode,
+        counts: { '1': {}, '2': {}, '3': {}, '4': {} },
+        totalVehiculos: 0,
+        primerToqueMs: null,
+        primerToque: '',
+        ultimoToqueMs: null,
+        ultimoToque: '',
+        minuteHits: {},
+        minuteEpochMap: {},
+        totalDeshacer: 0,
+        totalToquesPositivos: 0
+      };
+    }
+
+    function resetBlockAccumulators(blk) {
+      blk.counts = { '1': {}, '2': {}, '3': {}, '4': {} };
+      blk.totalVehiculos = 0;
+      blk.primerToqueMs = null;
+      blk.primerToque = '';
+      blk.ultimoToqueMs = null;
+      blk.ultimoToque = '';
+      blk.minuteHits = {};
+      blk.minuteEpochMap = {};
+      blk.totalDeshacer = 0;
+      blk.totalToquesPositivos = 0;
+    }
+
+    var activeBlock = loadJson(K_ACTIVE_BLOCK, null);
+    if (!activeBlock || !activeBlock.blockEndMs || !activeBlock.counts) {
+      activeBlock = createBlockForTime(Date.now(), getEffectiveMode(Date.now()));
+      saveJson(K_ACTIVE_BLOCK, activeBlock);
+    }
+
+    function computeRowTotals(counts) {
+      var rt = { '1': 0, '2': 0, '3': 0, '4': 0 };
+      var grand = 0;
+      ['1', '2', '3', '4'].forEach(function (rn) {
+        var rowObj = (counts && counts[rn]) ? counts[rn] : {};
+        var sum = 0;
+        Object.keys(rowObj).forEach(function (vid) {
+          var v = Math.max(0, Number(rowObj[vid] || 0));
+          sum += v;
+        });
+        rt[rn] = sum;
+        grand += sum;
+      });
+      return { rowTotals: rt, totalVehiculos: grand };
+    }
+
+    function buildTelemetry(blk, cutoffMs, isEmergency) {
+      var mHits = blk.minuteHits || {};
+      var mEpochs = blk.minuteEpochMap || {};
+      var arr = [];
+      var activeMins = 0;
+      var last5MinStart = cutoffMs - 300000;
+      var ultimos5MinCount = 0;
+
+      Object.keys(mHits).forEach(function (minKey) {
+        var c = Math.max(0, Number(mHits[minKey] || 0));
+        if (c > 0) {
+          activeMins += 1;
+          arr.push({ minute: minKey, count: c });
+          var ep = Number(mEpochs[minKey] || 0);
+          if (ep >= last5MinStart && ep <= cutoffMs) {
+            ultimos5MinCount += c;
+          }
+        }
+      });
+
+      arr.sort(function (a, b) {
+        if (b.count !== a.count) return b.count - a.count;
+        return a.minute < b.minute ? -1 : 1;
+      });
+
+      var elapsedMin = isEmergency
+        ? Math.max(1, Math.min(blk.blockDurationMin, Math.round((cutoffMs - blk.blockStartMs) / 60000)))
+        : blk.blockDurationMin;
+
+      return {
+        primerToque: blk.primerToque || '',
+        ultimoToque: blk.ultimoToque || '',
+        primerToqueMs: blk.primerToqueMs || 0,
+        ultimoToqueMs: blk.ultimoToqueMs || 0,
+        minutosActivos: activeMins,
+        elapsedMin: elapsedMin,
+        top9Picos1Min: arr.slice(0, 9),
+        shiftStartHour: (shiftCfg && typeof shiftCfg.shiftStartHour === 'number') ? shiftCfg.shiftStartHour : 6,
+        shiftKind: (function () { var sh = (shiftCfg && typeof shiftCfg.shiftStartHour === 'number') ? shiftCfg.shiftStartHour : 6; var hr = new Date(blk.blockStartMs || Date.now()).getHours(); return (hr >= sh && hr < sh + 12) ? 'DIA' : 'NOCHE'; })(),
+        ultimos5MinCount: ultimos5MinCount,
+        ultimos3MinCount: ultimos5MinCount,
+        totalDeshacer: Math.max(0, Number(blk.totalDeshacer || 0)),
+        totalToquesPositivos: Math.max(0, Number(blk.totalToquesPositivos || 0))
+      };
+    }
+
+    function buildReportPayload(blk, reportType, emergencyReason, closedAtMs) {
+      var uid = (auth && auth.currentUser) ? auth.currentUser.uid : (currentProfile ? currentProfile.uid : 'local');
+      var email = (auth && auth.currentUser) ? (auth.currentUser.email || '') : (currentProfile ? currentProfile.email : '');
+      var name = currentProfile ? (currentProfile.name || (email ? email.split('@')[0] : 'Operador')) : 'Operador';
+      var ctx = (window.__ConteoBridge && window.__ConteoBridge.getContext) ? window.__ConteoBridge.getContext() : {};
+      var totals = computeRowTotals(blk.counts);
+      var isEmg = (reportType === 'EMERGENCIA');
+      var cutoff = isEmg ? closedAtMs : blk.blockEndMs;
+      var telemetry = buildTelemetry(blk, cutoff, isEmg);
+      var activeSt = (window.__ConteoMultiPoint && window.__ConteoMultiPoint.getActiveStation) ? window.__ConteoMultiPoint.getActiveStation() : null;
+      var stId = activeSt ? activeSt.id : 'P1';
+      var stName = activeSt ? activeSt.name : (ctx.estacion || 'Estación Principal');
+      var uidPrefix = (uid || 'op').slice(0, 10);
+      var reportId = isEmg
+        ? (uidPrefix + '_' + blk.blockKey + '_EMG_' + closedAtMs)
+        : (uidPrefix + '_' + blk.blockKey);
+
+      return {
+        reportId: reportId,
+        schemaVersion: 4,
+        operatorUid: uid,
+        operatorEmail: email,
+        operatorName: name,
+        stationId: stId,
+        stationName: stName,
+        station: stName,
+        dir1: (activeSt && activeSt.dir1) ? activeSt.dir1 : 'E',
+        dir2: (activeSt && activeSt.dir2) ? activeSt.dir2 : 'S',
+        rowLabels: ctx.rowLabels || { r1: 'E', r2: 'S', r3: 'E Alt', r4: 'S Alt' },
+        date: blk.date,
+        hourIdx: blk.hourIdx,
+        blockStartMin: blk.blockStartMin,
+        blockDurationMin: blk.blockDurationMin,
+        blockLabel: blk.blockLabel,
+        blockStartMs: blk.blockStartMs,
+        blockEndMs: blk.blockEndMs,
+        reportType: reportType,
+        shiftMode: blk.shiftMode || getEffectiveMode(closedAtMs),
+        emergencyReason: isEmg ? String(emergencyReason || '').trim() : '',
+        counts: JSON.parse(JSON.stringify(blk.counts || { '1': {}, '2': {}, '3': {}, '4': {} })),
+        rowTotals: totals.rowTotals,
+        totalVehiculos: totals.totalVehiculos,
+        telemetry: telemetry,
+        closedAtMs: closedAtMs,
+        closedAtLocal: formatHoraLocal(new Date(closedAtMs))
+      };
+    }
+
+    var __allowClosingGrace = false;
+    function isOfficialCloudEnabled() {
+      if (__allowClosingGrace) return true;
+      if (window.__ConteoMultiPoint && typeof window.__ConteoMultiPoint.isOfficialShiftNow === 'function') {
+        return !!window.__ConteoMultiPoint.isOfficialShiftNow();
+      }
+      return true;
+    }
+    function enqueueReport(rep) {
+      if (!rep || !rep.reportId) return;
+      if (!isOfficialCloudEnabled()) return;
+      if (sentIdsMap[rep.reportId]) return;
+      var exists = reportQueue.some(function (q) { return q && q.reportId === rep.reportId; });
+      if (!exists) {
+        reportQueue.push(rep);
+        saveJson(K_REPORT_QUEUE, reportQueue);
+      }
+    }
+
+    function checkRolloverAndMode(nowMs) {
+      var ts = nowMs || Date.now();
+      if (!activeBlock || !activeBlock.blockEndMs) {
+        activeBlock = createBlockForTime(ts, getEffectiveMode(ts));
+        saveJson(K_ACTIVE_BLOCK, activeBlock);
+        return false;
+      }
+      if (ts >= activeBlock.blockEndMs) {
+        var canSend = isOfficialCloudEnabled();
+        if (canSend) {
+          var rep = buildReportPayload(activeBlock, 'AUTO', '', ts);
+          enqueueReport(rep);
+          if (window.__ConteoBridge && typeof window.__ConteoBridge.clearUndoStack === 'function') {
+            window.__ConteoBridge.clearUndoStack();
+          }
+          var nextMode = getEffectiveMode(ts);
+          activeBlock = createBlockForTime(ts, nextMode);
+          saveJson(K_ACTIVE_BLOCK, activeBlock);
+          updateUI();
+          if (window.__ConteoBridge && window.__ConteoBridge.toast) {
+            window.__ConteoBridge.toast('Cierre automático enviado (' + rep.blockLabel + ' · ' + rep.totalVehiculos + ' veh.)');
+          }
+          flushReportQueue();
+        } else {
+          // Modo Práctica: rotar bloque localmente sin enviar nada a Firestore
+          var nextModePr = getEffectiveMode(ts);
+          activeBlock = createBlockForTime(ts, nextModePr);
+          saveJson(K_ACTIVE_BLOCK, activeBlock);
+          updateUI();
+        }
+        return true;
+      }
+      return false;
     }
 
     function updateUI() {
       var pill = document.getElementById('proSyncPill');
       var supLink = document.getElementById('linkProSupervisor');
       var overlay = document.getElementById('proAuthOverlay');
+      var modeBadge = document.getElementById('proShiftModeBadge');
+
+      if (modeBadge) {
+        var m = (activeBlock && activeBlock.shiftMode) ? activeBlock.shiftMode : getEffectiveMode(Date.now());
+        modeBadge.textContent = formatModeLabel(m) + (activeBlock ? (' · ' + activeBlock.blockLabel) : '');
+      }
 
       if (!currentProfile || !currentProfile.uid) {
         if (overlay) overlay.classList.remove('hidden');
@@ -3835,22 +4572,24 @@
       } else {
         if (overlay) overlay.classList.add('hidden');
         if (supLink) supLink.style.display = (currentProfile.uid === SUPERVISOR_UID) ? 'inline-block' : 'none';
+        var opColor = (currentProfile && currentProfile.color) ? currentProfile.color : '#38bdf8';
+        var opDotHtml = '<span class="op-id-dot" style="background:' + opColor + ';"></span>';
         if (pill) {
           if (isFlushing) {
             pill.className = 'pro-pill syncing';
-            pill.textContent = '↻ Subiendo (' + syncQueue.length + ')';
+            pill.innerHTML = opDotHtml + '↻ Enviando (' + reportQueue.length + ')';
           } else if (!navigator.onLine) {
             pill.className = 'pro-pill offline';
-            pill.textContent = '● Offline · ' + syncQueue.length + ' pend.';
-          } else if (syncQueue.length > 0) {
+            pill.innerHTML = opDotHtml + 'Offline · ' + reportQueue.length + ' bloq.';
+          } else if (reportQueue.length > 0) {
             pill.className = 'pro-pill queued';
-            pill.textContent = '● ' + syncQueue.length + ' pend.';
+            pill.innerHTML = opDotHtml + reportQueue.length + ' bloq. pend.';
           } else if (fbReady) {
             pill.className = 'pro-pill online';
-            pill.textContent = '● En línea · ' + (currentProfile.name || 'OK');
+            pill.innerHTML = opDotHtml + 'En línea · ' + String(currentProfile.name || 'OK').replace(/</g, '&lt;');
           } else {
             pill.className = 'pro-pill offline';
-            pill.textContent = '● Local · ' + syncQueue.length + ' pend.';
+            pill.innerHTML = opDotHtml + 'Local · ' + reportQueue.length + ' bloq.';
           }
         }
       }
@@ -3861,198 +4600,208 @@
       var accLogCount = document.getElementById('proAccLogCount');
       var accPending = document.getElementById('proAccPending');
       var accLastSync = document.getElementById('proAccLastSync');
+      var opCol = (currentProfile && currentProfile.color) ? currentProfile.color : '#38bdf8';
+      var accBanner = document.getElementById('proAccBanner');
+      var accDot = document.getElementById('proAccColorDot');
+      if (accBanner) accBanner.style.setProperty('--op-accent', opCol);
+      if (accDot) accDot.style.background = opCol;
       if (accEmail) accEmail.textContent = currentProfile ? (currentProfile.email || '—') : '—';
       if (accName) accName.textContent = currentProfile ? (currentProfile.name || '—') : '—';
-      if (accStatus) accStatus.textContent = navigator.onLine ? (fbReady ? 'Conectado a Firebase' : 'Sin SDK (modo offline)') : 'Sin señal (cola local activa)';
-      if (accLogCount) accLogCount.textContent = String(eventLog.length);
-      if (accPending) accPending.textContent = String(syncQueue.length);
-      if (accLastSync) accLastSync.textContent = lastSyncAt || 'Aún sin sincronizar';
-    }
-
-    function computeLastHourStats() {
-      var nowMs = Date.now();
-      var cutoff = nowMs - 3600000;
-      var plusCount = 0, undoCount = 0;
-      var r1 = 0, r2 = 0, r3 = 0, r4 = 0;
-      for (var i = eventLog.length - 1; i >= 0; i--) {
-        var ev = eventLog[i];
-        var t = ev.epochMs || 0;
-        if (t < cutoff) break;
-        var d = Number(ev.delta || 0);
-        if (d > 0) plusCount += 1;
-        else if (d < 0) undoCount += 1;
-        if (ev.rowNum === 1) r1 += d;
-        else if (ev.rowNum === 2) r2 += d;
-        else if (ev.rowNum === 3) r3 += d;
-        else if (ev.rowNum === 4) r4 += d;
-      }
-      return {
-        plusCount: plusCount,
-        undoCount: undoCount,
-        netTotal: plusCount - undoCount,
-        r1: Math.max(0, r1),
-        r2: Math.max(0, r2),
-        r3: Math.max(0, r3),
-        r4: Math.max(0, r4)
-      };
+      if (accStatus) accStatus.textContent = navigator.onLine ? (fbReady ? 'En línea · Bloque 1h' : 'Modo local (sin SDK)') : 'Sin señal (cola activa)';
+      var tStatus = document.getElementById('proAccTileStatus');
+      if (tStatus) tStatus.className = 'pro-acc-tile ' + (!navigator.onLine ? 't-err' : (fbReady ? 't-ok' : 't-warn'));
+      if (accLogCount) accLogCount.textContent = activeBlock ? (String(activeBlock.totalVehiculos) + ' veh. (' + activeBlock.blockLabel + ')') : '0 veh.';
+      if (accPending) accPending.textContent = String(reportQueue.length) + ' bloque(s)';
+      var tPend = document.getElementById('proAccTilePending');
+      if (tPend) tPend.className = 'pro-acc-tile ' + (reportQueue.length > 0 ? 't-warn' : 't-ok');
+      var hTurn = (shiftCfg && typeof shiftCfg.shiftStartHour === 'number') ? shiftCfg.shiftStartHour : 6;
+      if (accLastSync) accLastSync.textContent = (lastSyncAt || 'Sin envíos aún') + ' · Turno ' + pad2(hTurn) + ':00';
     }
 
     function pushHeartbeat() {
       if (!fbReady || !db || !auth || !auth.currentUser || !navigator.onLine) return;
       var uid = auth.currentUser.uid;
       var ctx = (window.__ConteoBridge && window.__ConteoBridge.getContext) ? window.__ConteoBridge.getContext() : {};
-      var lh = computeLastHourStats();
-      var lastEv = eventLog.length ? eventLog[eventLog.length - 1] : null;
+      var rt = computeRowTotals(activeBlock ? activeBlock.counts : null);
       db.collection('sessions').doc(uid).set({
         uid: uid,
         email: currentProfile ? (currentProfile.email || '') : (auth.currentUser.email || ''),
         operatorName: currentProfile ? (currentProfile.name || '') : '',
-        station: ctx.station || 'Sin estación',
+        stationId: stId,
+        stationName: stName,
+        station: stName,
+        dir1: (activeSt && activeSt.dir1) ? activeSt.dir1 : 'E',
+        dir2: (activeSt && activeSt.dir2) ? activeSt.dir2 : 'S',
+        rowLabels: ctx.rowLabels || { r1: 'E', r2: 'S', r3: 'E Alt', r4: 'S Alt' },
         code: ctx.code || '',
-        activeDate: ctx.date || '',
-        activeHourLabel: ctx.hourLabel || '',
+        activeDate: activeBlock ? activeBlock.date : (ctx.date || ''),
+        activeHourLabel: activeBlock ? activeBlock.blockLabel : (ctx.hourLabel || ''),
+        shiftMode: activeBlock ? activeBlock.shiftMode : getEffectiveMode(Date.now()),
+        activeBlockTotal: rt.totalVehiculos,
         lastSeenMs: Date.now(),
         lastSeenLocal: formatHoraLocal(new Date()),
-        lastTapMs: lastEv ? (lastEv.epochMs || 0) : 0,
-        lastTapLocal: lastEv ? (lastEv.horaLocal || '') : '',
-        lastTapVeh: lastEv ? (lastEv.vehLabel || '') : '',
-        lastTapAction: lastEv ? (lastEv.action || '') : '',
-        pendingQueue: syncQueue.length,
-        lastHour: lh,
+        lastTapMs: activeBlock ? (activeBlock.ultimoToqueMs || 0) : 0,
+        lastTapLocal: activeBlock ? (activeBlock.ultimoToque || '') : '',
+        pendingQueue: reportQueue.length,
         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
       }, { merge: true }).catch(function () {});
     }
 
-    function flushQueue() {
+    function flushReportQueue() {
       if (isFlushing) return;
       if (!fbReady || !db || !auth || !auth.currentUser) return;
       if (!navigator.onLine) { updateUI(); return; }
-      if (!syncQueue.length) { updateUI(); return; }
+      if (!reportQueue.length) { updateUI(); return; }
 
       var uid = auth.currentUser.uid;
       isFlushing = true;
       updateUI();
 
-      // Tomamos lotes de hasta 40 eventos por envío
-      var batchItems = syncQueue.slice(0, 40);
-      var batch = db.batch();
-      var pushedCount = 0;
-
-      batchItems.forEach(function (ev) {
-        if (!ev || !ev.eventId || ev.operatorUid !== uid) return;
-        var ref = db.collection('events').doc(ev.eventId);
-        var payload = {
-          eventId: ev.eventId,
-          epochMs: ev.epochMs,
-          timestampIso: ev.timestampIso,
-          horaLocal: ev.horaLocal,
-          date: ev.date,
-          hourIdx: ev.hourIdx,
-          hourLabel: ev.hourLabel || '',
-          operatorUid: uid,
-          operatorEmail: ev.operatorEmail || '',
-          operatorName: ev.operatorName || '',
-          station: ev.station || 'Sin estación',
-          rowNum: ev.rowNum,
-          rowLabel: ev.rowLabel || '',
-          dir: ev.dir || '',
-          vehId: ev.vehId || '',
-          vehLabel: ev.vehLabel || '',
-          delta: ev.delta,
-          action: ev.action || (ev.delta < 0 ? 'UNDO (-1)' : '+1'),
-          refEventId: ev.refEventId || '',
-          syncedAt: firebase.firestore.FieldValue.serverTimestamp()
-        };
-        batch.set(ref, payload);
-        pushedCount++;
-      });
-
-      if (pushedCount === 0) {
-        // Limpiar elementos que no correspondan al uid actual para no atascar la cola
-        syncQueue = syncQueue.filter(function (ev) { return ev && ev.operatorUid === uid; });
-        saveJson(K_QUEUE, syncQueue);
+      var item = reportQueue[0];
+      if (!item || !item.reportId) {
+        reportQueue.shift();
+        saveJson(K_REPORT_QUEUE, reportQueue);
+        isFlushing = false;
+        updateUI();
+        return;
+      }
+      if (item.operatorUid === 'local') {
+        item.operatorUid = uid;
+        item.operatorEmail = auth.currentUser.email || item.operatorEmail || '';
+      }
+      if (item.operatorUid !== uid) {
+        reportQueue = reportQueue.filter(function (q) { return q && (q.operatorUid === uid || q.operatorUid === 'local'); });
+        saveJson(K_REPORT_QUEUE, reportQueue);
         isFlushing = false;
         updateUI();
         return;
       }
 
-      batch.commit().then(function () {
-        var sentIds = {};
-        batchItems.forEach(function (ev) { if (ev) sentIds[ev.eventId] = true; });
-        syncQueue = syncQueue.filter(function (ev) { return ev && !sentIds[ev.eventId]; });
-        saveJson(K_QUEUE, syncQueue);
-        lastSyncAt = formatHoraLocal(new Date());
-        isFlushing = false;
-        updateUI();
-        pushHeartbeat();
-        if (syncQueue.length > 0) setTimeout(flushQueue, 400);
-      }).catch(function (err) {
-        console.warn('ProSync flush error:', err && err.code ? err.code : err);
-        if (err && err.code === 'permission-denied' && auth && auth.currentUser && auth.currentUser.uid !== SUPERVISOR_UID) {
-          db.collection('operators').doc(auth.currentUser.uid).get().then(function (snap) {
-            if (snap.exists && snap.data() && snap.data().active === false) {
-              currentProfile = null;
-              saveJson(K_PROFILE, null);
-              var errBox = document.getElementById('proLoginErr');
-              if (errBox) { errBox.textContent = 'Tu acceso fue retirado por el supervisor.'; errBox.style.display = 'block'; }
-              auth.signOut().catch(function () {});
-              updateUI();
-            }
-          }).catch(function () {});
-        }
-        isFlushing = false;
-        updateUI();
+      var payload = Object.assign({}, item, {
+        syncedAt: firebase.firestore.FieldValue.serverTimestamp()
       });
+
+      db.collection('block_reports').doc(item.reportId).set(payload)
+        .then(function () {
+          sentIdsMap[item.reportId] = Date.now();
+          // Conservar últimos 200 IDs enviados para idempotencia local
+          var keys = Object.keys(sentIdsMap);
+          if (keys.length > 200) {
+            keys.sort(function (a, b) { return sentIdsMap[a] - sentIdsMap[b]; });
+            keys.slice(0, keys.length - 200).forEach(function (k) { delete sentIdsMap[k]; });
+          }
+          saveJson(K_SENT_IDS, sentIdsMap);
+          reportQueue = reportQueue.filter(function (q) { return q && q.reportId !== item.reportId; });
+          saveJson(K_REPORT_QUEUE, reportQueue);
+          lastSyncAt = formatHoraLocal(new Date());
+          isFlushing = false;
+          updateUI();
+          pushHeartbeat();
+          if (reportQueue.length > 0) setTimeout(flushReportQueue, 350);
+        })
+        .catch(function (err) {
+          console.warn('ProSync v4 report flush error:', err && err.code ? err.code : err);
+          if (err && err.code === 'permission-denied' && auth && auth.currentUser && auth.currentUser.uid !== SUPERVISOR_UID) {
+            db.collection('operators').doc(auth.currentUser.uid).get().then(function (snap) {
+              if (snap.exists && snap.data() && snap.data().active === false) {
+                currentProfile = null;
+                saveJson(K_PROFILE, null);
+                var errBox = document.getElementById('proLoginErr');
+                if (errBox) { errBox.textContent = 'Tu acceso fue retirado por el supervisor.'; errBox.style.display = 'block'; }
+                auth.signOut().catch(function () {});
+                updateUI();
+              }
+            }).catch(function () {});
+          }
+          isFlushing = false;
+          updateUI();
+        });
+    }
+
+    function submitEmergencyClose(reasonText) {
+      var clean = String(reasonText || '').trim();
+      if (clean.length < 8) return false;
+      if (!isOfficialCloudEnabled()) {
+        if (window.__ConteoBridge && window.__ConteoBridge.toast) {
+          window.__ConteoBridge.toast('🧪 Modo Práctica: los reportes de emergencia solo se envían durante tu turno oficial.');
+        }
+        return false;
+      }
+      var nowMs = Date.now();
+      checkRolloverAndMode(nowMs);
+      var rep = buildReportPayload(activeBlock, 'EMERGENCIA', clean, nowMs);
+      enqueueReport(rep);
+      // Reiniciar acumuladores del bloque activo atómicamente (cero doble conteo)
+      resetBlockAccumulators(activeBlock);
+      saveJson(K_ACTIVE_BLOCK, activeBlock);
+      if (window.__ConteoBridge && typeof window.__ConteoBridge.clearUndoStack === 'function') {
+        window.__ConteoBridge.clearUndoStack();
+      }
+      updateUI();
+      flushReportQueue();
+      if (window.__ConteoBridge && window.__ConteoBridge.toast) {
+        window.__ConteoBridge.toast('🚨 Cierre de emergencia registrado (' + rep.totalVehiculos + ' veh.)');
+      }
+      return true;
     }
 
     window.ProSync = {
+      resetPracticeBlock: function () {
+        var nowMs = Date.now();
+        activeBlock = createBlockForTime(nowMs, getEffectiveMode(nowMs));
+        resetBlockAccumulators(activeBlock);
+        saveJson(K_ACTIVE_BLOCK, activeBlock);
+        updateUI();
+      },
+      closeOfficialBlockOnShiftEnd: function () {
+        __allowClosingGrace = true;
+        try {
+          checkRolloverAndMode(Date.now());
+        } finally {
+          __allowClosingGrace = false;
+        }
+      },
       recordEvent: function (info) {
         var now = new Date();
-        var ctx = (window.__ConteoBridge && window.__ConteoBridge.getContext) ? window.__ConteoBridge.getContext() : {};
-        var rInfo = dirToRowInfo(info.dir, ctx.rowLabels);
-        var uid = (auth && auth.currentUser) ? auth.currentUser.uid : (currentProfile ? currentProfile.uid : 'local');
-        var email = (auth && auth.currentUser) ? (auth.currentUser.email || '') : (currentProfile ? currentProfile.email : '');
-        var name = currentProfile ? (currentProfile.name || email.split('@')[0]) : 'Operador';
-        var evId = makeEventId(uid);
+        var nowMs = now.getTime();
+        checkRolloverAndMode(nowMs);
 
-        var ev = {
-          eventId: evId,
-          epochMs: now.getTime(),
-          timestampIso: now.toISOString(),
-          horaLocal: formatHoraLocal(now),
-          date: info.date || ctx.date || '',
-          hourIdx: typeof info.hourIdx === 'number' ? info.hourIdx : (ctx.hourIdx || 0),
-          hourLabel: ctx.hourLabel || '',
-          operatorUid: uid,
-          operatorEmail: email,
-          operatorName: name,
-          station: ctx.station || 'Sin estación',
-          rowNum: rInfo.rowNum,
-          rowLabel: rInfo.rowLabel,
-          dir: info.dir || 's',
-          vehId: info.vehId || '',
-          vehLabel: info.vehLabel || info.vehId || '',
-          delta: info.delta < 0 ? -1 : 1,
-          action: info.delta < 0 ? 'UNDO (-1)' : '+1',
-          refEventId: info.refEventId || ''
-        };
+        var rn = String(dirToRowNum(info.dir));
+        var vehId = info.vehId || '';
+        var delta = info.delta < 0 ? -1 : 1;
 
-        eventLog.push(ev);
-        // Conservar últimos 15,000 eventos locales para proteger almacenamiento del celular
-        if (eventLog.length > 15000) eventLog = eventLog.slice(-15000);
-        saveJson(K_LOG, eventLog);
+        if (!activeBlock.counts[rn]) activeBlock.counts[rn] = {};
+        var prev = Number(activeBlock.counts[rn][vehId] || 0);
+        activeBlock.counts[rn][vehId] = Math.max(0, prev + delta);
 
-        syncQueue.push(ev);
-        saveJson(K_QUEUE, syncQueue);
+        var totals = computeRowTotals(activeBlock.counts);
+        activeBlock.totalVehiculos = totals.totalVehiculos;
+
+        if (delta > 0) {
+          var hStr = formatHoraLocal(now);
+          if (!activeBlock.primerToqueMs) {
+            activeBlock.primerToqueMs = nowMs;
+            activeBlock.primerToque = hStr;
+          }
+          activeBlock.ultimoToqueMs = nowMs;
+          activeBlock.ultimoToque = hStr;
+          var minKey = formatMinLocal(now);
+          var minStartEpoch = new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours(), now.getMinutes(), 0, 0).getTime();
+          activeBlock.minuteHits[minKey] = (activeBlock.minuteHits[minKey] || 0) + 1;
+          activeBlock.minuteEpochMap[minKey] = minStartEpoch;
+          activeBlock.totalToquesPositivos = (activeBlock.totalToquesPositivos || 0) + 1;
+        } else {
+          activeBlock.totalDeshacer = (activeBlock.totalDeshacer || 0) + 1;
+        }
+
+        saveJson(K_ACTIVE_BLOCK, activeBlock);
         updateUI();
-
-        clearTimeout(syncTimer);
-        syncTimer = setTimeout(flushQueue, 900);
-        return evId;
+        return activeBlock.blockKey + '_' + nowMs;
       },
-      getEventLog: function () { return eventLog.slice(); },
-      getPendingCount: function () { return syncQueue.length; },
-      flushNow: function () { flushQueue(); pushHeartbeat(); }
+      getActiveBlock: function () { return activeBlock; },
+      getPendingCount: function () { return reportQueue.length; },
+      submitEmergencyClose: submitEmergencyClose,
+      flushNow: function () { checkRolloverAndMode(Date.now()); flushReportQueue(); pushHeartbeat(); }
     };
 
     function initFirebase() {
@@ -4067,9 +4816,10 @@
         db = firebase.firestore();
         fbReady = true;
 
-        var unsubOpDoc = null;
         auth.onAuthStateChanged(function (user) {
           if (unsubOpDoc) { try { unsubOpDoc(); } catch (e) {} unsubOpDoc = null; }
+          if (unsubShiftCfg) { try { unsubShiftCfg(); } catch (e) {} unsubShiftCfg = null; }
+
           if (user) {
             var handleRevoked = function () {
               currentProfile = null;
@@ -4083,9 +4833,36 @@
               auth.signOut().catch(function () {});
             };
             var existingName = (currentProfile && currentProfile.uid === user.uid && currentProfile.name) ? currentProfile.name : (user.email ? user.email.split('@')[0] : 'Operador');
-            currentProfile = { uid: user.uid, email: user.email || '', name: existingName };
+            var existingColor = (currentProfile && currentProfile.uid === user.uid && currentProfile.color) ? currentProfile.color : '#38bdf8';
+            currentProfile = { uid: user.uid, email: user.email || '', name: existingName, color: existingColor };
             saveJson(K_PROFILE, currentProfile);
             updateUI();
+
+            // Escuchar configuración global de frecuencia del turno (config/shift)
+            unsubShiftCfg = db.collection('config').doc('shift').onSnapshot(function (snap) {
+              if (snap.exists) {
+                var d = snap.data() || {};
+                var incomingMode = d.blockMode || '60';
+                var incomingPending = d.pendingBlockMode || null;
+                var incomingEff = Number(d.effectiveFromMs || 0);
+                var incomingShiftStart = (typeof d.shiftStartHour === 'number' && d.shiftStartHour >= 0 && d.shiftStartHour <= 11) ? d.shiftStartHour : ((shiftCfg && typeof shiftCfg.shiftStartHour === 'number') ? shiftCfg.shiftStartHour : 6);
+                shiftCfg = {
+                  blockMode: incomingMode,
+                  pendingBlockMode: incomingPending,
+                  effectiveFromMs: incomingEff,
+                  shiftStartHour: incomingShiftStart
+                };
+                saveJson(K_SHIFT_CFG, shiftCfg);
+                applySyncedShiftStartHour(incomingShiftStart);
+                // Si el bloque activo está completamente en 0 y el modo actual cambió sin pending, alineamos de inmediato
+                if (activeBlock && activeBlock.totalVehiculos === 0 && !incomingPending && activeBlock.shiftMode !== incomingMode) {
+                  activeBlock = createBlockForTime(Date.now(), getEffectiveMode(Date.now()));
+                  saveJson(K_ACTIVE_BLOCK, activeBlock);
+                }
+                checkRolloverAndMode(Date.now());
+                updateUI();
+              }
+            }, function () {});
 
             if (user.uid !== SUPERVISOR_UID) {
               unsubOpDoc = db.collection('operators').doc(user.uid).onSnapshot(function (snap) {
@@ -4095,19 +4872,29 @@
                     handleRevoked();
                     return;
                   }
-                  if (d.displayName && currentProfile && currentProfile.uid === user.uid) {
-                    currentProfile.name = d.displayName;
-                    saveJson(K_PROFILE, currentProfile);
-                    updateUI();
+                  if (currentProfile && currentProfile.uid === user.uid) {
+                    var changed = false;
+                    if (d.displayName && currentProfile.name !== d.displayName) {
+                      currentProfile.name = d.displayName;
+                      changed = true;
+                    }
+                    if (d.color && currentProfile.color !== d.color) {
+                      currentProfile.color = d.color;
+                      changed = true;
+                    }
+                    if (changed) {
+                      saveJson(K_PROFILE, currentProfile);
+                      updateUI();
+                    }
                   }
                 }
               }, function () {});
             }
 
-            flushQueue();
+            checkRolloverAndMode(Date.now());
+            flushReportQueue();
             pushHeartbeat();
           } else {
-            // Si estamos offline y había perfil guardado, mantener acceso local para no cortar turno
             if (navigator.onLine) {
               currentProfile = null;
               saveJson(K_PROFILE, null);
@@ -4163,6 +4950,54 @@
       });
     }
 
+    // Emergency Close Modal wiring
+    var btnEmgOpen = document.getElementById('btnEmergencyClose');
+    var emgInput = document.getElementById('emergencyReasonInput');
+    var btnEmgConfirm = document.getElementById('btnConfirmEmergencyClose');
+    var emgCharCount = document.getElementById('emgCharCount');
+    var emgCharHint = document.getElementById('emgCharHint');
+
+    function updateEmgValidation() {
+      if (!emgInput || !btnEmgConfirm) return;
+      var val = emgInput.value.trim();
+      if (emgCharCount) emgCharCount.textContent = emgInput.value.length + ' / 180';
+      var ok = val.length >= 8;
+      btnEmgConfirm.disabled = !ok;
+      btnEmgConfirm.style.opacity = ok ? '1' : '0.5';
+      btnEmgConfirm.style.cursor = ok ? 'pointer' : 'not-allowed';
+      if (emgCharHint) emgCharHint.className = 'emg-hint' + (!ok && emgInput.value.length > 0 ? ' err' : '');
+    }
+
+    if (btnEmgOpen) {
+      btnEmgOpen.addEventListener('click', function () {
+        checkRolloverAndMode(Date.now());
+        var winEl = document.getElementById('emgBlockWindow');
+        var modEl = document.getElementById('emgShiftMode');
+        var totEl = document.getElementById('emgBlockTotal');
+        if (winEl && activeBlock) winEl.textContent = activeBlock.date + ' · ' + activeBlock.blockLabel;
+        if (modEl && activeBlock) modEl.textContent = formatModeLabel(activeBlock.shiftMode);
+        if (totEl && activeBlock) totEl.textContent = String(activeBlock.totalVehiculos || 0);
+        if (emgInput) emgInput.value = '';
+        updateEmgValidation();
+        if (window.__ConteoBridge && window.__ConteoBridge.openModal) {
+          window.__ConteoBridge.openModal('modalEmergencyClose');
+        }
+      });
+    }
+    if (emgInput) {
+      emgInput.addEventListener('input', updateEmgValidation);
+    }
+    if (btnEmgConfirm) {
+      btnEmgConfirm.addEventListener('click', function () {
+        if (!emgInput) return;
+        var ok = submitEmergencyClose(emgInput.value);
+        if (ok) {
+          var modal = document.getElementById('modalEmergencyClose');
+          if (modal) modal.classList.remove('open');
+        }
+      });
+    }
+
     // Account modal buttons
     var btnAcc = document.getElementById('btnProAccount');
     if (btnAcc) {
@@ -4190,16 +5025,17 @@
     var btnSyncNow = document.getElementById('btnProSyncNow');
     if (btnSyncNow) {
       btnSyncNow.addEventListener('click', function () {
-        flushQueue();
+        checkRolloverAndMode(Date.now());
+        flushReportQueue();
         pushHeartbeat();
-        if (window.__ConteoBridge && window.__ConteoBridge.toast) window.__ConteoBridge.toast('Sincronizando con Firebase…');
+        if (window.__ConteoBridge && window.__ConteoBridge.toast) window.__ConteoBridge.toast('Verificando bloques pendientes…');
       });
     }
     var btnLogout = document.getElementById('btnProLogout');
     if (btnLogout) {
       btnLogout.addEventListener('click', function () {
-        if (syncQueue.length > 0) {
-          var ok = confirm('Tienes ' + syncQueue.length + ' eventos pendientes por subir. ¿Seguro que quieres cerrar sesión ahora?');
+        if (reportQueue.length > 0) {
+          var ok = confirm('Tienes ' + reportQueue.length + ' bloque(s) pendientes por subir. ¿Seguro que quieres cerrar sesión ahora?');
           if (!ok) return;
         }
         currentProfile = null;
@@ -4211,18 +5047,385 @@
       });
     }
 
-    window.addEventListener('online', function () { updateUI(); flushQueue(); pushHeartbeat(); });
+    // Despertar automático tras pantalla apagada / cambio de pestaña (Mulder #1)
+    window.addEventListener('online', function () { checkRolloverAndMode(Date.now()); updateUI(); flushReportQueue(); pushHeartbeat(); });
     window.addEventListener('offline', function () { updateUI(); });
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) { checkRolloverAndMode(Date.now()); flushReportQueue(); }
+    });
+    window.addEventListener('focus', function () { checkRolloverAndMode(Date.now()); });
+    window.addEventListener('pageshow', function () { checkRolloverAndMode(Date.now()); });
 
-    heartbeatTimer = setInterval(function () {
-      flushQueue();
-      pushHeartbeat();
-    }, 25000);
+    setInterval(function () { checkRolloverAndMode(Date.now()); }, 5000);
+    setInterval(function () { flushReportQueue(); pushHeartbeat(); }, 45000);
 
+    checkRolloverAndMode(Date.now());
     initFirebase();
     updateUI();
   })();
-  </script>
+  
+    (function () {
+      function openSettings() {
+        var m = document.getElementById('modalSettings');
+        if (m) m.classList.add('open');
+      }
+      function closeSettings() {
+        var m = document.getElementById('modalSettings');
+        if (m) m.classList.remove('open');
+      }
+      var btnSet = document.getElementById('btnSettingsModal');
+      if (btnSet) btnSet.addEventListener('click', openSettings);
+      var syncPill = document.getElementById('proSyncPill');
+      if (syncPill) syncPill.addEventListener('click', openSettings);
+      ['btnGroupConfig', 'btnProAccount', 'btnEmergencyClose'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.addEventListener('click', function () { closeSettings(); }, true);
+      });
+      var btnEmgQuick = document.getElementById('btnEmergencyQuick');
+      if (btnEmgQuick) btnEmgQuick.addEventListener('click', function () {
+        var realBtn = document.getElementById('btnEmergencyClose');
+        if (realBtn) realBtn.click();
+      });
+    })();
 
+  </script>
+<script>
+
+    // ======== v4.2c: Asignación 100% Automática del Supervisor (Punto, Turno y Sentidos E/S) ========
+    (function () {
+      var K_STATIONS = 'conteo_op_v42_stations';
+      var isPrev = false;
+
+      var defaultStations = [
+        { id: 'P1', name: 'PE-1S Tacna Sur', ref: '-18.090675, -70.306547', color: '#38bdf8', dayLeadUid: 'op1', nightLeadUid: 'op3', emergencyReplaceUid: '', hasAltRoad: false, dir1: 'E', dir2: 'S', dir3: 'E Alt', dir4: 'S Alt' },
+        { id: 'P2', name: 'PE-1S Santa Rosa', ref: '-18.303500, -70.314952', color: '#10b981', dayLeadUid: 'op2', nightLeadUid: 'op4', emergencyReplaceUid: '', hasAltRoad: true, dir1: 'E', dir2: 'S', dir3: 'E Alt', dir4: 'S Alt' }
+      ];
+
+      var stations = (function () {
+        if (isPrev) return defaultStations.slice();
+        try {
+          var s = localStorage.getItem(K_STATIONS);
+          var parsed = s ? JSON.parse(s) : null;
+          if (Array.isArray(parsed) && parsed.length) return parsed;
+        } catch (e) {}
+        return [{ id: 'P1', name: 'Estación Principal', ref: '', color: '#38bdf8', dayLeadUid: '', nightLeadUid: '', emergencyReplaceUid: '', hasAltRoad: false, dir1: 'E', dir2: 'S', dir3: 'E Alt', dir4: 'S Alt' }];
+      })();
+
+      var shiftStartHourSync = 6;
+      var K_ACK_NOTICES = 'conteo_op_v42_ack_notices';
+      var todayIsoInit = (function () { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); })();
+      var endIsoInit = (function () { var d = new Date(Date.now() + 6*86400000); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); })();
+      var projectWindow = { startDate: todayIsoInit, endDate: endIsoInit };
+      var noticesList = isPrev ? [{
+        id: 'demo_start_1',
+        type: 'INICIO_PROYECTO',
+        targetUid: 'op1',
+        stationId: 'P1',
+        message: '📅 Asignación de proyecto (' + todayIsoInit + ' al ' + endIsoInit + ' · 7 días): Te corresponde P1 · PE-1S Tacna Sur en Turno Día (Principal E/S · Alternas E Alt/S Alt).',
+        createdAtMs: Date.now() - 60000
+      }] : [];
+      var ackSet = (function () { try { return JSON.parse(localStorage.getItem(K_ACK_NOTICES) || '{}'); } catch (e) { return {}; } })();
+
+      function myProf() {
+        try {
+          if (typeof currentProfile !== 'undefined' && currentProfile) return currentProfile;
+        } catch (e) {}
+        return isPrev
+          ? { uid: 'op1', name: 'Diego Quispe', color: '#38bdf8', stationId: 'P1' }
+          : { uid: 'local', name: 'Operador', color: '#38bdf8', stationId: '' };
+      }
+
+      function getCurrentShiftKind() {
+        var hr = new Date().getHours();
+        return (hr >= shiftStartHourSync && hr < shiftStartHourSync + 12) ? 'DIA' : 'NOCHE';
+      }
+
+      function todayIsoLocal() {
+        var d = new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+
+      function fmtShortDate(iso) {
+        if (!iso || iso.length < 10) return iso || '—';
+        return iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(2, 4);
+      }
+
+      function resolveMyAssignment() {
+        var me = myProf();
+        var kind = getCurrentShiftKind();
+        // 1. Reemplazo de emergencia asignado explícitamente por el supervisor
+        var emgSt = stations.find(function (s) { return s.emergencyReplaceUid && s.emergencyReplaceUid === me.uid; });
+        if (emgSt) return { assigned: true, mode: 'EMERGENCIA', station: emgSt, shiftKind: kind };
+
+        // 2. Titular asignado por el supervisor para el turno vigente (Día o Noche)
+        var leadSt = stations.find(function (s) {
+          return (kind === 'DIA' ? s.dayLeadUid === me.uid : s.nightLeadUid === me.uid);
+        });
+        if (leadSt) return { assigned: true, mode: 'TITULAR', station: leadSt, shiftKind: kind };
+
+        // 3. En vista previa, mostrar siempre P1 activo para que se aprecie el flujo
+        if (isPrev) return { assigned: true, mode: 'TITULAR', station: stations[0], shiftKind: kind };
+
+        // 4. Si tiene punto fijo asignado en su perfil pero no es su turno ahora
+        var fixedSt = me.stationId ? stations.find(function (s) { return s.id === me.stationId; }) : null;
+        return { assigned: false, mode: 'SIN_TURNO', station: fixedSt || stations[0], shiftKind: kind };
+      }
+
+      function getOfficialShiftStatus() {
+        var res = resolveMyAssignment();
+        var tdNow = todayIsoLocal();
+        if (res.assigned && res.mode === 'EMERGENCIA') {
+          return { official: true, reason: 'EMERGENCIA', res: res };
+        }
+        if (!res.assigned) {
+          return { official: false, reason: 'OFF_SHIFT', res: res };
+        }
+        if (projectWindow.startDate && tdNow < projectWindow.startDate) {
+          return { official: false, reason: 'BEFORE_PROJECT', res: res };
+        }
+        if (projectWindow.endDate && tdNow > projectWindow.endDate) {
+          return { official: false, reason: 'AFTER_PROJECT', res: res };
+        }
+        return { official: true, reason: 'OFFICIAL', res: res };
+      }
+
+      function isOfficialShiftNow() {
+        return !!getOfficialShiftStatus().official;
+      }
+
+      function getActiveStation() {
+        var res = resolveMyAssignment();
+        return res.station || stations[0] || { id: 'P1', name: 'Estación Principal', dir1: 'E', dir2: 'S', color: '#38bdf8' };
+      }
+
+      function dirFullLabel(code) {
+        return code === 'S' ? 'S (Salida)' : 'E (Entrada)';
+      }
+
+      function syncAssignmentUI() {
+        var res = resolveMyAssignment();
+        var stObj = res.station || stations[0];
+        var d1 = (stObj && stObj.dir1 === 'S') ? 'S' : 'E';
+        var d2 = (stObj && stObj.dir2 === 'E') ? 'E' : (d1 === 'E' ? 'S' : 'E');
+        var hasAlt = !!(stObj && stObj.hasAltRoad);
+        var d3 = (stObj && stObj.dir3 === 'S Alt') ? 'S Alt' : 'E Alt';
+        var d4 = (stObj && stObj.dir4 === 'E Alt') ? 'E Alt' : (d3 === 'E Alt' ? 'S Alt' : 'E Alt');
+        var altBtn = document.getElementById('btnToggleAltRoad');
+        if (altBtn) {
+          altBtn.style.display = hasAlt ? '' : 'none';
+          altBtn.disabled = !hasAlt;
+        }
+        var botBar = document.querySelector('.bottombar');
+        if (botBar) {
+          botBar.classList.toggle('cols-3', !hasAlt);
+        }
+
+        try {
+          if (typeof state !== 'undefined' && state) {
+            if (state.meta) {
+              state.meta.estacion = stObj.name;
+              state.meta.codigo = stObj.id;
+            }
+            var changedDir = (!state.rowLabels || state.rowLabels.r1 !== d1 || state.rowLabels.r2 !== d2 || state.rowLabels.r3 !== d3 || state.rowLabels.r4 !== d4);
+            if (!hasAlt && state.activeRoad === 'alt') { state.activeRoad = 'main'; changedDir = true; }
+            state.rowLabels = { r1: d1, r2: d2, r3: d3, r4: d4 };
+            if (changedDir && typeof renderAll === 'function') renderAll();
+          }
+        } catch (e) {}
+
+        var roDir = document.getElementById('mpDirReadonlyText');
+        if (roDir) roDir.textContent = hasAlt
+          ? ('2 avenidas · Principal 1:' + d1 + ' / 2:' + d2 + ' · Alterna 3:' + d3 + ' / 4:' + d4)
+          : ('1 avenida · Principal 1:' + d1 + ' / 2:' + d2 + ' (sin vía alterna)');
+
+        var pill = document.getElementById('mpStationPill');
+        if (pill) {
+          pill.textContent = '📍 ' + stObj.id + ' · ' + stObj.name;
+          pill.style.borderColor = (stObj.color || '#38bdf8') + '88';
+        }
+
+        var b = document.getElementById('relayBanner');
+        var t = document.getElementById('relayBannerText');
+        var cLbl = document.getElementById('mpCfgStationLabel');
+        var cfgDesc = document.getElementById('cfgRelayDesc');
+        var sub = document.getElementById('stationSubtitle');
+        var shiftTxt = (res.shiftKind === 'NOCHE' ? '🌙 Turno Noche' : '☀ Turno Día');
+
+        if (sub) sub.textContent = stObj.id + ' · ' + stObj.name + ' · ' + shiftTxt;
+        if (cLbl) cLbl.textContent = stObj.id + ' · ' + stObj.name + ' · ' + shiftTxt;
+
+        var stInfo = getOfficialShiftStatus();
+        var lockBadge = document.getElementById('mpAssignLockBadge');
+        if (lockBadge) {
+          if (stInfo.official) {
+            lockBadge.textContent = '✅ Oficial · Nube';
+            lockBadge.style.background = 'rgba(16,185,129,.18)';
+            lockBadge.style.borderColor = 'rgba(16,185,129,.50)';
+            lockBadge.style.color = '#a7f3d0';
+          } else {
+            lockBadge.textContent = '🧪 Práctica · Local';
+            lockBadge.style.background = 'rgba(245,158,11,.20)';
+            lockBadge.style.borderColor = 'rgba(245,158,11,.55)';
+            lockBadge.style.color = '#fde68a';
+          }
+        }
+
+        if (b && t) {
+          b.style.display = 'flex';
+          if (stInfo.official && stInfo.reason === 'EMERGENCIA') {
+            b.className = 'relay-banner rb-incoming';
+            t.innerHTML = '🚨 <strong>EN TURNO OFICIAL (Reemplazo)</strong> · ' + shiftTxt + ' · Vías ' + d1 + '/' + d2;
+            if (cfgDesc) cfgDesc.textContent = 'El supervisor te asignó como reemplazo de emergencia en ' + stObj.name + '. Tus bloques se graban en la nube.';
+          } else if (stInfo.official) {
+            var pRangeTxt = (projectWindow.startDate && projectWindow.endDate) ? (' · ' + fmtShortDate(projectWindow.startDate) + '→' + fmtShortDate(projectWindow.endDate)) : '';
+            b.className = 'relay-banner rb-owner';
+            t.innerHTML = '✅ <strong>EN TURNO OFICIAL</strong> (' + shiftTxt + ') · Vías ' + d1 + '/' + d2 + (hasAlt ? (' · Alt ' + d3.charAt(0) + '/' + d4.charAt(0)) : ' · 1 av.') + pRangeTxt;
+            if (cfgDesc) cfgDesc.textContent = 'Turno oficial activo en ' + stObj.name + '. Al finalizar tu horario pasarás automáticamente a Modo Práctica.';
+          } else {
+            b.className = 'relay-banner rb-practice';
+            var reasonTxt = 'Fuera de tu horario asignado';
+            if (stInfo.reason === 'BEFORE_PROJECT') reasonTxt = 'Proyecto inicia el ' + fmtShortDate(projectWindow.startDate);
+            else if (stInfo.reason === 'AFTER_PROJECT') reasonTxt = 'Proyecto finalizado el ' + fmtShortDate(projectWindow.endDate);
+            t.innerHTML = '🧪 <strong>MODO PRÁCTICA</strong> (sin envío a nube) · ' + reasonTxt + '. Al iniciar tu turno oficial se pondrá en 0 automático.';
+            if (cfgDesc) cfgDesc.textContent = 'Modo Práctica activo: puedes probar los botones libremente sin registrar nada en la nube. Al segundo exacto en que inicie tu turno oficial, el contador vuelve a 0 y empieza el registro real.';
+          }
+        }
+      }
+
+      if (!isPrev) {
+        var tries = 0;
+        var iv = setInterval(function () {
+          tries++;
+          if (window.firebase && firebase.firestore) {
+            clearInterval(iv);
+            try {
+              firebase.firestore().collection('config').doc('shift').onSnapshot(function (snap) {
+                if (snap.exists && snap.data()) {
+                  var d = snap.data();
+                  if (typeof d.shiftStartHour === 'number') shiftStartHourSync = d.shiftStartHour;
+                  if (d.projectStartDate || d.projectEndDate) {
+                    projectWindow = { startDate: d.projectStartDate || projectWindow.startDate, endDate: d.projectEndDate || projectWindow.endDate };
+                  }
+                  if (Array.isArray(d.notices)) noticesList = d.notices;
+                  if (Array.isArray(d.stations) && d.stations.length) {
+                    stations = d.stations;
+                    try { localStorage.setItem(K_STATIONS, JSON.stringify(stations)); } catch (e) {}
+                  }
+                  syncAssignmentUI();
+                }
+              }, function () {});
+            } catch (e) {}
+          } else if (tries > 20) {
+            clearInterval(iv);
+          }
+        }, 400);
+      }
+
+      var lastOfficialState = isOfficialShiftNow();
+
+      function handleOfficialStateTransition() {
+        var nowOff = isOfficialShiftNow();
+        if (lastOfficialState === false && nowOff === true) {
+          // Transición exacta Práctica -> Oficial: limpiar conteos de práctica a 0 y activar nube
+          try {
+            if (window.__ConteoBridge && typeof window.__ConteoBridge.resetCurrentHourCounts === 'function') {
+              window.__ConteoBridge.resetCurrentHourCounts();
+            }
+            if (window.ProSync && typeof window.ProSync.resetPracticeBlock === 'function') {
+              window.ProSync.resetPracticeBlock();
+            }
+            if (navigator.vibrate) navigator.vibrate([120, 60, 180]);
+            if (window.__ConteoBridge && window.__ConteoBridge.toast) {
+              window.__ConteoBridge.toast('✅ ¡Turno oficial iniciado! Contadores en 0 — grabando en la nube.');
+            }
+          } catch (e) {}
+          lastOfficialState = true;
+          syncAssignmentUI();
+        } else if (lastOfficialState === true && nowOff === false) {
+          // Transición exacta Oficial -> Práctica: cerrar bloque oficial saliente si corresponde y desactivar nube
+          try {
+            if (window.ProSync && typeof window.ProSync.closeOfficialBlockOnShiftEnd === 'function') {
+              window.ProSync.closeOfficialBlockOnShiftEnd();
+            }
+            if (window.__ConteoBridge && window.__ConteoBridge.toast) {
+              window.__ConteoBridge.toast('🧪 Turno oficial finalizado. Pasaste a Modo Práctica (sin envío a nube).');
+            }
+          } catch (e) {}
+          lastOfficialState = false;
+          syncAssignmentUI();
+        }
+      }
+
+      setInterval(handleOfficialStateTransition, 1000);
+
+      window.__ConteoMultiPoint = {
+        getActiveStation: getActiveStation,
+        getStations: function () { return stations; },
+        isOfficialShiftNow: isOfficialShiftNow,
+        refresh: function () { handleOfficialStateTransition(); syncAssignmentUI(); }
+      };
+
+      function renderNoticeBanner() {
+        var nb = document.getElementById('mpNoticeBanner');
+        var nt = document.getElementById('mpNoticeText');
+        if (!nb || !nt) return;
+        var me = myProf();
+        var pending = (noticesList || []).filter(function (n) {
+          return n && n.id && !ackSet[n.id] && (!n.targetUid || n.targetUid === me.uid || n.targetUid === 'ALL');
+        });
+        if (!pending.length) {
+          nb.style.display = 'none';
+          return;
+        }
+        var latest = pending[pending.length - 1];
+        nb.style.display = 'flex';
+        nb.className = latest.type === 'EMERGENCIA' ? 'relay-banner rb-waiting' : 'relay-banner rb-incoming';
+        nb.setAttribute('data-notice-id', latest.id);
+        nt.innerHTML = '<strong>🔔 Aviso del Supervisor:</strong> ' + String(latest.message || '').replace(/</g, '&lt;');
+        try {
+          if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+          if (typeof Notification !== 'undefined' && Notification.permission === 'granted' && !window['__notified_' + latest.id]) {
+            window['__notified_' + latest.id] = true;
+            new Notification('Conteo Vehicular E02', { body: latest.message || 'Nueva asignación de turno' });
+          }
+        } catch (e) {}
+      }
+
+      var btnAck = document.getElementById('btnMpNoticeAck');
+      if (btnAck) {
+        btnAck.addEventListener('click', function () {
+          var nb = document.getElementById('mpNoticeBanner');
+          var nid = nb ? nb.getAttribute('data-notice-id') : '';
+          if (nid) {
+            ackSet[nid] = Date.now();
+            try { localStorage.setItem(K_ACK_NOTICES, JSON.stringify(ackSet)); } catch (e) {}
+          }
+          renderNoticeBanner();
+        });
+      }
+
+      var _origSyncUI = syncAssignmentUI;
+      syncAssignmentUI = function () {
+        _origSyncUI();
+        renderNoticeBanner();
+      };
+
+      syncAssignmentUI();
+    })();
+    
+</script>
+
+
+
+    <script>
+    (function () {
+      var bf = document.getElementById('btnFullscreenQuick');
+      if (bf) bf.addEventListener('click', function () {
+        var realFs = document.getElementById('btnFullscreen');
+        if (realFs) realFs.click();
+      });
+    })();
+    </script>
+    
 </body>
 </html>

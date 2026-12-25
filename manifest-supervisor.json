@@ -1,0 +1,26 @@
+{
+  "id": "./supervisor.html",
+  "name": "Supervisor E02 Pro",
+  "short_name": "Supervisor E02",
+  "description": "Panel de Supervisión Multi-Punto para Conteo Vehicular Pro v4.2",
+  "start_url": "./supervisor.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1120",
+  "theme_color": "#f59e0b",
+  "icons": [
+    {
+      "src": "./icon-supervisor-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-supervisor-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
