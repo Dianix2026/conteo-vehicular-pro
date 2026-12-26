@@ -4928,18 +4928,33 @@
           if (reportQueue.length > 0) setTimeout(flushReportQueue, 350);
         })
         .catch(function (err) {
-          console.warn('ProSync v4 report flush error:', err && err.code ? err.code : err);
+          console.warn('ProSync report flush error:', err && err.code ? err.code : err);
           if (err && err.code === 'permission-denied' && auth && auth.currentUser && auth.currentUser.uid !== SUPERVISOR_UID) {
             db.collection('operators').doc(auth.currentUser.uid).get().then(function (snap) {
               if (snap.exists && snap.data() && snap.data().active === false) {
                 currentProfile = null;
+                window.__ConteoCurrentProfile = null;
                 saveJson(K_PROFILE, null);
                 var errBox = document.getElementById('proLoginErr');
                 if (errBox) { errBox.textContent = 'Tu acceso fue retirado por el supervisor.'; errBox.style.display = 'block'; }
                 auth.signOut().catch(function () {});
                 updateUI();
+              } else {
+                // Operario activo: verificar si el bloque ya existía en la nube (inmutable) para destrabar la cola
+                db.collection('block_reports').doc(item.reportId).get().then(function (rSnap) {
+                  if (rSnap.exists) {
+                    sentIdsMap[item.reportId] = Date.now();
+                    saveJson(K_SENT_IDS, sentIdsMap);
+                    reportQueue = reportQueue.filter(function (q) { return q && q.reportId !== item.reportId; });
+                    saveJson(K_REPORT_QUEUE, reportQueue);
+                    updateUI();
+                    if (reportQueue.length > 0) setTimeout(flushReportQueue, 250);
+                  }
+                }).catch(function () {});
               }
             }).catch(function () {});
+          } else if (navigator.onLine && reportQueue.length > 0) {
+            setTimeout(flushReportQueue, 5000);
           }
           isFlushing = false;
           updateUI();
@@ -5718,24 +5733,56 @@
         renderNoticeBanner();
       }
 
-      var lastOfficialState = isOfficialShiftNow();
+      var K_STARTED_OFFICIAL_SHIFT = 'conteo_op_started_official_shift_v1';
+      var lastOfficialState = null; // null hasta que resuelva la asignación real (evita borrar conteos al recargar)
+
+      function getCurrentOfficialShiftKey() {
+        var stInfo = getOfficialShiftStatus();
+        if (!stInfo || !stInfo.official) return '';
+        var stId = (stInfo.res && stInfo.res.station && stInfo.res.station.id) ? stInfo.res.station.id : 'P1';
+        var kind = (stInfo.res && stInfo.res.shiftKind) ? stInfo.res.shiftKind : getCurrentShiftKind();
+        var now = new Date();
+        var shDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        if (kind === 'NOCHE' && now.getHours() < shiftStartHourSync) {
+          shDate.setDate(shDate.getDate() - 1);
+        }
+        var iso = shDate.getFullYear() + '-' + String(shDate.getMonth() + 1).padStart(2, '0') + '-' + String(shDate.getDate()).padStart(2, '0');
+        return String(projectMeta.id || 'proj') + '|' + stId + '|' + iso + '|' + kind;
+      }
 
       function handleOfficialStateTransition() {
         var nowOff = isOfficialShiftNow();
+        // Primera evaluación tras abrir/recargar la página: solo registra el estado actual sin borrar nada
+        if (lastOfficialState === null) {
+          if (!isPrev && !Array.isArray(cloudProjectsV44) && !stations.length) return;
+          lastOfficialState = nowOff;
+          if (nowOff) {
+            var initKey = getCurrentOfficialShiftKey();
+            if (initKey) { try { localStorage.setItem(K_STARTED_OFFICIAL_SHIFT, initKey); } catch (e) {} }
+          }
+          return;
+        }
         if (lastOfficialState === false && nowOff === true) {
-          // Transición exacta Práctica -> Oficial: limpiar conteos de práctica a 0 y activar nube
-          try {
-            if (window.__ConteoBridge && typeof window.__ConteoBridge.resetCurrentHourCounts === 'function') {
-              window.__ConteoBridge.resetCurrentHourCounts();
-            }
-            if (window.ProSync && typeof window.ProSync.resetPracticeBlock === 'function') {
-              window.ProSync.resetPracticeBlock();
-            }
-            if (navigator.vibrate) navigator.vibrate([120, 60, 180]);
-            if (window.__ConteoBridge && window.__ConteoBridge.toast) {
-              window.__ConteoBridge.toast('✅ ¡Turno oficial iniciado! Contadores en 0 — grabando en la nube.');
-            }
-          } catch (e) {}
+          // Transición real en vivo Práctica -> Oficial: solo reinicia a 0 si es un turno oficial NUEVO
+          var curShiftKey = getCurrentOfficialShiftKey();
+          var prevStartedKey = '';
+          try { prevStartedKey = localStorage.getItem(K_STARTED_OFFICIAL_SHIFT) || ''; } catch (e) {}
+          var isBrandNewShift = !!(curShiftKey && curShiftKey !== prevStartedKey);
+          if (curShiftKey) { try { localStorage.setItem(K_STARTED_OFFICIAL_SHIFT, curShiftKey); } catch (e) {} }
+          if (isBrandNewShift) {
+            try {
+              if (window.__ConteoBridge && typeof window.__ConteoBridge.resetCurrentHourCounts === 'function') {
+                window.__ConteoBridge.resetCurrentHourCounts();
+              }
+              if (window.ProSync && typeof window.ProSync.resetPracticeBlock === 'function') {
+                window.ProSync.resetPracticeBlock();
+              }
+              if (navigator.vibrate) navigator.vibrate([120, 60, 180]);
+              if (window.__ConteoBridge && window.__ConteoBridge.toast) {
+                window.__ConteoBridge.toast('✅ ¡Turno oficial iniciado! Contadores en 0 — grabando en la nube.');
+              }
+            } catch (e) {}
+          }
           lastOfficialState = true;
           syncAssignmentUI();
         } else if (lastOfficialState === true && nowOff === false) {
