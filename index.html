@@ -4847,6 +4847,9 @@
       var uid = auth.currentUser.uid;
       var ctx = (window.__ConteoBridge && window.__ConteoBridge.getContext) ? window.__ConteoBridge.getContext() : {};
       var rt = computeRowTotals(activeBlock ? activeBlock.counts : null);
+      var activeSt = (window.__ConteoMultiPoint && window.__ConteoMultiPoint.getActiveStation) ? window.__ConteoMultiPoint.getActiveStation() : null;
+      var stId = activeSt ? activeSt.id : 'P1';
+      var stName = activeSt ? activeSt.name : (ctx.station || 'Estación Principal');
       db.collection('sessions').doc(uid).set({
         uid: uid,
         email: currentProfile ? (currentProfile.email || '') : (auth.currentUser.email || ''),
