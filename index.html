@@ -1752,16 +1752,16 @@
         { id: 'bus_2e', name: 'BUS 2E', cat: 'Bus' },
         { id: 'bus_3e', name: 'BUS 3E', cat: 'Bus' },
         { id: 'bus_4e', name: 'BUS 4E', cat: 'Bus' },
-        { id: 'camion_2e', name: 'CAMIÓN 2E', cat: 'Camión' },
-        { id: 'camion_3e', name: 'CAMIÓN 3E', cat: 'Camión' },
-        { id: 'camion_4e', name: 'CAMIÓN 4E', cat: 'Camión' },
-        { id: 'semi_2s1_2s2', name: 'SEMI 2S1 / 2S2', cat: 'Semi Trayler' },
+        { id: 'camion_2e', name: 'CAMIÓN C2E', cat: 'Camión' },
+        { id: 'camion_3e', name: 'CAMIÓN C3E', cat: 'Camión' },
+        { id: 'camion_4e', name: 'CAMIÓN C4E', cat: 'Camión' },
+        { id: 'semi_2s1_2s2', name: 'SEMI 2S1/2S2', cat: 'Semi Trayler' },
         { id: 'semi_2s3', name: 'SEMI 2S3', cat: 'Semi Trayler' },
         { id: 'semi_3s1_3s2', name: 'SEMI 3S1 / 3S2', cat: 'Semi Trayler' },
         { id: 'semi_3s3_mas', name: 'SEMI >= 3S3', cat: 'Semi Trayler' },
-        { id: 'trayler_2t2', name: 'TRAYLER 2T2', cat: 'Trayler' },
-        { id: 'trayler_2t3', name: 'TRAYLER 2T3', cat: 'Trayler' },
-        { id: 'trayler_3t2', name: 'TRAYLER 3T2', cat: 'Trayler' },
+        { id: 'trayler_2t2', name: 'TRÁILER 2T2', cat: 'Trayler' },
+        { id: 'trayler_2t3', name: 'TRÁILER 2T3', cat: 'Trayler' },
+        { id: 'trayler_3t2', name: 'TRÁILER 3T2', cat: 'Trayler' },
         { id: 'trayler_3t3_mas', name: 'TRAYLER >= 3T3', cat: 'Trayler' }
       ];
 
@@ -1934,15 +1934,15 @@
           { key: 'bus_2e', label: 'BUS 2E', cat: 'Bus', memberIds: ['bus_2e'], visible: true },
           { key: 'bus_3e', label: 'BUS 3E', cat: 'Bus', memberIds: ['bus_3e'], visible: true },
           { key: 'bus_4e', label: 'BUS 4E', cat: 'Bus', memberIds: ['bus_4e'], visible: true },
-          { key: 'camion_2e', label: 'CAMIÓN 2E', cat: 'Camión', memberIds: ['camion_2e'], visible: true },
-          { key: 'camion_3e', label: 'CAMIÓN 3E', cat: 'Camión', memberIds: ['camion_3e'], visible: true },
-          { key: 'camion_4e', label: 'CAMIÓN 4E', cat: 'Camión', memberIds: ['camion_4e'], visible: true },
-          { key: 'semi_2s1_2s2', label: 'SEMI 2S1 / 2S2', cat: 'Semi Trayler', memberIds: ['semi_2s1_2s2'], visible: true },
+          { key: 'camion_2e', label: 'CAMIÓN C2E', cat: 'Camión', memberIds: ['camion_2e'], visible: true },
+          { key: 'camion_3e', label: 'CAMIÓN C3E', cat: 'Camión', memberIds: ['camion_3e'], visible: true },
+          { key: 'camion_4e', label: 'CAMIÓN C4E', cat: 'Camión', memberIds: ['camion_4e'], visible: true },
+          { key: 'semi_2s1_2s2', label: 'SEMI 2S1/2S2', cat: 'Semi Trayler', memberIds: ['semi_2s1_2s2'], visible: true },
           { key: 'semi_2s3', label: 'SEMI 2S3', cat: 'Semi Trayler', memberIds: ['semi_2s3'], visible: true },
           { key: 'semi_3s1_3s2', label: 'SEMI 3S1 / 3S2', cat: 'Semi Trayler', memberIds: ['semi_3s1_3s2'], visible: true },
           { key: 'semi_3s3_mas', label: 'SEMI >= 3S3', cat: 'Semi Trayler', memberIds: ['semi_3s3_mas'], visible: true },
-          { key: 'trayler_2t2_2t3', label: 'TRAYLER 2T2 / 2T3', cat: 'Trayler', memberIds: ['trayler_2t2', 'trayler_2t3'], visible: true },
-          { key: 'trayler_3t2', label: 'TRAYLER 3T2', cat: 'Trayler', memberIds: ['trayler_3t2'], visible: true },
+          { key: 'trayler_2t2_2t3', label: 'TRÁILER 2T2/2T3', cat: 'Trayler', memberIds: ['trayler_2t2', 'trayler_2t3'], visible: true },
+          { key: 'trayler_3t2', label: 'TRÁILER 3T2', cat: 'Trayler', memberIds: ['trayler_3t2'], visible: true },
           { key: 'trayler_3t3_mas', label: 'TRAYLER >= 3T3', cat: 'Trayler', memberIds: ['trayler_3t3_mas'], visible: true },
           { key: 'moto', label: 'MOTO', cat: 'Ligeros', memberIds: ['moto'], visible: true },
           { key: 'mototaxi', label: 'MOTOTAXI', cat: 'Ligeros', memberIds: ['mototaxi'], visible: true },
@@ -2142,12 +2142,28 @@
         toast: showToast,
         applyProjectColumnGroups: function (groups) {
           if (!Array.isArray(groups) || !groups.length) return;
+          function fmtSlotLabel(rawLbl) {
+            var u = String(rawLbl || '').trim().toUpperCase();
+            if (u === 'C 2E' || u === 'C2E' || u === 'CAMIÓN 2E' || u === 'CAMION 2E') return 'CAMIÓN C2E';
+            if (u === 'C 3E' || u === 'C3E' || u === 'CAMIÓN 3E' || u === 'CAMION 3E') return 'CAMIÓN C3E';
+            if (u === 'C 4E' || u === 'C4E' || u === 'CAMIÓN 4E' || u === 'CAMION 4E') return 'CAMIÓN C4E';
+            if (u === '2S1/2S2' || u === '2S1 / 2S2') return 'SEMI 2S1/2S2';
+            if (u === '2S3') return 'SEMI 2S3';
+            if (u === '3S1/3S2' || u === '3S1 / 3S2') return 'SEMI 3S1/3S2';
+            if (u === '>=3S3') return 'SEMI >=3S3';
+            if (u === '2T2 / 2T3' || u === '2T2/2T3' || u === 'TRAYLER 2T2 / 2T3') return 'TRÁILER 2T2/2T3';
+            if (u === '2T2' || u === 'TRAYLER 2T2') return 'TRÁILER 2T2';
+            if (u === '2T3' || u === 'TRAYLER 2T3') return 'TRÁILER 2T3';
+            if (u === '3T2' || u === 'TRAYLER 3T2') return 'TRÁILER 3T2';
+            if (u === '>=3T3' || u === 'TRAYLER >=3T3') return 'TRÁILER >=3T3';
+            return u;
+          }
           var nextSlots = groups.map(function (g) {
             var mems = (Array.isArray(g.members) && g.members.length) ? g.members.slice() : [g.id];
-            return { key: g.id || mems.join('_'), label: String(g.label || g.id || mems[0]).toUpperCase(), cat: g.fam || 'Ligeros', memberIds: mems, visible: true };
+            return { key: g.id || mems.join('_'), label: fmtSlotLabel(g.label || g.id || mems[0]), cat: g.fam || 'Ligeros', memberIds: mems, visible: true };
           });
-          var sigOld = JSON.stringify((state.slots || []).map(function (s) { return s.key + ':' + (s.memberIds || []).join(','); }));
-          var sigNew = JSON.stringify(nextSlots.map(function (s) { return s.key + ':' + s.memberIds.join(','); }));
+          var sigOld = JSON.stringify((state.slots || []).map(function (s) { return s.key + ':' + s.label + ':' + (s.memberIds || []).join(','); }));
+          var sigNew = JSON.stringify(nextSlots.map(function (s) { return s.key + ':' + s.label + ':' + (s.memberIds || []).join(','); }));
           if (sigOld !== sigNew) {
             state.slots = nextSlots;
             saveState();
