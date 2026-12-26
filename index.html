@@ -4685,6 +4685,7 @@
       return {
         reportId: reportId,
         schemaVersion: 4,
+        uid: uid,
         operatorUid: uid,
         operatorEmail: email,
         operatorName: name,
@@ -4904,6 +4905,7 @@
       }
 
       var payload = Object.assign({}, item, {
+        uid: uid,
         syncedAt: firebase.firestore.FieldValue.serverTimestamp()
       });
 
@@ -5091,6 +5093,10 @@
                 }
                 checkRolloverAndMode(Date.now());
                 updateUI();
+                window.__lastCloudShiftDoc = d;
+                if (window.__ConteoMultiPoint && typeof window.__ConteoMultiPoint.applyCloudShiftConfig === 'function') {
+                  window.__ConteoMultiPoint.applyCloudShiftConfig(d);
+                }
               }
             }, function () {});
 
@@ -5679,51 +5685,37 @@
         }
       }
 
-      if (!isPrev) {
-        var tries = 0;
-        var iv = setInterval(function () {
-          tries++;
-          if (window.firebase && firebase.firestore) {
-            clearInterval(iv);
-            try {
-              firebase.firestore().collection('config').doc('shift').onSnapshot(function (snap) {
-                if (snap.exists && snap.data()) {
-                  var d = snap.data();
-                  if (typeof d.shiftStartHour === 'number') shiftStartHourSync = d.shiftStartHour;
-                  if (Array.isArray(d.projects)) {
-                    cloudProjectsV44 = d.projects;
-                    try { localStorage.setItem(K_V44_CLOUD_PROJECTS, JSON.stringify(d.projects)); } catch (e) {}
-                    if (Array.isArray(d.notices)) noticesList = d.notices;
-                    resolveAutonomousProjectV44();
-                    renderNoticeBanner();
-                    return;
-                  }
-                  if (typeof d.activeProjectId === 'string') {
-                    projectMeta = { id: d.activeProjectId, name: d.activeProjectName || (d.activeProjectId ? 'Proyecto Activo' : 'Sin proyecto activo') };
-                  }
-                  if (typeof d.projectStartDate === 'string' || typeof d.projectEndDate === 'string') {
-                    projectWindow = { startDate: d.projectStartDate || '', endDate: d.projectEndDate || '', startMs: 0 };
-                  }
-                  if (Array.isArray(d.stations) && d.stations.length === 0) {
-                    stations = [];
-                    try { localStorage.removeItem(K_STATIONS); } catch (e) {}
-                  }
-                  if (Array.isArray(d.columnGroups) && d.columnGroups.length && window.__ConteoBridge && window.__ConteoBridge.applyProjectColumnGroups) {
-                    window.__ConteoBridge.applyProjectColumnGroups(d.columnGroups);
-                  }
-                  if (Array.isArray(d.notices)) noticesList = d.notices;
-                  if (Array.isArray(d.stations) && d.stations.length) {
-                    stations = d.stations;
-                    try { localStorage.setItem(K_STATIONS, JSON.stringify(stations)); } catch (e) {}
-                  }
-                  syncAssignmentUI();
-                }
-              }, function () {});
-            } catch (e) {}
-          } else if (tries > 20) {
-            clearInterval(iv);
-          }
-        }, 400);
+      function applyCloudShiftConfig(d) {
+        if (!d || typeof d !== 'object') return;
+        if (typeof d.shiftStartHour === 'number') shiftStartHourSync = d.shiftStartHour;
+        if (Array.isArray(d.projects)) {
+          cloudProjectsV44 = d.projects;
+          try { localStorage.setItem(K_V44_CLOUD_PROJECTS, JSON.stringify(d.projects)); } catch (e) {}
+          if (Array.isArray(d.notices)) noticesList = d.notices;
+          resolveAutonomousProjectV44();
+          renderNoticeBanner();
+          return;
+        }
+        if (typeof d.activeProjectId === 'string') {
+          projectMeta = { id: d.activeProjectId, name: d.activeProjectName || (d.activeProjectId ? 'Proyecto Activo' : 'Sin proyecto activo') };
+        }
+        if (typeof d.projectStartDate === 'string' || typeof d.projectEndDate === 'string') {
+          projectWindow = { startDate: d.projectStartDate || '', endDate: d.projectEndDate || '', startMs: 0, endMs: 0 };
+        }
+        if (Array.isArray(d.stations) && d.stations.length === 0) {
+          stations = [];
+          try { localStorage.removeItem(K_STATIONS); } catch (e) {}
+        }
+        if (Array.isArray(d.columnGroups) && d.columnGroups.length && window.__ConteoBridge && window.__ConteoBridge.applyProjectColumnGroups) {
+          window.__ConteoBridge.applyProjectColumnGroups(d.columnGroups);
+        }
+        if (Array.isArray(d.notices)) noticesList = d.notices;
+        if (Array.isArray(d.stations) && d.stations.length) {
+          stations = d.stations;
+          try { localStorage.setItem(K_STATIONS, JSON.stringify(stations)); } catch (e) {}
+        }
+        syncAssignmentUI();
+        renderNoticeBanner();
       }
 
       var lastOfficialState = isOfficialShiftNow();
@@ -5776,6 +5768,7 @@
         getStations: function () { return stations; },
         getProjectMeta: function () { return projectMeta; },
         isOfficialShiftNow: isOfficialShiftNow,
+        applyCloudShiftConfig: applyCloudShiftConfig,
         refresh: function () {
           resolveAutonomousProjectV44();
           handleOfficialStateTransition();
@@ -5783,6 +5776,9 @@
           if (typeof renderNoticeBanner === 'function') renderNoticeBanner();
         }
       };
+      if (!isPrev && window.__lastCloudShiftDoc) {
+        setTimeout(function () { applyCloudShiftConfig(window.__lastCloudShiftDoc); }, 0);
+      }
 
       function renderNoticeBanner() {
         var nb = document.getElementById('mpNoticeBanner');
