@@ -4259,28 +4259,37 @@
         setTimeout(function () { el.style.display = 'none'; }, 6000);
       }
 
-      function dispatchOperatorNotice(type, targetUid, stationObj, text, openWhatsApp) {
-        var notice = {
-          id: 'nt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-          type: type,
-          targetUid: targetUid || 'ALL',
-          stationId: stationObj ? stationObj.id : '',
-          message: text,
-          createdAtMs: Date.now()
-        };
-        shiftAssign.notices = (shiftAssign.notices || []).concat([notice]).slice(-25);
-        persistStationsCloud();
-        var opNm = targetUid && targetUid !== 'ALL' ? getOperatorName(targetUid) : 'el equipo del punto';
-        showNoticeFeedback('✓ Notificación enviada en la app a ' + opNm + '.');
+      function dispatchOperatorNotice(type, targetUid, stationObj, appText, openWhatsApp, waText) {
+        var sentInApp = false;
+        if (targetUid && targetUid !== 'ALL') {
+          var notice = {
+            id: 'nt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            type: type,
+            targetUid: targetUid,
+            stationId: stationObj ? stationObj.id : '',
+            message: appText,
+            createdAtMs: Date.now()
+          };
+          // Reemplaza avisos previos del mismo operario para que solo quede el más reciente
+          shiftAssign.notices = (shiftAssign.notices || []).filter(function (n) {
+            return n && n.targetUid && n.targetUid !== 'ALL' && n.targetUid !== targetUid;
+          }).concat([notice]).slice(-25);
+          persistStationsCloud();
+          sentInApp = true;
+          showNoticeFeedback('✓ Notificación enviada en la app a ' + getOperatorName(targetUid) + '.');
+        }
         if (openWhatsApp) {
+          var shareText = waText || appText;
           try {
-            var waUrl = 'https://wa.me/?text=' + encodeURIComponent(text);
+            var waUrl = 'https://wa.me/?text=' + encodeURIComponent(shareText);
             if (navigator.share) {
-              navigator.share({ title: 'Asignación Conteo E02', text: text }).catch(function () { window.open(waUrl, '_blank'); });
+              navigator.share({ title: 'Asignación Conteo Vehicular', text: shareText }).catch(function () { window.open(waUrl, '_blank'); });
             } else {
               window.open(waUrl, '_blank');
             }
           } catch (e) {}
+        } else if (!sentInApp) {
+          showNoticeFeedback('⚠️ Asigna un operario (Día o Noche) en este punto antes de notificar.');
         }
       }
 
@@ -4583,35 +4592,77 @@
             buildMapsLine(s.ref) + '\n' +
             '\n_Ingresa a la app para iniciar de inmediato._';
         }
+        function buildAppStartNotice(s, roleKind) {
+          var curH = (typeof shiftStartHour === 'number') ? shiftStartHour : 6;
+          var hN = (curH + 12) % 24;
+          var pNm = shiftAssign.activeProjectName || 'Proyecto asignado';
+          var turnoTxt = roleKind === 'NOCHE'
+            ? ('Turno Noche (' + pad2(hN) + ':00–' + pad2(curH) + ':00)')
+            : ('Turno Día (' + pad2(curH) + ':00–' + pad2(hN) + ':00)');
+          var fTxt = (shiftAssign.projectStartDate && shiftAssign.projectEndDate)
+            ? (' · ' + fmtDateShort(shiftAssign.projectStartDate) + ' al ' + fmtDateShort(shiftAssign.projectEndDate))
+            : '';
+          return 'Asignado a ' + pNm + ' · ' + s.id + ' ' + s.name + ' · ' + turnoTxt + fTxt + '.';
+        }
+        function buildAppEmgNotice(s) {
+          var curH = (typeof shiftStartHour === 'number') ? shiftStartHour : 6;
+          var hN = (curH + 12) % 24;
+          var isDay = getCurrentShiftKindGlobal() === 'DIA';
+          var pNm = shiftAssign.activeProjectName || 'Proyecto activo';
+          var turnoTxt = isDay
+            ? ('Turno Día (' + pad2(curH) + ':00–' + pad2(hN) + ':00)')
+            : ('Turno Noche (' + pad2(hN) + ':00–' + pad2(curH) + ':00)');
+          return '🚨 Reemplazo de emergencia en ' + pNm + ' · ' + s.id + ' ' + s.name + ' · ' + turnoTxt + '.';
+        }
         wrap.querySelectorAll('.mp-notify-start').forEach(function (btn) {
           btn.addEventListener('click', function () {
             var s = getStationById(this.getAttribute('data-st'));
             if (!s) return;
-            var msg = buildStartMsg(s);
-            if (s.dayLeadUid) dispatchOperatorNotice('INICIO_PROYECTO', s.dayLeadUid, s, msg, false);
-            if (s.nightLeadUid) dispatchOperatorNotice('INICIO_PROYECTO', s.nightLeadUid, s, msg, false);
-            if (!s.dayLeadUid && !s.nightLeadUid) dispatchOperatorNotice('INICIO_PROYECTO', 'ALL', s, msg, false);
+            if (!s.dayLeadUid && !s.nightLeadUid) {
+              showNoticeFeedback('⚠️ Primero asigna un operario (Día o Noche) en ' + s.id + ' antes de notificar.');
+              return;
+            }
+            var sentNames = [];
+            if (s.dayLeadUid) {
+              dispatchOperatorNotice('INICIO_PROYECTO', s.dayLeadUid, s, buildAppStartNotice(s, 'DIA'), false);
+              sentNames.push(getOperatorName(s.dayLeadUid));
+            }
+            if (s.nightLeadUid && s.nightLeadUid !== s.dayLeadUid) {
+              dispatchOperatorNotice('INICIO_PROYECTO', s.nightLeadUid, s, buildAppStartNotice(s, 'NOCHE'), false);
+              sentNames.push(getOperatorName(s.nightLeadUid));
+            }
+            if (sentNames.length) showNoticeFeedback('✓ Notificación enviada en la app a: ' + sentNames.join(', ') + '.');
           });
         });
         wrap.querySelectorAll('.mp-wa-start').forEach(function (btn) {
           btn.addEventListener('click', function () {
             var s = getStationById(this.getAttribute('data-st'));
             if (!s) return;
-            dispatchOperatorNotice('INICIO_PROYECTO', 'ALL', s, buildStartMsg(s), true);
+            var waFull = buildStartMsg(s);
+            if (s.dayLeadUid && s.nightLeadUid && s.nightLeadUid !== s.dayLeadUid) {
+              dispatchOperatorNotice('INICIO_PROYECTO', s.dayLeadUid, s, buildAppStartNotice(s, 'DIA'), false);
+              dispatchOperatorNotice('INICIO_PROYECTO', s.nightLeadUid, s, buildAppStartNotice(s, 'NOCHE'), true, waFull);
+            } else if (s.dayLeadUid) {
+              dispatchOperatorNotice('INICIO_PROYECTO', s.dayLeadUid, s, buildAppStartNotice(s, 'DIA'), true, waFull);
+            } else if (s.nightLeadUid) {
+              dispatchOperatorNotice('INICIO_PROYECTO', s.nightLeadUid, s, buildAppStartNotice(s, 'NOCHE'), true, waFull);
+            } else {
+              dispatchOperatorNotice('INICIO_PROYECTO', '', s, '', true, waFull);
+            }
           });
         });
         wrap.querySelectorAll('.mp-notify-emg').forEach(function (btn) {
           btn.addEventListener('click', function () {
             var s = getStationById(this.getAttribute('data-st'));
             if (!s || !s.emergencyReplaceUid) return;
-            dispatchOperatorNotice('EMERGENCIA', s.emergencyReplaceUid, s, buildEmgMsg(s), false);
+            dispatchOperatorNotice('EMERGENCIA', s.emergencyReplaceUid, s, buildAppEmgNotice(s), false);
           });
         });
         wrap.querySelectorAll('.mp-wa-emg').forEach(function (btn) {
           btn.addEventListener('click', function () {
             var s = getStationById(this.getAttribute('data-st'));
             if (!s || !s.emergencyReplaceUid) return;
-            dispatchOperatorNotice('EMERGENCIA', s.emergencyReplaceUid, s, buildEmgMsg(s), true);
+            dispatchOperatorNotice('EMERGENCIA', s.emergencyReplaceUid, s, buildAppEmgNotice(s), true, buildEmgMsg(s));
           });
         });
         wrap.querySelectorAll('.mp-lead-day').forEach(function (sel) {
@@ -5274,7 +5325,7 @@ initProjects();
             projectEndDate: '',
             stations: [],
             notices: shiftAssign.notices || [],
-            projects: [],
+            projects: shiftAssign.projects || [],
             updatedBy: SUPERVISOR_UID,
             updatedAt: firebase.firestore.FieldValue.serverTimestamp()
           };

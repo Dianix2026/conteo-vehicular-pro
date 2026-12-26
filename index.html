@@ -5567,7 +5567,9 @@
         }
 
         if (b && t) {
-          b.style.display = 'flex';
+          var nbCur = document.getElementById('mpNoticeBanner');
+          var noticeActive = !!(nbCur && nbCur.style.display && nbCur.style.display !== 'none');
+          b.style.display = noticeActive ? 'none' : 'flex';
           if (stInfo.official && stInfo.reason === 'EMERGENCIA') {
             b.className = 'relay-banner rb-incoming';
             t.innerHTML = '🚨 <strong>EN TURNO OFICIAL (Reemplazo)</strong> · ' + shiftTxt + ' · Vías ' + d1 + '/' + d2;
@@ -5579,14 +5581,30 @@
             if (cfgDesc) cfgDesc.textContent = 'Turno oficial activo en ' + stObj.name + '. Al finalizar tu horario pasarás automáticamente a Modo Práctica.';
           } else {
             b.className = 'relay-banner rb-practice';
-            var reasonTxt = 'Fuera de tu horario asignado';
-            var safePNm = String(projectMeta.name || 'Proyecto').replace(/</g,'&lt;'); if (stInfo.reason === 'BEFORE_PROJECT') reasonTxt = safePNm + ' inicia el ' + fmtShortDate(projectWindow.startDate);
-            else if (stInfo.reason === 'UNASSIGNED') { reasonTxt = 'Operario sin asignar'; }
+            var safePNm = String(projectMeta.name || 'Proyecto').replace(/</g,'&lt;');
             if (stInfo.reason === 'UNASSIGNED') {
               t.innerHTML = '🧪 <strong>MODO PRÁCTICA</strong> (sin envío a nube) · <strong>Operario sin asignar</strong>. Cuando el supervisor te asigne a un proyecto y estación, tu turno se activará automáticamente.';
               if (cfgDesc) cfgDesc.textContent = 'Operario sin asignar: estás en Modo Práctica local sin envío a la nube hasta que el supervisor te asigne a un proyecto.';
             } else {
-              if (stInfo.reason === 'AFTER_PROJECT') reasonTxt = safePNm + ' finalizó el ' + fmtShortDate(projectWindow.endDate);
+              var meA = (typeof myProf === 'function') ? myProf() : { uid: '' };
+              var curH = (typeof shiftStartHourSync === 'number') ? shiftStartHourSync : 6;
+              var hN = (curH + 12) % 24;
+              var pad2N = function (v) { return String(v).padStart(2, '0'); };
+              var myAssignedShiftTxt = '';
+              if (stObj && meA && meA.uid) {
+                if (stObj.nightLeadUid === meA.uid && stObj.dayLeadUid !== meA.uid) {
+                  myAssignedShiftTxt = 'Turno Noche (' + pad2N(hN) + ':00–' + pad2N(curH) + ':00)';
+                } else if (stObj.dayLeadUid === meA.uid && stObj.nightLeadUid !== meA.uid) {
+                  myAssignedShiftTxt = 'Turno Día (' + pad2N(curH) + ':00–' + pad2N(hN) + ':00)';
+                }
+              }
+              var assignLine = safePNm + ' · ' + String(stObj.id || '').replace(/</g,'&lt;') + ' ' + String(stObj.name || '').replace(/</g,'&lt;') + (myAssignedShiftTxt ? (' · ' + myAssignedShiftTxt) : '');
+              var reasonTxt = 'Asignado a ' + assignLine;
+              if (stInfo.reason === 'BEFORE_PROJECT') {
+                reasonTxt = 'Asignado a ' + assignLine + ' (inicia ' + fmtShortDate(projectWindow.startDate) + ')';
+              } else if (stInfo.reason === 'AFTER_PROJECT') {
+                reasonTxt = safePNm + ' finalizó el ' + fmtShortDate(projectWindow.endDate);
+              }
               t.innerHTML = '🧪 <strong>MODO PRÁCTICA</strong> (sin envío a nube) · ' + reasonTxt + '. Al iniciar tu turno oficial se pondrá en 0 automático.';
               if (cfgDesc) cfgDesc.textContent = 'Modo Práctica activo: puedes probar los botones libremente sin registrar nada en la nube. Al segundo exacto en que inicie tu turno oficial, el contador vuelve a 0 y empieza el registro real.';
             }
@@ -5610,6 +5628,7 @@
                     try { localStorage.setItem(K_V44_CLOUD_PROJECTS, JSON.stringify(d.projects)); } catch (e) {}
                     if (Array.isArray(d.notices)) noticesList = d.notices;
                     resolveAutonomousProjectV44();
+                    renderNoticeBanner();
                     return;
                   }
                   if (typeof d.activeProjectId === 'string') {
@@ -5688,25 +5707,30 @@
       function renderNoticeBanner() {
         var nb = document.getElementById('mpNoticeBanner');
         var nt = document.getElementById('mpNoticeText');
+        var rb = document.getElementById('relayBanner');
         if (!nb || !nt) return;
         var me = myProf();
+        var myUid = (me && me.uid && me.uid !== 'local') ? me.uid : '';
         var pending = (noticesList || []).filter(function (n) {
-          return n && n.id && !ackSet[n.id] && (!n.targetUid || n.targetUid === me.uid || n.targetUid === 'ALL');
+          return n && n.id && !ackSet[n.id] && myUid && n.targetUid === myUid;
         });
         if (!pending.length) {
           nb.style.display = 'none';
+          if (rb) rb.style.display = 'flex';
           return;
         }
         var latest = pending[pending.length - 1];
         nb.style.display = 'flex';
+        if (rb) rb.style.display = 'none';
         nb.className = latest.type === 'EMERGENCIA' ? 'relay-banner rb-waiting' : 'relay-banner rb-incoming';
         nb.setAttribute('data-notice-id', latest.id);
-        nt.innerHTML = '<strong>🔔 Aviso del Supervisor:</strong> ' + String(latest.message || '').replace(/</g, '&lt;');
+        var cleanMsg = String(latest.message || '').replace(/[*_]/g, '').replace(/</g, '&lt;');
+        nt.innerHTML = '<strong>🔔 Asignación:</strong> ' + cleanMsg;
         try {
           if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
           if (typeof Notification !== 'undefined' && Notification.permission === 'granted' && !window['__notified_' + latest.id]) {
             window['__notified_' + latest.id] = true;
-            new Notification('Conteo Vehicular E02', { body: latest.message || 'Nueva asignación de turno' });
+            new Notification('Conteo Vehicular', { body: String(latest.message || 'Nueva asignación de turno').replace(/[*_]/g, '') });
           }
         } catch (e) {}
       }
@@ -5714,13 +5738,18 @@
       var btnAck = document.getElementById('btnMpNoticeAck');
       if (btnAck) {
         btnAck.addEventListener('click', function () {
+          var me = myProf();
+          var myUid = (me && me.uid && me.uid !== 'local') ? me.uid : '';
+          var nowAck = Date.now();
+          (noticesList || []).forEach(function (n) {
+            if (n && n.id && myUid && n.targetUid === myUid) ackSet[n.id] = nowAck;
+          });
           var nb = document.getElementById('mpNoticeBanner');
           var nid = nb ? nb.getAttribute('data-notice-id') : '';
-          if (nid) {
-            ackSet[nid] = Date.now();
-            try { localStorage.setItem(K_ACK_NOTICES, JSON.stringify(ackSet)); } catch (e) {}
-          }
+          if (nid) ackSet[nid] = nowAck;
+          try { localStorage.setItem(K_ACK_NOTICES, JSON.stringify(ackSet)); } catch (e) {}
           renderNoticeBanner();
+          if (typeof syncAssignmentUI === 'function') syncAssignmentUI();
         });
       }
 
