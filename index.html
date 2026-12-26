@@ -1132,6 +1132,38 @@
       gap: 5px !important;
       flex-shrink: 0 !important;
     }
+    .topbar-op-name {
+      display: inline-block;
+      max-width: 145px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 14px;
+      font-weight: 800;
+      color: #f8fafc;
+      letter-spacing: -0.01em;
+    }
+    .topbar-logout-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.55);
+      color: #fecaca;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      line-height: 1.1;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+    .topbar-logout-btn:active {
+      background: rgba(239, 68, 68, 0.34);
+      transform: scale(0.96);
+    }
     .view-bar.v4-clean {
       display: flex !important;
       align-items: center !important;
@@ -1302,7 +1334,7 @@
   <div class="pro-auth-overlay" id="proAuthOverlay">
     <div class="pro-auth-card">
       <div class="pro-auth-logo">
-        <div class="pro-auth-badge">E02<span></span></div>
+        <div class="pro-auth-badge">Conteo Vehicular</div>
         <div>
           <h2>Conteo Vehicular</h2>
           <p>Acceso exclusivo para equipo asignado</p>
@@ -1413,7 +1445,7 @@
   <header class="topbar">
     <div class="topbar-row1 v4-clean">
       <div class="brand">
-        <span class="brand-title">E02 <span style="background:#10b981;color:#020617;font-size:9px;padding:1px 5px;border-radius:999px;font-weight:900;vertical-align:middle;"></span></span>
+        <span class="brand-title topbar-op-name" id="topbarOpName" title="Operario activo">Conteo Vehicular</span>
         <span class="pro-pill offline" id="proSyncPill" style="cursor:pointer;" title="Toca para ver ajustes y cuenta">● Sin sesión</span>
       </div>
       <div class="hour-controls">
@@ -1421,6 +1453,7 @@
         <button type="button" class="hour-pill" id="btnOpenHour" style="display:none !important;" disabled aria-hidden="true">
           <span id="activeHourLabel">08:00 a 09:00</span> ▾
         </button>
+        <button type="button" class="topbar-logout-btn" id="btnTopLogout" style="display:none;" title="Cerrar sesión" aria-label="Cerrar sesión">Salir</button>
       </div>
     </div>
 
@@ -1758,11 +1791,11 @@
         { id: 'semi_2s1_2s2', name: 'SEMI 2S1/2S2', cat: 'Semi Trayler' },
         { id: 'semi_2s3', name: 'SEMI 2S3', cat: 'Semi Trayler' },
         { id: 'semi_3s1_3s2', name: 'SEMI 3S1 / 3S2', cat: 'Semi Trayler' },
-        { id: 'semi_3s3_mas', name: 'SEMI >= 3S3', cat: 'Semi Trayler' },
+        { id: 'semi_3s3_mas', name: 'SEMI >=3S3', cat: 'Semi Trayler' },
         { id: 'trayler_2t2', name: 'TRÁILER 2T2', cat: 'Trayler' },
         { id: 'trayler_2t3', name: 'TRÁILER 2T3', cat: 'Trayler' },
         { id: 'trayler_3t2', name: 'TRÁILER 3T2', cat: 'Trayler' },
-        { id: 'trayler_3t3_mas', name: 'TRAYLER >= 3T3', cat: 'Trayler' }
+        { id: 'trayler_3t3_mas', name: 'TRÁILER >=3T3', cat: 'Trayler' }
       ];
 
       // Paleta v2.1 colores PLANOS (un solo color por grupo según agrupación definida)
@@ -1940,10 +1973,10 @@
           { key: 'semi_2s1_2s2', label: 'SEMI 2S1/2S2', cat: 'Semi Trayler', memberIds: ['semi_2s1_2s2'], visible: true },
           { key: 'semi_2s3', label: 'SEMI 2S3', cat: 'Semi Trayler', memberIds: ['semi_2s3'], visible: true },
           { key: 'semi_3s1_3s2', label: 'SEMI 3S1 / 3S2', cat: 'Semi Trayler', memberIds: ['semi_3s1_3s2'], visible: true },
-          { key: 'semi_3s3_mas', label: 'SEMI >= 3S3', cat: 'Semi Trayler', memberIds: ['semi_3s3_mas'], visible: true },
+          { key: 'semi_3s3_mas', label: 'SEMI >=3S3', cat: 'Semi Trayler', memberIds: ['semi_3s3_mas'], visible: true },
           { key: 'trayler_2t2_2t3', label: 'TRÁILER 2T2/2T3', cat: 'Trayler', memberIds: ['trayler_2t2', 'trayler_2t3'], visible: true },
           { key: 'trayler_3t2', label: 'TRÁILER 3T2', cat: 'Trayler', memberIds: ['trayler_3t2'], visible: true },
-          { key: 'trayler_3t3_mas', label: 'TRAYLER >= 3T3', cat: 'Trayler', memberIds: ['trayler_3t3_mas'], visible: true },
+          { key: 'trayler_3t3_mas', label: 'TRÁILER >=3T3', cat: 'Trayler', memberIds: ['trayler_3t3_mas'], visible: true },
           { key: 'moto', label: 'MOTO', cat: 'Ligeros', memberIds: ['moto'], visible: true },
           { key: 'mototaxi', label: 'MOTOTAXI', cat: 'Ligeros', memberIds: ['mototaxi'], visible: true },
           { key: 'motocarga', label: 'MOTO CARGA', cat: 'Ligeros', memberIds: ['motocarga'], visible: true }
@@ -2150,12 +2183,12 @@
             if (u === '2S1/2S2' || u === '2S1 / 2S2') return 'SEMI 2S1/2S2';
             if (u === '2S3') return 'SEMI 2S3';
             if (u === '3S1/3S2' || u === '3S1 / 3S2') return 'SEMI 3S1/3S2';
-            if (u === '>=3S3') return 'SEMI >=3S3';
+            if (u === '>=3S3' || u === '>= 3S3' || u === 'SEMI >= 3S3') return 'SEMI >=3S3';
             if (u === '2T2 / 2T3' || u === '2T2/2T3' || u === 'TRAYLER 2T2 / 2T3') return 'TRÁILER 2T2/2T3';
             if (u === '2T2' || u === 'TRAYLER 2T2') return 'TRÁILER 2T2';
             if (u === '2T3' || u === 'TRAYLER 2T3') return 'TRÁILER 2T3';
             if (u === '3T2' || u === 'TRAYLER 3T2') return 'TRÁILER 3T2';
-            if (u === '>=3T3' || u === 'TRAYLER >=3T3') return 'TRÁILER >=3T3';
+            if (u === '>=3T3' || u === '>= 3T3' || u === 'TRAYLER >=3T3' || u === 'TRAYLER >= 3T3') return 'TRÁILER >=3T3';
             return u;
           }
           var nextSlots = groups.map(function (g) {
@@ -2529,7 +2562,31 @@
         return html;
       }
 
+      function normalizeVehicleLabel(rawLbl) {
+        var u = String(rawLbl || '').trim().toUpperCase();
+        if (u === 'C 2E' || u === 'C2E' || u === 'CAMIÓN 2E' || u === 'CAMION 2E') return 'CAMIÓN C2E';
+        if (u === 'C 3E' || u === 'C3E' || u === 'CAMIÓN 3E' || u === 'CAMION 3E') return 'CAMIÓN C3E';
+        if (u === 'C 4E' || u === 'C4E' || u === 'CAMIÓN 4E' || u === 'CAMION 4E') return 'CAMIÓN C4E';
+        if (u === '2S1/2S2' || u === '2S1 / 2S2' || u === 'SEMI 2S1 / 2S2') return 'SEMI 2S1/2S2';
+        if (u === '2S3') return 'SEMI 2S3';
+        if (u === '3S1/3S2' || u === '3S1 / 3S2' || u === 'SEMI 3S1 / 3S2') return 'SEMI 3S1/3S2';
+        if (u === '>=3S3' || u === '>= 3S3' || u === 'SEMI >= 3S3') return 'SEMI >=3S3';
+        if (u === '2T2 / 2T3' || u === '2T2/2T3' || u === 'TRAYLER 2T2 / 2T3' || u === 'TRAYLER 2T2/2T3') return 'TRÁILER 2T2/2T3';
+        if (u === '2T2' || u === 'TRAYLER 2T2') return 'TRÁILER 2T2';
+        if (u === '2T3' || u === 'TRAYLER 2T3') return 'TRÁILER 2T3';
+        if (u === '3T2' || u === 'TRAYLER 3T2') return 'TRÁILER 3T2';
+        if (u === '>=3T3' || u === '>= 3T3' || u === 'TRAYLER >=3T3' || u === 'TRAYLER >= 3T3') return 'TRÁILER >=3T3';
+        return u;
+      }
+
       function renderAll() {
+        if (state && Array.isArray(state.slots)) {
+          for (var __si = 0; __si < state.slots.length; __si++) {
+            if (state.slots[__si] && state.slots[__si].label) {
+              state.slots[__si].label = normalizeVehicleLabel(state.slots[__si].label);
+            }
+          }
+        }
         var countsObj = getCountsForLevel(state.viewLevel);
         var totals = getOverallTotals(countsObj);
         var isAltMode = (state.activeRoad === 'alt');
@@ -4594,6 +4651,8 @@
       var supLink = document.getElementById('linkProSupervisor');
       var overlay = document.getElementById('proAuthOverlay');
       var modeBadge = document.getElementById('proShiftModeBadge');
+      var topName = document.getElementById('topbarOpName');
+      var btnTopLogout = document.getElementById('btnTopLogout');
 
       if (modeBadge) {
         var m = (activeBlock && activeBlock.shiftMode) ? activeBlock.shiftMode : getEffectiveMode(Date.now());
@@ -4604,9 +4663,14 @@
         if (overlay) overlay.classList.remove('hidden');
         if (pill) { pill.className = 'pro-pill offline'; pill.textContent = '● Sin sesión'; }
         if (supLink) supLink.style.display = 'none';
+        if (topName) { topName.textContent = 'Conteo Vehicular'; topName.title = 'Conteo Vehicular'; }
+        if (btnTopLogout) btnTopLogout.style.display = 'none';
       } else {
         if (overlay) overlay.classList.add('hidden');
         if (supLink) supLink.style.display = (currentProfile.uid === SUPERVISOR_UID) ? 'inline-block' : 'none';
+        var opDisplayName = String(currentProfile.name || currentProfile.displayName || currentProfile.username || 'Operario').trim();
+        if (topName) { topName.textContent = opDisplayName; topName.title = opDisplayName; }
+        if (btnTopLogout) btnTopLogout.style.display = 'inline-flex';
         var opColor = (currentProfile && currentProfile.color) ? currentProfile.color : '#38bdf8';
         var opDotHtml = '<span class="op-id-dot" style="background:' + opColor + ';"></span>';
         if (pill) {
@@ -4621,7 +4685,7 @@
             pill.innerHTML = opDotHtml + reportQueue.length + ' bloq. pend.';
           } else if (fbReady) {
             pill.className = 'pro-pill online';
-            pill.innerHTML = opDotHtml + 'En línea · ' + String(currentProfile.name || 'OK').replace(/</g, '&lt;');
+            pill.innerHTML = opDotHtml + 'En línea';
           } else {
             pill.className = 'pro-pill offline';
             pill.innerHTML = opDotHtml + 'Local · ' + reportQueue.length + ' bloq.';
@@ -5069,20 +5133,29 @@
         if (window.__ConteoBridge && window.__ConteoBridge.toast) window.__ConteoBridge.toast('Verificando bloques pendientes…');
       });
     }
+    function performProLogout() {
+      var opName = (currentProfile && (currentProfile.name || currentProfile.displayName || currentProfile.username)) ? String(currentProfile.name || currentProfile.displayName || currentProfile.username).trim() : '';
+      if (reportQueue.length > 0) {
+        var okPending = confirm('Tienes ' + reportQueue.length + ' bloque(s) pendientes por subir. ¿Seguro que quieres cerrar sesión ahora?');
+        if (!okPending) return;
+      } else {
+        var okOut = confirm(opName ? ('¿Cerrar sesión de ' + opName + '?') : '¿Seguro que quieres cerrar sesión?');
+        if (!okOut) return;
+      }
+      currentProfile = null;
+      saveJson(K_PROFILE, null);
+      if (fbReady && auth) { auth.signOut().catch(function () {}); }
+      var modal = document.getElementById('modalProAccount');
+      if (modal) modal.classList.remove('open');
+      updateUI();
+    }
     var btnLogout = document.getElementById('btnProLogout');
     if (btnLogout) {
-      btnLogout.addEventListener('click', function () {
-        if (reportQueue.length > 0) {
-          var ok = confirm('Tienes ' + reportQueue.length + ' bloque(s) pendientes por subir. ¿Seguro que quieres cerrar sesión ahora?');
-          if (!ok) return;
-        }
-        currentProfile = null;
-        saveJson(K_PROFILE, null);
-        if (fbReady && auth) { auth.signOut().catch(function () {}); }
-        var modal = document.getElementById('modalProAccount');
-        if (modal) modal.classList.remove('open');
-        updateUI();
-      });
+      btnLogout.addEventListener('click', performProLogout);
+    }
+    var btnTopLogoutEl = document.getElementById('btnTopLogout');
+    if (btnTopLogoutEl) {
+      btnTopLogoutEl.addEventListener('click', performProLogout);
     }
 
     // Despertar automático tras pantalla apagada / cambio de pestaña (Mulder #1)
