@@ -1323,7 +1323,7 @@
   <meta name="theme-color" content="#020617" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Conteo PRO" />
+  <meta name="apple-mobile-web-app-title" content="Conteo Vehicular" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
@@ -1363,7 +1363,7 @@
   <div class="modal-backdrop" id="modalProAccount">
     <div class="modal">
       <div class="modal-header">
-        <h3>Sesión y Sincronización PRO</h3>
+        <h3>Sesión y Sincronización</h3>
         <button type="button" class="close-btn" data-close="modalProAccount">✕</button>
       </div>
       <div class="modal-body" style="font-size:13px;line-height:1.5;">
@@ -1481,7 +1481,10 @@
       <span class="mp-station-pill" id="mpStationPill">📍 P1 · PE-1S Tacna Sur</span>
       <span id="relayBannerText">—</span>
     </div>
-    <span class="relay-lock-pill" id="mpAssignLockBadge">🔒 Automático</span>
+    <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+      <span class="relay-lock-pill" id="mpAssignLockBadge">🔒 Automático</span>
+      <button type="button" class="pro-mini-btn" id="btnDismissPracticeBanner" style="display:none;font-size:11px;padding:4px 10px;white-space:nowrap;background:rgba(148,163,184,.20);border-color:rgba(148,163,184,.50);color:#f1f5f9;font-weight:800;">OK</button>
+    </div>
   </div>
 
   <!-- Main Content -->
@@ -2220,6 +2223,34 @@
           saveState();
           if (typeof updateUndoBtn === 'function') updateUndoBtn();
           if (typeof renderAll === 'function') renderAll();
+        },
+        applyStationConfig: function (cfg) {
+          if (!cfg || !state) return;
+          var changed = false;
+          var nextSt = String(cfg.estacion || '').trim();
+          var nextCod = String(cfg.codigo || '').trim();
+          if (state.meta) {
+            if (state.meta.estacion !== nextSt) { state.meta.estacion = nextSt; changed = true; }
+            if (state.meta.codigo !== nextCod) { state.meta.codigo = nextCod; changed = true; }
+          }
+          if (state.station !== nextSt) { state.station = nextSt; changed = true; }
+          if (state.code !== nextCod) { state.code = nextCod; changed = true; }
+          var rl = cfg.rowLabels;
+          if (rl) {
+            var cur = state.rowLabels || {};
+            if (cur.r1 !== rl.r1 || cur.r2 !== rl.r2 || cur.r3 !== rl.r3 || cur.r4 !== rl.r4) {
+              state.rowLabels = { r1: rl.r1, r2: rl.r2, r3: rl.r3, r4: rl.r4 };
+              changed = true;
+            }
+          }
+          if (!cfg.hasAlt && state.activeRoad === 'alt') {
+            state.activeRoad = 'main';
+            changed = true;
+          }
+          if (changed) {
+            saveState();
+            if (typeof renderAll === 'function') renderAll();
+          }
         }
       };
 
@@ -3945,7 +3976,7 @@
         ctx.stroke();
 
         var pngFecha = safeScope === '12h' ? formatShortDate(lastSh.startDate) : formatShortDate(prevHr.date);
-        var opNm = (typeof currentProfile !== 'undefined' && currentProfile && currentProfile.name) ? currentProfile.name : '';
+        var opNm = (window.__ConteoCurrentProfile && window.__ConteoCurrentProfile.name) ? window.__ConteoCurrentProfile.name : '';
         ctx.fillStyle = '#0f172a';
         ctx.textAlign = 'left';
         ctx.font = 'bold 11.5px Arial, sans-serif';
@@ -4466,6 +4497,7 @@
     }
 
     var currentProfile = loadJson(K_PROFILE, null);
+    window.__ConteoCurrentProfile = currentProfile;
     var shiftCfg = loadJson(K_SHIFT_CFG, { blockMode: '60', pendingBlockMode: null, effectiveFromMs: 0, shiftStartHour: 6 });
     function applySyncedShiftStartHour(hVal) {
       var h = parseInt(hVal, 10);
@@ -5017,7 +5049,9 @@
           if (user) {
             var handleRevoked = function () {
               currentProfile = null;
+              window.__ConteoCurrentProfile = null;
               saveJson(K_PROFILE, null);
+              if (window.__ConteoMultiPoint && typeof window.__ConteoMultiPoint.refresh === 'function') window.__ConteoMultiPoint.refresh();
               var errBox = document.getElementById('proLoginErr');
               if (errBox) {
                 errBox.textContent = 'Tu acceso fue retirado por el supervisor.';
@@ -5029,8 +5063,10 @@
             var existingName = (currentProfile && currentProfile.uid === user.uid && currentProfile.name) ? currentProfile.name : (user.email ? user.email.split('@')[0] : 'Operador');
             var existingColor = (currentProfile && currentProfile.uid === user.uid && currentProfile.color) ? currentProfile.color : '#38bdf8';
             currentProfile = { uid: user.uid, email: user.email || '', name: existingName, color: existingColor };
+            window.__ConteoCurrentProfile = currentProfile;
             saveJson(K_PROFILE, currentProfile);
             updateUI();
+            if (window.__ConteoMultiPoint && typeof window.__ConteoMultiPoint.refresh === 'function') window.__ConteoMultiPoint.refresh();
 
             // Escuchar configuración global de frecuencia del turno (config/shift)
             unsubShiftCfg = db.collection('config').doc('shift').onSnapshot(function (snap) {
@@ -5091,7 +5127,9 @@
           } else {
             if (navigator.onLine) {
               currentProfile = null;
+              window.__ConteoCurrentProfile = null;
               saveJson(K_PROFILE, null);
+              if (window.__ConteoMultiPoint && typeof window.__ConteoMultiPoint.refresh === 'function') window.__ConteoMultiPoint.refresh();
             }
             updateUI();
           }
@@ -5318,7 +5356,7 @@
       var K_ACK_NOTICES = 'conteo_op_v42_ack_notices';
       var todayIsoInit = (function () { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); })();
       var endIsoInit = (function () { var d = new Date(Date.now() + 6*86400000); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); })();
-      var projectWindow = { startDate: isPrev ? todayIsoInit : '', endDate: isPrev ? endIsoInit : '', startMs: 0 };
+      var projectWindow = { startDate: isPrev ? todayIsoInit : '', endDate: isPrev ? endIsoInit : '', startMs: 0, endMs: 0 };
       var projectMeta = { id: isPrev ? 'proj_tacna_dic' : '', name: isPrev ? 'Tacna PE-1S — Dic 2026' : 'Sin proyecto activo' };
       var K_V44_CLOUD_PROJECTS = 'conteo_v44_cloud_projects';
       var cloudProjectsV44 = null;
@@ -5361,14 +5399,16 @@
         for (var i = 0; i < cloudProjectsV44.length; i++) {
           var pr = cloudProjectsV44[i];
           if (!pr || !pr.startDate) continue;
-          var sH = (typeof pr.startHour === 'number') ? pr.startHour : (typeof pr.shiftStartHour === 'number' ? pr.shiftStartHour : 6);
+          var shP = (typeof pr.shiftStartHour === 'number' && !isNaN(pr.shiftStartHour)) ? pr.shiftStartHour : 6;
+          var sH = (typeof pr.startHour === 'number' && !isNaN(pr.startHour)) ? pr.startHour : shP;
           var sMs = parseIsoStartMsIdx(pr.startDate, sH);
-          var eMs = parseIsoEndMsIdx(pr.endDate || pr.startDate);
+          var eBase = parseIsoStartMsIdx(pr.endDate || pr.startDate, shP);
+          var eMs = (eBase !== null) ? (eBase + 86400000) : parseIsoEndMsIdx(pr.endDate || pr.startDate);
           if (sMs === null || eMs === null) continue;
-          if (nowMs >= sMs && nowMs <= eMs) {
-            if (myUid && isUidAssignedInProjectV45(pr, myUid)) activeMatches.push({ proj: pr, sMs: sMs });
+          if (nowMs >= sMs && nowMs < eMs) {
+            if (myUid && isUidAssignedInProjectV45(pr, myUid)) activeMatches.push({ proj: pr, sMs: sMs, eMs: eMs });
           } else if (nowMs < sMs) {
-            if (myUid && isUidAssignedInProjectV45(pr, myUid)) pendingMatches.push({ proj: pr, sMs: sMs });
+            if (myUid && isUidAssignedInProjectV45(pr, myUid)) pendingMatches.push({ proj: pr, sMs: sMs, eMs: eMs });
           }
         }
         pendingMatches.sort(function (a, b) { return a.sMs - b.sMs; });
@@ -5377,7 +5417,7 @@
         if (chosen) {
           var ap = chosen.proj;
           projectMeta = { id: ap.id || '', name: ap.name || 'Proyecto Activo' };
-          projectWindow = { startDate: ap.startDate || '', endDate: ap.endDate || ap.startDate || '', startMs: chosen.sMs };
+          projectWindow = { startDate: ap.startDate || '', endDate: ap.endDate || ap.startDate || '', startMs: chosen.sMs, endMs: chosen.eMs || 0 };
           if (typeof ap.shiftStartHour === 'number') shiftStartHourSync = ap.shiftStartHour;
           stations = Array.isArray(ap.stations) ? ap.stations : [];
           try { localStorage.setItem(K_STATIONS, JSON.stringify(stations)); } catch (e) {}
@@ -5386,7 +5426,7 @@
           }
         } else {
           projectMeta = { id: '', name: 'Operario sin asignar' };
-          projectWindow = { startDate: '', endDate: '', startMs: 0 };
+          projectWindow = { startDate: '', endDate: '', startMs: 0, endMs: 0 };
           stations = [];
           try { localStorage.removeItem(K_STATIONS); } catch (e) {}
         }
@@ -5407,7 +5447,20 @@
 
       function myProf() {
         try {
-          if (typeof currentProfile !== 'undefined' && currentProfile) return currentProfile;
+          if (window.__ConteoCurrentProfile && window.__ConteoCurrentProfile.uid) return window.__ConteoCurrentProfile;
+        } catch (e) {}
+        try {
+          if (window.firebase && firebase.auth && firebase.auth().currentUser) {
+            var u = firebase.auth().currentUser;
+            return { uid: u.uid, email: u.email || '', name: u.displayName || (u.email ? u.email.split('@')[0] : 'Operador'), color: '#38bdf8', stationId: '' };
+          }
+        } catch (e) {}
+        try {
+          var rawP = localStorage.getItem('conteo_pro_profile_v1');
+          if (rawP) {
+            var pObj = JSON.parse(rawP);
+            if (pObj && pObj.uid) return pObj;
+          }
         } catch (e) {}
         return isPrev
           ? { uid: 'op1', name: 'Diego Quispe', color: '#38bdf8', stationId: 'P1' }
@@ -5473,7 +5526,9 @@
         if (projectWindow.startDate && tdNow < projectWindow.startDate) {
           return { official: false, reason: 'BEFORE_PROJECT', res: res };
         }
-        if (projectWindow.endDate && tdNow > projectWindow.endDate) {
+        if (projectWindow.endMs) {
+          if (Date.now() >= projectWindow.endMs) return { official: false, reason: 'AFTER_PROJECT', res: res };
+        } else if (projectWindow.endDate && tdNow > projectWindow.endDate) {
           return { official: false, reason: 'AFTER_PROJECT', res: res };
         }
         return { official: true, reason: 'OFFICIAL', res: res };
@@ -5517,15 +5572,13 @@
         }
 
         try {
-          if (typeof state !== 'undefined' && state) {
-            if (state.meta) {
-              state.meta.estacion = stObj.name;
-              state.meta.codigo = stObj.id;
-            }
-            var changedDir = (!state.rowLabels || state.rowLabels.r1 !== d1 || state.rowLabels.r2 !== d2 || state.rowLabels.r3 !== d3 || state.rowLabels.r4 !== d4);
-            if (!hasAlt && state.activeRoad === 'alt') { state.activeRoad = 'main'; changedDir = true; }
-            state.rowLabels = { r1: d1, r2: d2, r3: d3, r4: d4 };
-            if (changedDir && typeof renderAll === 'function') renderAll();
+          if (window.__ConteoBridge && typeof window.__ConteoBridge.applyStationConfig === 'function') {
+            window.__ConteoBridge.applyStationConfig({
+              estacion: stObj.name,
+              codigo: stObj.id,
+              rowLabels: { r1: d1, r2: d2, r3: d3, r4: d4 },
+              hasAlt: hasAlt
+            });
           }
         } catch (e) {}
 
@@ -5570,16 +5623,30 @@
           var nbCur = document.getElementById('mpNoticeBanner');
           var noticeActive = !!(nbCur && nbCur.style.display && nbCur.style.display !== 'none');
           b.style.display = noticeActive ? 'none' : 'flex';
+          var dismissBtn = document.getElementById('btnDismissPracticeBanner');
           if (stInfo.official && stInfo.reason === 'EMERGENCIA') {
+            if (dismissBtn) dismissBtn.style.display = 'none';
+            t.style.display = '';
             b.className = 'relay-banner rb-incoming';
             t.innerHTML = '🚨 <strong>EN TURNO OFICIAL (Reemplazo)</strong> · ' + shiftTxt + ' · Vías ' + d1 + '/' + d2;
             if (cfgDesc) cfgDesc.textContent = 'El supervisor te asignó como reemplazo de emergencia en ' + stObj.name + '. Tus bloques se graban en la nube.';
           } else if (stInfo.official) {
+            if (dismissBtn) dismissBtn.style.display = 'none';
+            t.style.display = '';
             var pRangeTxt = (projectWindow.startDate && projectWindow.endDate) ? (' · ' + fmtShortDate(projectWindow.startDate) + '→' + fmtShortDate(projectWindow.endDate)) : '';
             b.className = 'relay-banner rb-owner';
             t.innerHTML = '✅ <strong>EN TURNO OFICIAL</strong> · <span style="color:#bae6fd;">' + String(projectMeta.name || 'Proyecto').replace(/</g,'&lt;') + '</span> (' + shiftTxt + ') · Vías ' + d1 + '/' + d2 + (hasAlt ? (' · Alt ' + d3.charAt(0) + '/' + d4.charAt(0)) : ' · 1 av.') + pRangeTxt;
             if (cfgDesc) cfgDesc.textContent = 'Turno oficial activo en ' + stObj.name + '. Al finalizar tu horario pasarás automáticamente a Modo Práctica.';
           } else {
+            var curPracticeKey = String(stInfo.reason || '') + '|' + String(projectMeta.id || '') + '|' + String(stObj.id || '');
+            var dismissedKey = '';
+            try { dismissedKey = localStorage.getItem('conteo_practice_banner_ok_key') || ''; } catch (e) {}
+            var isCompact = (dismissedKey === curPracticeKey);
+            if (dismissBtn) {
+              dismissBtn.setAttribute('data-practice-key', curPracticeKey);
+              dismissBtn.style.display = isCompact ? 'none' : 'inline-flex';
+            }
+            t.style.display = isCompact ? 'none' : '';
             b.className = 'relay-banner rb-practice';
             var safePNm = String(projectMeta.name || 'Proyecto').replace(/</g,'&lt;');
             if (stInfo.reason === 'UNASSIGNED') {
@@ -5696,12 +5763,25 @@
 
       setInterval(handleOfficialStateTransition, 1000);
 
+      var btnDismissPrac = document.getElementById('btnDismissPracticeBanner');
+      if (btnDismissPrac) {
+        btnDismissPrac.addEventListener('click', function () {
+          var pk = this.getAttribute('data-practice-key') || '';
+          try { localStorage.setItem('conteo_practice_banner_ok_key', pk); } catch (e) {}
+          syncAssignmentUI();
+        });
+      }
       window.__ConteoMultiPoint = {
         getActiveStation: getActiveStation,
         getStations: function () { return stations; },
         getProjectMeta: function () { return projectMeta; },
         isOfficialShiftNow: isOfficialShiftNow,
-        refresh: function () { handleOfficialStateTransition(); syncAssignmentUI(); }
+        refresh: function () {
+          resolveAutonomousProjectV44();
+          handleOfficialStateTransition();
+          syncAssignmentUI();
+          if (typeof renderNoticeBanner === 'function') renderNoticeBanner();
+        }
       };
 
       function renderNoticeBanner() {

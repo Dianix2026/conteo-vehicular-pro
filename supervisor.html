@@ -2129,11 +2129,11 @@
         }).join('');
         var assignTags = [];
         try {
-          var allPrjs = (typeof projects !== 'undefined' && Array.isArray(projects)) ? projects : [];
+          var allPrjs = (typeof shiftAssign !== 'undefined' && shiftAssign && Array.isArray(shiftAssign.projects)) ? shiftAssign.projects : [];
           allPrjs.forEach(function (pr) {
             if (!pr || !Array.isArray(pr.stations)) return;
-            var lc = (typeof getProjectLifecycle === 'function') ? getProjectLifecycle(pr).code : 'active';
-            if (lc === 'finished') return;
+            var lc = (typeof window.__v44GetProjectLifecycle === 'function') ? window.__v44GetProjectLifecycle(pr).code : 'active';
+            if (lc === 'done' || lc === 'finished') return;
             pr.stations.forEach(function (st) {
               if (st.dayLeadUid === o.uid) assignTags.push((pr.name || 'Proyecto') + ' · ' + (st.id || 'P1') + ' (Día)');
               if (st.nightLeadUid === o.uid) assignTags.push((pr.name || 'Proyecto') + ' · ' + (st.id || 'P1') + ' (Noche)');
@@ -2848,7 +2848,7 @@
       }
       var t = rep.telemetry || {}, pks = (t.top9Picos1Min || t.top8Picos1Min || t.top5Picos1Min || []).map(function (p) { return p.minute + '(' + p.count + ')'; }).join(', ');
       var extraFoot = 'Metadatos: 1er toque ' + (t.primerToque || '—') + ' · Último ' + (t.ultimoToque || '—') + ' · Activos ' + (t.minutosActivos || 0) + '/60m · Deshacer ' + (t.totalDeshacer || 0) + ' · Top 9 picos: ' + (pks || '—');
-      var vp = (typeof getViewedProject === 'function') ? getViewedProject() : null;
+      var vp = (typeof window.getViewedProject === 'function') ? window.getViewedProject() : null;
       var res = renderUnifiedE02Png({
         cols: cols,
         hourRows: [{ label: rep.blockLabel || '', rows: rowsByNum }],
@@ -2882,7 +2882,7 @@
         var rowObj = (rep.counts && rep.counts[String(rn)]) ? rep.counts[String(rn)] : {};
         rowsByNum[rn] = cols.map(function (col) { return sumColFromRow(col, rowObj); });
       }
-      var vp = (typeof getViewedProject === 'function') ? getViewedProject() : null;
+      var vp = (typeof window.getViewedProject === 'function') ? window.getViewedProject() : null;
       var extraFills = [], fillMap = {};
       var s1 = buildE02MatrixSheet({
         sheetName: 'Matriz_E02_Bloque',
@@ -2923,7 +2923,7 @@
 
     function exportShiftXlsx() {
       var range = getActiveRange(), scoped = getFilteredReports(), cols = resolveExportColsForReports(scoped, 'xlsx');
-      var vp = (typeof getViewedProject === 'function') ? getViewedProject() : null;
+      var vp = (typeof window.getViewedProject === 'function') ? window.getViewedProject() : null;
       var opFilter = selectedUid || document.getElementById('filterOp').value;
       var opLabel = opFilter ? getOperatorName(opFilter) : 'TODOS LOS OPERADORES';
       var stationSet = {};
@@ -3009,7 +3009,7 @@
         }
         return { label: fmtHourRange(h), rows: rMap };
       });
-      var vp = (typeof getViewedProject === 'function') ? getViewedProject() : null;
+      var vp = (typeof window.getViewedProject === 'function') ? window.getViewedProject() : null;
       var res = renderUnifiedE02Png({
         cols: cols,
         hourRows: hourRows,
@@ -4330,6 +4330,7 @@
         if (op && op.stationId) return op.stationId;
         return (shiftAssign.stations[0] && shiftAssign.stations[0].id) || 'P1';
       }
+      window.getReportStationId = getReportStationId;
 
       function getActiveOpsList() {
         var ops = [];
@@ -4375,6 +4376,10 @@
       }
 
       function persistStationsCloud() {
+        if (typeof window.__v44PersistProjectsCloudSafe === 'function') {
+          window.__v44PersistProjectsCloudSafe();
+          return;
+        }
         saveShiftAssignLocal();
         if (!isPrevMP && typeof db !== 'undefined' && db) {
           db.collection('config').doc('shift').set({
@@ -4704,6 +4709,7 @@
           });
         });
       }
+      window.renderStationsManager = renderStationsManager;
 
       // Auto-inversión en formulario + Agregar punto
       var newD1 = document.getElementById('mpNewStDir1');
@@ -4943,6 +4949,7 @@
         if (eMs !== null && nowMs >= eMs) return { code: 'done', cls: 'st-done', emoji: '🏁', label: '🏁 Finalizado · Solo lectura' };
         return { code: 'active', cls: 'st-active', emoji: '🟢', label: '🟢 Activo · Sellado 🔒' };
       }
+      window.__v44GetProjectLifecycle = getProjectLifecycle;
 
       function isProjectEditable(p) {
         if (!p) return false;
@@ -5000,6 +5007,7 @@ initProjects();
         if (!list.length) return null;
         return list.find(function (p) { return p.id === v44ViewedProjectId; }) || getLiveFieldProject() || list[0] || null;
       }
+      window.getViewedProject = getViewedProject;
 
       function initProjects() {
         if (!Array.isArray(shiftAssign.projects)) shiftAssign.projects = [];
@@ -5331,6 +5339,7 @@ initProjects();
           };
           db.collection('config').doc('shift').set(payload, { merge: true }).catch(function () {});
         }
+        try { if (typeof renderOpDirectory === 'function') renderOpDirectory(); } catch (e) {}
       }
 
       window.__v44PersistProjectsCloudSafe = persistProjectsCloudSafe;
@@ -5374,7 +5383,8 @@ initProjects();
           }));
         } catch (e) {}
         renderLevel0UI();
-        if (typeof renderStationsManager === 'function') renderStationsManager();
+        if (typeof window.renderStationsManager === 'function') window.renderStationsManager();
+        try { if (typeof renderOpDirectory === 'function') renderOpDirectory(); } catch (e) {}
         render();
       }
 
@@ -5585,7 +5595,7 @@ initProjects();
           if (!(ms >= lastClosed.startMs && ms < lastClosed.endMs)) return false;
           if (!isAll && (r.operatorUid || r.uid) !== uid) return false;
           if (!reportMatchesViewedProject(r)) return false;
-          if (stVal !== 'all' && typeof getReportStationId === 'function' && getReportStationId(r) !== stVal) return false;
+          if (stVal !== 'all' && typeof window.getReportStationId === 'function' && window.getReportStationId(r) !== stVal) return false;
           return true;
         });
         var sumVeh = scoped.reduce(function (acc, r) { return acc + Number(r.totalVehiculos || 0); }, 0);
@@ -6152,7 +6162,7 @@ initProjects();
           shiftAssign.stations = [];
           if (typeof saveShiftAssignLocal === 'function') saveShiftAssignLocal();
           renderLevel0UI();
-          if (typeof renderStationsManager === 'function') renderStationsManager();
+          if (typeof window.renderStationsManager === 'function') window.renderStationsManager();
           render();
         }
         persistProjectsCloudSafe();
@@ -6186,7 +6196,7 @@ initProjects();
         if (rIn) rIn.value = '';
         if (emgForm) emgForm.classList.remove('open');
         renderLevel0UI();
-        if (typeof renderStationsManager === 'function') renderStationsManager();
+        if (typeof window.renderStationsManager === 'function') window.renderStationsManager();
         showInlineMsg('v44ProjFeedback', '⚠️ Proyecto desbloqueado por emergencia. Vuelve a sellar al terminar.', true);
       });
       if (btnRelock) btnRelock.addEventListener('click', function () {
@@ -6200,7 +6210,7 @@ initProjects();
         v44EmgReasonText = '';
         persistProjectsCloudSafe();
         renderLevel0UI();
-        if (typeof renderStationsManager === 'function') renderStationsManager();
+        if (typeof window.renderStationsManager === 'function') window.renderStationsManager();
         render();
         showInlineMsg('v44ProjFeedback', '🔒 Cambios de emergencia guardados y proyecto sellado nuevamente.', false);
       });
@@ -6243,7 +6253,7 @@ initProjects();
                 try { localStorage.setItem(K_V44_PROJECTS, JSON.stringify({ viewedProjectId: '', projects: [] })); } catch (e) {}
                 if (typeof saveShiftAssignLocal === 'function') saveShiftAssignLocal();
                 renderLevel0UI();
-                if (typeof renderStationsManager === 'function') renderStationsManager();
+                if (typeof window.renderStationsManager === 'function') window.renderStationsManager();
                 render();
               } else {
                 var stillExists = d.projects.some(function (p) { return p.id === v44ViewedProjectId; });
@@ -6538,7 +6548,7 @@ initProjects();
             var renIn = document.getElementById('v43MapStationName');
             if (renIn && renIn.value.trim()) st.name = renIn.value.trim();
             persistProjectsCloudSafe();
-            if (typeof renderStationsManager === 'function') renderStationsManager();
+            if (typeof window.renderStationsManager === 'function') window.renderStationsManager();
             render();
             showInlineMsg('v44ProjFeedback', '✓ Ubicación actualizada para ' + st.id + ' (' + coordStr + ').', false);
           }
@@ -6588,9 +6598,9 @@ initProjects();
         applySealingToOperadoresUI();
       }
 
-      if (typeof renderStationsManager === 'function') {
-        var _origRenderStationsV44 = renderStationsManager;
-        renderStationsManager = function () {
+      if (typeof window.renderStationsManager === 'function') {
+        var _origRenderStationsV44 = window.renderStationsManager;
+        window.renderStationsManager = function () {
           _origRenderStationsV44();
           injectMapButtonsOnStations();
         };
@@ -6609,7 +6619,7 @@ initProjects();
         if (prevCode && prevCode !== curCode) {
           if (curCode === 'active') { v44EmgUnlockedId = null; v44EmgReasonText = ''; }
           renderLevel0UI();
-          if (typeof renderStationsManager === 'function') renderStationsManager();
+          if (typeof window.renderStationsManager === 'function') window.renderStationsManager();
           persistProjectsCloudSafe();
         }
         vpNow._v44LastLcCode = curCode;
