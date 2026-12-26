@@ -1,8 +1,8 @@
 {
   "id": "./supervisor.html",
-  "name": "Supervisor E02 Pro",
-  "short_name": "Supervisor E02",
-  "description": "Panel de Supervisión Multi-Punto para Conteo Vehicular Pro v4.2",
+  "name": "Supervisor — Conteo Vehicular E02 Pro",
+  "short_name": "Supervisor — Conteo Vehicular E02",
+  "description": "Panel de Supervisión Multi-Punto para Conteo Vehicular",
   "start_url": "./supervisor.html",
   "scope": "./",
   "display": "standalone",

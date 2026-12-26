@@ -1,16 +1,16 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#f59e0b" />
-  <link rel="manifest" href="./manifest-supervisor.json" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-supervisor-192.png" />
-  <link rel="apple-touch-icon" href="./icon-supervisor-192.png" />
-  <title>Supervisor PRO v4.4.11 — Conteo Vehicular E02</title>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <style>
+ <meta charset="UTF-8" />
+ <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+ <meta name="theme-color" content="#f59e0b" />
+ <link rel="manifest" href="./manifest-supervisor.json" />
+ <link rel="icon" type="image/png" sizes="192x192" href="./icon-supervisor-192.png" />
+ <link rel="apple-touch-icon" href="./icon-supervisor-192.png" />
+ <title>Conteo Vehicular — Supervisor</title>
+ <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+ <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+ <style>
     :root {
       --bg: #0b1120;
       --surface: #111827;
@@ -514,7 +514,7 @@
       border-color: rgba(52,211,153,.34); border-top: 3px solid #10b981;
     }
 
-    /* v4.1: Configuración unificada de turnos + Historial 30 días */
+    /* : Configuración unificada de turnos + Historial 30 días */
     .sec-shift-cfg {
       background: linear-gradient(145deg, rgba(245,158,11,.10) 0%, rgba(15,23,42,.96) 45%, rgba(129,140,248,.12) 100%);
       border-color: rgba(245,158,11,.38); border-top: 3px solid #f59e0b;
@@ -626,7 +626,7 @@
     }
     
 
-    /* v4.2: Multi-Punto Sincronizado (Control Total del Supervisor) */
+    /* : Multi-Punto Sincronizado (Control Total del Supervisor) */
     .mp-bar {
       display: flex; align-items: center; gap: 6px; margin-top: 8px;
       padding-top: 8px; border-top: 1px solid rgba(148,163,184,.16);
@@ -686,7 +686,7 @@
     }
     
 
-    /* v4.4: Nivel 0 Global Project Context Bar (por encima de las 3 pestañas) */
+    /* : Nivel 0 Global Project Context Bar (por encima de las 3 pestañas) */
     .v44-level0 {
       max-width: 1120px; margin: 10px auto 0; padding: 0 12px;
     }
@@ -864,7 +864,7 @@
       color: #fde68a; background: rgba(245,158,11,.12); border: 1px solid rgba(245,158,11,.35);
       padding: 5px 9px; border-radius: 8px; flex: 1; text-align: center;
     }
-    /* v4.4.7: Modal Completo de Registro de Nuevo Proyecto */
+    /* : Modal Completo de Registro de Nuevo Proyecto */
     .v44-wiz-overlay {
       position: fixed; inset: 0; z-index: 9500; background: rgba(2,6,23,.88);
       display: none; align-items: center; justify-content: center; padding: 10px;
@@ -948,565 +948,565 @@
       .v44-wiz-grid2 { grid-template-columns: 1fr; }
     }
     
-  </style>
+ </style>
 </head>
 <body>
 
-  <!-- Login Supervisor -->
-  <div class="auth-overlay" id="supAuthOverlay">
-    <div class="auth-box">
-      <h1>Supervisor PRO v4.4.11</h1>
-      <p>Acceso restringido al supervisor del proyecto Conteo Vehicular E02.</p>
-      <form id="supLoginForm" novalidate>
-        <div class="field">
-          <label for="supEmail">Usuario del Supervisor</label>
-          <input type="text" id="supEmail" placeholder="Ej. supervisor" required autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" />
-        </div>
-        <div class="field">
-          <label for="supPass">Contraseña</label>
-          <input type="password" id="supPass" required autocomplete="current-password" />
-        </div>
-        <div class="auth-err" id="supErr"></div>
-        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">Ingresar al panel</button>
-      </form>
-    </div>
-  </div>
+ <!-- Login Supervisor -->
+ <div class="auth-overlay" id="supAuthOverlay">
+ <div class="auth-box">
+ <h1>Conteo Vehicular — Supervisor</h1>
+ <p>Acceso restringido al supervisor del proyecto Conteo Vehicular E02.</p>
+ <form id="supLoginForm" novalidate>
+ <div class="field">
+ <label for="supEmail">Usuario del Supervisor</label>
+ <input type="text" id="supEmail" placeholder="Ej. supervisor" required autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" />
+ </div>
+ <div class="field">
+ <label for="supPass">Contraseña</label>
+ <input type="password" id="supPass" required autocomplete="current-password" />
+ </div>
+ <div class="auth-err" id="supErr"></div>
+ <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">Ingresar al panel</button>
+ </form>
+ </div>
+ </div>
 
-  <!-- Encabezado ultra limpio de 1 línea -->
-  <header>
-    <div class="brand">
-      <span class="badge">E02 PRO</span>
-      <div class="brand-txt">
-        <h2>Supervisor v4.4.11</h2>
-        <small id="liveStatus">Esperando autenticación…</small>
-      </div>
-    </div>
-    <button type="button" class="btn btn-danger btn-sm" id="btnSupLogout">Salir</button>
-  </header>
+ <!-- Encabezado ultra limpio de 1 línea -->
+ <header>
+ <div class="brand">
+ <span class="badge">E02</span>
+ <div class="brand-txt">
+ <h2>Conteo Vehicular — Supervisor</h2>
+ <small id="liveStatus">Esperando autenticación…</small>
+ </div>
+ </div>
+ <button type="button" class="btn btn-danger btn-sm" id="btnSupLogout">Salir</button>
+ </header>
 
-  <!-- v4.4 Nivel 0: Selector Global de Proyecto (por encima de las 3 pestañas) -->
-  <section class="v44-level0" id="v44Level0Bar" aria-label="Proyecto global">
-    <div class="v44-l0-card">
-      <div class="v44-l0-top">
-        <span class="v44-l0-label">📁 Proyecto</span>
-        <span class="v44-status-pill st-active" id="v44ProjStatusBadge">🟢 Activo · Sellado 🔒</span>
-      </div>
-      <div class="v44-l0-row">
-        <select id="v44ProjectSelect" aria-label="Seleccionar proyecto"></select>
-        <button type="button" class="btn btn-sm" id="btnV44NewProject" style="background:rgba(167,139,250,.22);border-color:rgba(167,139,250,.58);color:#ede9fe;font-weight:800;">+ Nuevo</button>
-        <button type="button" class="btn btn-sm btn-danger" id="btnV44DelProject" title="Eliminar proyecto" style="display:none;">🗑</button>
-      </div>
-      <div class="v44-field-live-note" id="v44FieldLiveNote"></div>
-      <div class="v43-inline-msg" id="v44ProjFeedback"></div>
-    </div>
-  </section>
+ <!--  Nivel 0: Selector Global de Proyecto (por encima de las 3 pestañas) -->
+ <section class="v44-level0" id="v44Level0Bar" aria-label="Proyecto global">
+ <div class="v44-l0-card">
+ <div class="v44-l0-top">
+ <span class="v44-l0-label">📁 Proyecto</span>
+ <span class="v44-status-pill st-active" id="v44ProjStatusBadge">🟢 Activo · Sellado 🔒</span>
+ </div>
+ <div class="v44-l0-row">
+ <select id="v44ProjectSelect" aria-label="Seleccionar proyecto"></select>
+ <button type="button" class="btn btn-sm" id="btnV44NewProject" style="background:rgba(167,139,250,.22);border-color:rgba(167,139,250,.58);color:#ede9fe;font-weight:800;">+ Nuevo</button>
+ <button type="button" class="btn btn-sm btn-danger" id="btnV44DelProject" title="Eliminar proyecto" style="display:none;">🗑</button>
+ </div>
+ <div class="v44-field-live-note" id="v44FieldLiveNote"></div>
+ <div class="v43-inline-msg" id="v44ProjFeedback"></div>
+ </div>
+ </section>
 
-  <!-- Navegación fija de 3 pestañas -->
-  <nav class="tab-nav" id="mainTabNav">
-    <div class="tab-nav-inner">
-      <button type="button" class="tab-btn active" data-tab="supervision">📊 Supervisión</button>
-      <button type="button" class="tab-btn" data-tab="operadores">👥 Operadores <span class="tab-pill" id="tabOpsCount">0</span></button>
-      <button type="button" class="tab-btn" data-tab="exportar">⬇ Exportar</button>
-    </div>
-  </nav>
+ <!-- Navegación fija de 3 pestañas -->
+ <nav class="tab-nav" id="mainTabNav">
+ <div class="tab-nav-inner">
+ <button type="button" class="tab-btn active" data-tab="supervision">📊 Supervisión</button>
+ <button type="button" class="tab-btn" data-tab="operadores">👥 Operadores <span class="tab-pill" id="tabOpsCount">0</span></button>
+ <button type="button" class="tab-btn" data-tab="exportar">⬇ Exportar</button>
+ </div>
+ </nav>
 
-  <main>
-    <!-- PESTAÑA 1: SUPERVISIÓN -->
-    <section class="tab-pane active" id="pane-supervision">
-      <!-- Barra descontaminada de 2 líneas + desplegable -->
-      <div class="filter-card">
-        <div class="filter-row1">
-          <div class="date-stepper">
-            <button type="button" class="date-step-btn" id="btnPrevDay" title="Día anterior">◀</button>
-            <input type="date" id="filterDate" />
-            <button type="button" class="date-step-btn" id="btnNextDay" title="Día siguiente">▶</button>
-          </div>
-          <div class="seg-group" id="periodPills">
-            <button type="button" class="seg-btn active" data-period="shift_day">Día</button>
-            <button type="button" class="seg-btn" data-period="shift_night">Noche</button>
-            <button type="button" class="seg-btn" data-period="day24">24h</button>
-          </div>
-        </div>
-        <div class="filter-row2">
-          <span class="period-meta" id="periodMeta">Turno Día (06:00–18:00)</span>
-          <div class="filter-actions">
-            <button type="button" class="filter-toggle-btn" id="btnToggleFilters">⚙ Filtros</button>
-            <button type="button" class="btn btn-sm" id="btnRefreshPeriod" title="Actualizar datos">↻</button>
-          </div>
-        </div>
-        <div class="filter-drawer" id="filterDrawer">
-          <div>
-            <label for="filterStation">📍 Punto</label>
-            <select id="filterStation"><option value="all">Todos los puntos</option></select>
-          </div>
-          <div>
-            <label for="filterHour">Hora puntual</label>
-            <select id="filterHour"><option value="all">Todas las horas</option></select>
-          </div>
-          <div>
-            <label for="filterOp">Operador</label>
-            <select id="filterOp"><option value="">Todos</option></select>
-          </div>
-          <div>
-            <label for="filterType">Tipo de reporte</label>
-            <select id="filterType">
-              <option value="all">Todos</option>
-              <option value="AUTO">Automáticos</option>
-              <option value="EMERGENCIA">🚨 Emergencias</option>
-              <option value="ALERTS">⚠ Alertas graves</option>
-            </select>
-          </div>
-          <div>
-            <button type="button" class="btn btn-sm" id="btnResetFilters" style="width:100%;justify-content:center;">Limpiar</button>
-          </div>
-        </div>
-      </div>
+ <main>
+ <!-- PESTAÑA 1: SUPERVISIÓN -->
+ <section class="tab-pane active" id="pane-supervision">
+ <!-- Barra descontaminada de 2 líneas + desplegable -->
+ <div class="filter-card">
+ <div class="filter-row1">
+ <div class="date-stepper">
+ <button type="button" class="date-step-btn" id="btnPrevDay" title="Día anterior">◀</button>
+ <input type="date" id="filterDate" />
+ <button type="button" class="date-step-btn" id="btnNextDay" title="Día siguiente">▶</button>
+ </div>
+ <div class="seg-group" id="periodPills">
+ <button type="button" class="seg-btn active" data-period="shift_day">Día</button>
+ <button type="button" class="seg-btn" data-period="shift_night">Noche</button>
+ <button type="button" class="seg-btn" data-period="day24">24h</button>
+ </div>
+ </div>
+ <div class="filter-row2">
+ <span class="period-meta" id="periodMeta">Turno Día (06:00–18:00)</span>
+ <div class="filter-actions">
+ <button type="button" class="filter-toggle-btn" id="btnToggleFilters">⚙ Filtros</button>
+ <button type="button" class="btn btn-sm" id="btnRefreshPeriod" title="Actualizar datos">↻</button>
+ </div>
+ </div>
+ <div class="filter-drawer" id="filterDrawer">
+ <div>
+ <label for="filterStation">📍 Punto</label>
+ <select id="filterStation"><option value="all">Todos los puntos</option></select>
+ </div>
+ <div>
+ <label for="filterHour">Hora puntual</label>
+ <select id="filterHour"><option value="all">Todas las horas</option></select>
+ </div>
+ <div>
+ <label for="filterOp">Operador</label>
+ <select id="filterOp"><option value="">Todos</option></select>
+ </div>
+ <div>
+ <label for="filterType">Tipo de reporte</label>
+ <select id="filterType">
+ <option value="all">Todos</option>
+ <option value="AUTO">Automáticos</option>
+ <option value="EMERGENCIA">🚨 Emergencias</option>
+ <option value="ALERTS">⚠ Alertas graves</option>
+ </select>
+ </div>
+ <div>
+ <button type="button" class="btn btn-sm" id="btnResetFilters" style="width:100%;justify-content:center;">Limpiar</button>
+ </div>
+ </div>
+ </div>
 
-      <!-- KPIs 2x2 compactos e interactivos -->
-      <section class="kpis">
-        <div class="kpi ok">
-          <div class="lbl">Operadores activos</div>
-          <div class="val" id="kpiActive">0</div>
-          <div class="sub">En línea (10m)</div>
-        </div>
-        <div class="kpi info clickable" id="kpiCardBlocks" title="Ver todos los bloques">
-          <div class="lbl">Bloques recibidos</div>
-          <div class="val" id="kpiBlocks">0</div>
-          <div class="sub" id="kpiVehSub">0 vehículos</div>
-        </div>
-        <div class="kpi warn clickable" id="kpiCardEmg" title="Filtrar solo emergencias">
-          <div class="lbl">Emergencias</div>
-          <div class="val" id="kpiEmg">0</div>
-          <div class="sub">Toca para filtrar</div>
-        </div>
-        <div class="kpi danger clickable" id="kpiCardAlerts" title="Filtrar solo alertas graves">
-          <div class="lbl">Alertas graves</div>
-          <div class="val" id="kpiAlerts">0</div>
-          <div class="sub">Toca para filtrar</div>
-        </div>
-      </section>
+ <!-- KPIs 2x2 compactos e interactivos -->
+ <section class="kpis">
+ <div class="kpi ok">
+ <div class="lbl">Operadores activos</div>
+ <div class="val" id="kpiActive">0</div>
+ <div class="sub">En línea (10m)</div>
+ </div>
+ <div class="kpi info clickable" id="kpiCardBlocks" title="Ver todos los bloques">
+ <div class="lbl">Bloques recibidos</div>
+ <div class="val" id="kpiBlocks">0</div>
+ <div class="sub" id="kpiVehSub">0 vehículos</div>
+ </div>
+ <div class="kpi warn clickable" id="kpiCardEmg" title="Filtrar solo emergencias">
+ <div class="lbl">Emergencias</div>
+ <div class="val" id="kpiEmg">0</div>
+ <div class="sub">Toca para filtrar</div>
+ </div>
+ <div class="kpi danger clickable" id="kpiCardAlerts" title="Filtrar solo alertas graves">
+ <div class="lbl">Alertas graves</div>
+ <div class="val" id="kpiAlerts">0</div>
+ <div class="sub">Toca para filtrar</div>
+ </div>
+ </section>
 
-      <!-- Matriz de Cumplimiento por Hora -->
-      <section class="section-card sec-matrix">
-        <div class="section-hdr">
-          <h3 style="color:#bae6fd;">Matriz de Cumplimiento (1h)</h3>
-          <small>Toca cualquier bloque para ver su detalle.</small>
-        </div>
-        <div class="matrix-scroll" id="matrixWrap">
-          <div class="empty">Sin bloques registrados en este periodo.</div>
-        </div>
-      </section>
+ <!-- Matriz de Cumplimiento por Hora -->
+ <section class="section-card sec-matrix">
+ <div class="section-hdr">
+ <h3 style="color:#bae6fd;">Matriz de Cumplimiento (1h)</h3>
+ <small>Toca cualquier bloque para ver su detalle.</small>
+ </div>
+ <div class="matrix-scroll" id="matrixWrap">
+ <div class="empty">Sin bloques registrados en este periodo.</div>
+ </div>
+ </section>
 
-      <!-- Detalle bajo demanda del bloque seleccionado -->
-      <section class="section-card sec-detail" id="detailSection">
-        <div class="section-hdr">
-          <h3>Detalle del Bloque</h3>
-          <div style="display:flex;align-items:center;gap:8px;">
-            <small id="feedCountInfo">Selecciona una celda arriba</small>
-            <button type="button" class="btn btn-sm" id="btnClearSelection" style="display:none;">✕ Cerrar</button>
-          </div>
-        </div>
-        <div class="feed-grid" id="reportsFeed">
-          <div class="empty" style="grid-column:1/-1;">Toca un bloque en la matriz para abrir su desglose, metadatos antitrampa y botones de exportación E02.</div>
-        </div>
-      </section>
-    </section>
+ <!-- Detalle bajo demanda del bloque seleccionado -->
+ <section class="section-card sec-detail" id="detailSection">
+ <div class="section-hdr">
+ <h3>Detalle del Bloque</h3>
+ <div style="display:flex;align-items:center;gap:8px;">
+ <small id="feedCountInfo">Selecciona una celda arriba</small>
+ <button type="button" class="btn btn-sm" id="btnClearSelection" style="display:none;">✕ Cerrar</button>
+ </div>
+ </div>
+ <div class="feed-grid" id="reportsFeed">
+ <div class="empty" style="grid-column:1/-1;">Toca un bloque en la matriz para abrir su desglose, metadatos antitrampa y botones de exportación E02.</div>
+ </div>
+ </section>
+ </section>
 
-    <!-- PESTAÑA 2: OPERADORES -->
-    <section class="tab-pane" id="pane-operadores">
-      <section class="section-card sec-shift-cfg">
-        <div class="section-hdr">
-          <h3 style="color:#fde68a;">⚙ Horario y Puntos del Proyecto</h3>
-          <small>Los proyectos pendientes se editan libremente; los proyectos activos quedan sellados salvo modificación de fuerza mayor.</small>
-        </div>
-        <div class="v44-seal-banner seal-active" id="v44SealBanner">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-            <div id="v44SealText"><strong>🔒 Proyecto Activo Sellado</strong> — Estructura protegida durante la operación.</div>
-            <button type="button" class="btn btn-sm" id="btnV44EmgUnlock" style="background:rgba(239,68,68,.18);border-color:rgba(239,68,68,.55);color:#fecaca;font-weight:800;">🔓 Modificación de emergencia</button>
-            <button type="button" class="btn btn-sm btn-primary" id="btnV44EmgRelock" style="display:none;font-weight:800;">🔒 Volver a sellar y guardar</button>
-          </div>
-          <div class="v44-emg-form" id="v44EmgForm">
-            <input type="text" id="v44EmgReason" placeholder="Motivo de fuerza mayor (ej. cierre de vía por policía o cambio de punto)" />
-            <div style="display:flex;gap:8px;justify-content:flex-end;">
-              <button type="button" class="btn btn-sm" id="btnV44EmgCancel">Cancelar</button>
-              <button type="button" class="btn btn-sm btn-danger" id="btnV44EmgConfirm">Confirmar desbloqueo</button>
-            </div>
-          </div>
-        </div>
-        <div class="shift-assign-grid">
-          <div class="field">
-            <label for="cfgShiftStartHour">Inicio Turno Día (12h · Global)</label>
-            <select id="cfgShiftStartHour"></select>
-          </div>
-          <div class="field">
-            <label for="cfgProjectStart">📅 Inicio del proyecto</label>
-            <input type="date" id="cfgProjectStart" style="width:100%;box-sizing:border-box;background:#020617;color:#f8fafc;border:1px solid rgba(56,189,248,.42);border-radius:9px;padding:8px 10px;font-size:12.5px;" />
-          </div>
-          <div class="field">
-            <label for="cfgProjectEnd">🏁 Fin del proyecto</label>
-            <input type="date" id="cfgProjectEnd" style="width:100%;box-sizing:border-box;background:#020617;color:#f8fafc;border:1px solid rgba(56,189,248,.42);border-radius:9px;padding:8px 10px;font-size:12.5px;" />
-          </div>
-          <div style="display:none;">
-            <select id="cfgTitularDay"><option value="">Sin asignar (libre)</option></select>
-            <select id="cfgTitularNight"><option value="">Sin asignar (libre)</option></select>
-          </div>
-        </div>
-        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
-          <small id="cfgShiftSummary" style="color:#e2e8f0;font-weight:700;">☀ Día 06:00–18:00 · 🌙 Noche 18:00–06:00 (todos los puntos)</small>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button type="button" class="btn btn-sm" id="btnToggleAddStation" style="background:rgba(56,189,248,.16);border-color:rgba(56,189,248,.48);color:#bae6fd;">+ Agregar punto</button>
-            <button type="button" class="btn btn-primary btn-sm" id="btnSaveShiftAssign">Guardar horario y puntos</button>
-          </div>
-        </div>
-        <div class="mp-add-form" id="mpAddStationForm">
-          <div style="font-size:11.5px;font-weight:800;color:#6ee7b7;">Nuevo Punto / Estación</div>
-          <input type="text" id="mpNewStName" placeholder="Nombre del punto (ej. PE-1S Santa Rosa)" />
-          <input type="text" id="mpNewStRef" placeholder="Coordenadas o enlace de Google Maps (ej. -18.3035, -70.3149)" />
-          <div class="v43-loc-bar">
-            <button type="button" class="v43-loc-btn" id="btnV43OpenMapNew">🗺 Elegir en mapa</button>
-            <button type="button" class="v43-loc-btn gps" id="btnV43GpsNew">📍 Mi GPS actual</button>
-          </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
-            <div>
-              <label for="mpNewStDir1" style="font-size:10px;font-weight:800;color:#7dd3fc;display:block;margin-bottom:3px;">🛣 Sentido Col 1</label>
-              <select id="mpNewStDir1"><option value="S" selected>S (Salida)</option><option value="E">E (Entrada)</option></select>
-            </div>
-            <div>
-              <label for="mpNewStDir2" style="font-size:10px;font-weight:800;color:#fdba74;display:block;margin-bottom:3px;">🛣 Sentido Col 2</label>
-              <select id="mpNewStDir2"><option value="E" selected>E (Entrada)</option><option value="S">S (Salida)</option></select>
-            </div>
-          </div>
-          <div>
-            <label for="mpNewStAltMode" style="font-size:10px;font-weight:800;color:#e2e8f0;display:block;margin-bottom:3px;">🛣 Configuración de vías</label>
-            <select id="mpNewStAltMode">
-              <option value="1" selected>1 avenida (solo Principal E/S)</option>
-              <option value="2">2 avenidas (Principal + Alterna 3-4)</option>
-            </select>
-          </div>
-          <div id="mpNewStAltWrap" style="display:none;grid-template-columns:1fr 1fr;gap:6px;">
-            <div>
-              <label for="mpNewStDir3" style="font-size:10px;font-weight:800;color:#a5f3fc;display:block;margin-bottom:3px;">🔀 Alt. Col 3</label>
-              <select id="mpNewStDir3"><option value="S Alt" selected>S Alt (Salida Alt.)</option><option value="E Alt">E Alt (Entrada Alt.)</option></select>
-            </div>
-            <div>
-              <label for="mpNewStDir4" style="font-size:10px;font-weight:800;color:#cbd5e1;display:block;margin-bottom:3px;">🔀 Alt. Col 4</label>
-              <select id="mpNewStDir4"><option value="E Alt" selected>E Alt (Entrada Alt.)</option><option value="S Alt">S Alt (Salida Alt.)</option></select>
-            </div>
-          </div>
-          <div style="display:flex;gap:8px;justify-content:flex-end;">
-            <button type="button" class="btn btn-sm" id="btnCancelAddStation">Cancelar</button>
-            <button type="button" class="btn btn-primary btn-sm" id="btnConfirmAddStation">Crear punto</button>
-          </div>
-        </div>
-        <div id="mpNoticeFeedback" style="display:none;padding:8px 10px;border-radius:9px;background:rgba(16,185,129,.14);border:1px solid rgba(16,185,129,.45);color:#d1fae5;font-size:11.5px;font-weight:700;"></div>
-        <div class="mp-stations-list" id="mpStationsList"></div>
-        <div class="v44-grp-card" id="v44GroupingCard">
-          <div class="v44-grp-head">
-            <span class="v44-grp-title">🧩 Agrupación de Vehículos del Proyecto</span>
-            <span class="v44-status-pill st-active" id="v44GrpStatePill">🔒 Sellado</span>
-          </div>
-          <div class="v44-grp-sub">Solo el Supervisor define qué vehículos van juntos. Aplica 1 a 1 a la pantalla del operario, al Excel y a la imagen PNG E02. Toca 2 o más vehículos para agruparlos, o usa ✂ para separarlos.</div>
-          <div class="v44-grp-actions">
-            <button type="button" class="btn btn-sm" id="btnV44GroupMerge" disabled style="background:rgba(16,185,129,.18);border-color:rgba(16,185,129,.52);color:#a7f3d0;font-size:11px;">🔗 Agrupar seleccionados (0)</button>
-            <button type="button" class="btn btn-sm" id="btnV44GroupPresetStd" style="background:rgba(139,92,246,.16);border-color:rgba(167,139,250,.45);color:#ddd6fe;font-size:11px;">↺ Estándar (Auto/SW + 2T2/2T3)</button>
-            <button type="button" class="btn btn-sm" id="btnV44GroupPresetAll" style="background:rgba(148,163,184,.14);border-color:rgba(148,163,184,.4);color:#e2e8f0;font-size:11px;">⊞ Separar todos (23)</button>
-          </div>
-          <div class="v44-grp-chips" id="v44GroupChips"></div>
-          <div class="v43-inline-msg" id="v44GrpFeedback"></div>
-        </div>
-        <div class="relay-status-box" id="relayStatusBox" style="display:none;">
-          <div><strong style="color:#7dd3fc;">Posta activa:</strong> <span id="relayStatusText">—</span></div>
-          <button type="button" class="btn btn-sm btn-danger" id="btnForceReleaseRelay" style="display:none;">Forzar liberación</button>
-        </div>
-      </section>
+ <!-- PESTAÑA 2: OPERADORES -->
+ <section class="tab-pane" id="pane-operadores">
+ <section class="section-card sec-shift-cfg">
+ <div class="section-hdr">
+ <h3 style="color:#fde68a;">⚙ Horario y Puntos del Proyecto</h3>
+ <small>Los proyectos pendientes se editan libremente; los proyectos activos quedan sellados salvo modificación de fuerza mayor.</small>
+ </div>
+ <div class="v44-seal-banner seal-active" id="v44SealBanner">
+ <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+ <div id="v44SealText"><strong>🔒 Proyecto Activo Sellado</strong> — Estructura protegida durante la operación.</div>
+ <button type="button" class="btn btn-sm" id="btnV44EmgUnlock" style="background:rgba(239,68,68,.18);border-color:rgba(239,68,68,.55);color:#fecaca;font-weight:800;">🔓 Modificación de emergencia</button>
+ <button type="button" class="btn btn-sm btn-primary" id="btnV44EmgRelock" style="display:none;font-weight:800;">🔒 Volver a sellar y guardar</button>
+ </div>
+ <div class="v44-emg-form" id="v44EmgForm">
+ <input type="text" id="v44EmgReason" placeholder="Motivo de fuerza mayor (ej. cierre de vía por policía o cambio de punto)" />
+ <div style="display:flex;gap:8px;justify-content:flex-end;">
+ <button type="button" class="btn btn-sm" id="btnV44EmgCancel">Cancelar</button>
+ <button type="button" class="btn btn-sm btn-danger" id="btnV44EmgConfirm">Confirmar desbloqueo</button>
+ </div>
+ </div>
+ </div>
+ <div class="shift-assign-grid">
+ <div class="field">
+ <label for="cfgShiftStartHour">Inicio Turno Día (12h · Global)</label>
+ <select id="cfgShiftStartHour"></select>
+ </div>
+ <div class="field">
+ <label for="cfgProjectStart">📅 Inicio del proyecto</label>
+ <input type="date" id="cfgProjectStart" style="width:100%;box-sizing:border-box;background:#020617;color:#f8fafc;border:1px solid rgba(56,189,248,.42);border-radius:9px;padding:8px 10px;font-size:12.5px;" />
+ </div>
+ <div class="field">
+ <label for="cfgProjectEnd">🏁 Fin del proyecto</label>
+ <input type="date" id="cfgProjectEnd" style="width:100%;box-sizing:border-box;background:#020617;color:#f8fafc;border:1px solid rgba(56,189,248,.42);border-radius:9px;padding:8px 10px;font-size:12.5px;" />
+ </div>
+ <div style="display:none;">
+ <select id="cfgTitularDay"><option value="">Sin asignar (libre)</option></select>
+ <select id="cfgTitularNight"><option value="">Sin asignar (libre)</option></select>
+ </div>
+ </div>
+ <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+ <small id="cfgShiftSummary" style="color:#e2e8f0;font-weight:700;">☀ Día 06:00–18:00 · 🌙 Noche 18:00–06:00 (todos los puntos)</small>
+ <div style="display:flex;gap:6px;flex-wrap:wrap;">
+ <button type="button" class="btn btn-sm" id="btnToggleAddStation" style="background:rgba(56,189,248,.16);border-color:rgba(56,189,248,.48);color:#bae6fd;">+ Agregar punto</button>
+ <button type="button" class="btn btn-primary btn-sm" id="btnSaveShiftAssign">Guardar horario y puntos</button>
+ </div>
+ </div>
+ <div class="mp-add-form" id="mpAddStationForm">
+ <div style="font-size:11.5px;font-weight:800;color:#6ee7b7;">Nuevo Punto / Estación</div>
+ <input type="text" id="mpNewStName" placeholder="Nombre del punto (ej. PE-1S Santa Rosa)" />
+ <input type="text" id="mpNewStRef" placeholder="Coordenadas o enlace de Google Maps (ej. -18.3035, -70.3149)" />
+ <div class="v43-loc-bar">
+ <button type="button" class="v43-loc-btn" id="btnV43OpenMapNew">🗺 Elegir en mapa</button>
+ <button type="button" class="v43-loc-btn gps" id="btnV43GpsNew">📍 Mi GPS actual</button>
+ </div>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+ <div>
+ <label for="mpNewStDir1" style="font-size:10px;font-weight:800;color:#7dd3fc;display:block;margin-bottom:3px;">🛣 Sentido Col 1</label>
+ <select id="mpNewStDir1"><option value="S" selected>S (Salida)</option><option value="E">E (Entrada)</option></select>
+ </div>
+ <div>
+ <label for="mpNewStDir2" style="font-size:10px;font-weight:800;color:#fdba74;display:block;margin-bottom:3px;">🛣 Sentido Col 2</label>
+ <select id="mpNewStDir2"><option value="E" selected>E (Entrada)</option><option value="S">S (Salida)</option></select>
+ </div>
+ </div>
+ <div>
+ <label for="mpNewStAltMode" style="font-size:10px;font-weight:800;color:#e2e8f0;display:block;margin-bottom:3px;">🛣 Configuración de vías</label>
+ <select id="mpNewStAltMode">
+ <option value="1" selected>1 avenida (solo Principal E/S)</option>
+ <option value="2">2 avenidas (Principal + Alterna 3-4)</option>
+ </select>
+ </div>
+ <div id="mpNewStAltWrap" style="display:none;grid-template-columns:1fr 1fr;gap:6px;">
+ <div>
+ <label for="mpNewStDir3" style="font-size:10px;font-weight:800;color:#a5f3fc;display:block;margin-bottom:3px;">🔀 Alt. Col 3</label>
+ <select id="mpNewStDir3"><option value="S Alt" selected>S Alt (Salida Alt.)</option><option value="E Alt">E Alt (Entrada Alt.)</option></select>
+ </div>
+ <div>
+ <label for="mpNewStDir4" style="font-size:10px;font-weight:800;color:#cbd5e1;display:block;margin-bottom:3px;">🔀 Alt. Col 4</label>
+ <select id="mpNewStDir4"><option value="E Alt" selected>E Alt (Entrada Alt.)</option><option value="S Alt">S Alt (Salida Alt.)</option></select>
+ </div>
+ </div>
+ <div style="display:flex;gap:8px;justify-content:flex-end;">
+ <button type="button" class="btn btn-sm" id="btnCancelAddStation">Cancelar</button>
+ <button type="button" class="btn btn-primary btn-sm" id="btnConfirmAddStation">Crear punto</button>
+ </div>
+ </div>
+ <div id="mpNoticeFeedback" style="display:none;padding:8px 10px;border-radius:9px;background:rgba(16,185,129,.14);border:1px solid rgba(16,185,129,.45);color:#d1fae5;font-size:11.5px;font-weight:700;"></div>
+ <div class="mp-stations-list" id="mpStationsList"></div>
+ <div class="v44-grp-card" id="v44GroupingCard">
+ <div class="v44-grp-head">
+ <span class="v44-grp-title">🧩 Agrupación de Vehículos del Proyecto</span>
+ <span class="v44-status-pill st-active" id="v44GrpStatePill">🔒 Sellado</span>
+ </div>
+ <div class="v44-grp-sub">Solo el Supervisor define qué vehículos van juntos. Aplica 1 a 1 a la pantalla del operario, al Excel y a la imagen PNG E02. Toca 2 o más vehículos para agruparlos, o usa ✂ para separarlos.</div>
+ <div class="v44-grp-actions">
+ <button type="button" class="btn btn-sm" id="btnV44GroupMerge" disabled style="background:rgba(16,185,129,.18);border-color:rgba(16,185,129,.52);color:#a7f3d0;font-size:11px;">🔗 Agrupar seleccionados (0)</button>
+ <button type="button" class="btn btn-sm" id="btnV44GroupPresetStd" style="background:rgba(139,92,246,.16);border-color:rgba(167,139,250,.45);color:#ddd6fe;font-size:11px;">↺ Estándar (Auto/SW + 2T2/2T3)</button>
+ <button type="button" class="btn btn-sm" id="btnV44GroupPresetAll" style="background:rgba(148,163,184,.14);border-color:rgba(148,163,184,.4);color:#e2e8f0;font-size:11px;">⊞ Separar todos (23)</button>
+ </div>
+ <div class="v44-grp-chips" id="v44GroupChips"></div>
+ <div class="v43-inline-msg" id="v44GrpFeedback"></div>
+ </div>
+ <div class="relay-status-box" id="relayStatusBox" style="display:none;">
+ <div><strong style="color:#7dd3fc;">Posta activa:</strong> <span id="relayStatusText">—</span></div>
+ <button type="button" class="btn btn-sm btn-danger" id="btnForceReleaseRelay" style="display:none;">Forzar liberación</button>
+ </div>
+ </section>
 
-      <section class="section-card sec-op-new">
-        <div class="section-hdr">
-          <h3 style="color:#a7f3d0;">Nuevo Operador</h3>
-          <small>Color asignado automáticamente, personalizable antes de crear.</small>
-        </div>
-        <form id="createOpForm" class="mgmt-form">
-          <div>
-            <label for="newOpUser">Usuario corto (sin @)</label>
-            <input type="text" id="newOpUser" placeholder="ej. mateo" autocapitalize="none" autocorrect="off" required />
-          </div>
-          <div>
-            <label for="newOpName">Nombre visible</label>
-            <input type="text" id="newOpName" placeholder="ej. Mateo Vargas" />
-          </div>
-          <div>
-            <label for="newOpPass">Contraseña (mín. 6)</label>
-            <input type="text" id="newOpPass" placeholder="ej. conteo2026" minlength="6" required />
-          </div>
-          <div>
-            <label for="newOpStation">Punto base (asignado por supervisor)</label>
-            <select id="newOpStation" style="width:100%;background:#020617;color:#f8fafc;border:1px solid rgba(148,163,184,.35);border-radius:8px;padding:8px 10px;font-size:12px;">
-              <option value="">Reserva / Disponible para asignación</option>
-            </select>
-          </div>
-          <div>
-            <label>Color identificador</label>
-            <div class="swatch-row" id="newOpColorSwatches"></div>
-          </div>
-          <div>
-            <button type="submit" class="btn btn-primary" id="btnCreateOp" style="width:100%;justify-content:center;padding:9px 12px;">+ Crear operador</button>
-          </div>
-        </form>
-        <div id="mgmtMsg" class="mgmt-msg"></div>
-      </section>
+ <section class="section-card sec-op-new">
+ <div class="section-hdr">
+ <h3 style="color:#a7f3d0;">Nuevo Operador</h3>
+ <small>Color asignado automáticamente, personalizable antes de crear.</small>
+ </div>
+ <form id="createOpForm" class="mgmt-form">
+ <div>
+ <label for="newOpUser">Usuario corto (sin @)</label>
+ <input type="text" id="newOpUser" placeholder="ej. mateo" autocapitalize="none" autocorrect="off" required />
+ </div>
+ <div>
+ <label for="newOpName">Nombre visible</label>
+ <input type="text" id="newOpName" placeholder="ej. Mateo Vargas" />
+ </div>
+ <div>
+ <label for="newOpPass">Contraseña (mín. 6)</label>
+ <input type="text" id="newOpPass" placeholder="ej. conteo2026" minlength="6" required />
+ </div>
+ <div>
+ <label for="newOpStation">Punto base (asignado por supervisor)</label>
+ <select id="newOpStation" style="width:100%;background:#020617;color:#f8fafc;border:1px solid rgba(148,163,184,.35);border-radius:8px;padding:8px 10px;font-size:12px;">
+ <option value="">Reserva / Disponible para asignación</option>
+ </select>
+ </div>
+ <div>
+ <label>Color identificador</label>
+ <div class="swatch-row" id="newOpColorSwatches"></div>
+ </div>
+ <div>
+ <button type="submit" class="btn btn-primary" id="btnCreateOp" style="width:100%;justify-content:center;padding:9px 12px;">+ Crear operador</button>
+ </div>
+ </form>
+ <div id="mgmtMsg" class="mgmt-msg"></div>
+ </section>
 
-      <section class="section-card sec-op-team">
-        <div class="section-hdr">
-          <h3 style="color:#c7d2fe;">Equipo Registrado</h3>
-          <small>Cambia el color o retira/reactiva accesos al instante.</small>
-        </div>
-        <div id="opDirList" class="op-list"><div class="empty">Cargando lista de operadores…</div></div>
-      </section>
-    </section>
+ <section class="section-card sec-op-team">
+ <div class="section-hdr">
+ <h3 style="color:#c7d2fe;">Equipo Registrado</h3>
+ <small>Cambia el color o retira/reactiva accesos al instante.</small>
+ </div>
+ <div id="opDirList" class="op-list"><div class="empty">Cargando lista de operadores…</div></div>
+ </section>
+ </section>
 
-    <!-- PESTAÑA 3: EXPORTAR -->
-    <section class="tab-pane" id="pane-exportar">
-      <section class="section-card sec-export-hub">
-        <div class="section-hdr">
-          <h3 style="color:#bae6fd;">Exportar Último Turno Cerrado (12h)</h3>
-          <small>PNG E02 aplica a 1 operario; Excel consolida a todos o al operario elegido.</small>
-        </div>
-        <div class="shift-lock-banner" id="shiftLockBanner" style="display:none;">
-          <div><strong>⏳ Turno en curso (aún no cierra):</strong> Para evitar reportes incompletos, la exportación del turno está bloqueada hasta su cierre.</div>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-            <button type="button" class="btn btn-primary btn-sm" id="btnGoLastClosed">⏮ Ir al último turno cerrado</button>
+ <!-- PESTAÑA 3: EXPORTAR -->
+ <section class="tab-pane" id="pane-exportar">
+ <section class="section-card sec-export-hub">
+ <div class="section-hdr">
+ <h3 style="color:#bae6fd;">Exportar Último Turno Cerrado (12h)</h3>
+ <small>PNG E02 aplica a 1 operario; Excel consolida a todos o al operario elegido.</small>
+ </div>
+ <div class="shift-lock-banner" id="shiftLockBanner" style="display:none;">
+ <div><strong>⏳ Turno en curso (aún no cierra):</strong> Para evitar reportes incompletos, la exportación del turno está bloqueada hasta su cierre.</div>
+ <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+ <button type="button" class="btn btn-primary btn-sm" id="btnGoLastClosed">⏮ Ir al último turno cerrado</button>
 
-          </div>
-        </div>
-        <div class="v44-exp-proj-pill" id="v44ExportProjPill">
-          <span>📁 Proyecto: <strong id="v44ExportProjName">Proyecto Activo</strong></span>
-          <span id="v44ExportProjTag" style="font-size:10.5px;opacity:.85;">Nivel 0</span>
-        </div>
-        <div class="field" style="margin:0 0 8px 0;">
-          <label for="exportStationSelect" style="font-size:10.5px;font-weight:800;text-transform:uppercase;color:#7dd3fc;display:block;margin-bottom:4px;">📍 Punto / Estación</label>
-          <select id="exportStationSelect" style="width:100%;background:#020617;color:#f8fafc;border:1px solid rgba(56,189,248,.42);border-radius:9px;padding:9px 10px;font-size:12.5px;font-weight:600;">
-            <option value="all">Todos los puntos</option>
-          </select>
-        </div>
-        <div class="field" style="margin:0;">
-          <label for="exportOpSelect" style="font-size:10.5px;font-weight:800;text-transform:uppercase;color:#cbd5e1;display:block;margin-bottom:4px;">Operario a exportar</label>
-          <select id="exportOpSelect" style="width:100%;background:#020617;color:#f8fafc;border:1px solid rgba(56,189,248,.42);border-radius:9px;padding:9px 10px;font-size:12.5px;font-weight:700;color-scheme:dark;">
-            <option value="all">Todos los operarios (solo Excel)</option>
-          </select>
-        </div>
-        <div class="export-summary" id="exportScopeSummary">Cargando resumen del turno...</div>
-        <div class="exp-grid">
-          <div class="exp-card card-png">
-            <h4 style="color:#7dd3fc;">🖼️ Imagen PNG Oficial E02</h4>
-            <p id="pngOpHint">Selecciona un operario específico arriba para generar su hoja oficial E02 (21 columnas).</p>
-            <button type="button" class="btn btn-info" id="btnExportPng" style="width:100%;justify-content:center;">Descargar PNG Oficial</button>
-          </div>
-          <div class="exp-card card-xlsx">
-            <h4 style="color:#6ee7b7;">📊 Excel del Turno (.xlsx)</h4>
-            <p>Consolida la matriz E02 (23 categorías por hora y vía) + hoja de metadatos y Top 9 picos.</p>
-            <button type="button" class="btn btn-primary" id="btnExportShiftXlsx" style="width:100%;justify-content:center;">Descargar Excel del Turno</button>
-          </div>
-        </div>
-      </section>
+ </div>
+ </div>
+ <div class="v44-exp-proj-pill" id="v44ExportProjPill">
+ <span>📁 Proyecto: <strong id="v44ExportProjName">Proyecto Activo</strong></span>
+ <span id="v44ExportProjTag" style="font-size:10.5px;opacity:.85;">Nivel 0</span>
+ </div>
+ <div class="field" style="margin:0 0 8px 0;">
+ <label for="exportStationSelect" style="font-size:10.5px;font-weight:800;text-transform:uppercase;color:#7dd3fc;display:block;margin-bottom:4px;">📍 Punto / Estación</label>
+ <select id="exportStationSelect" style="width:100%;background:#020617;color:#f8fafc;border:1px solid rgba(56,189,248,.42);border-radius:9px;padding:9px 10px;font-size:12.5px;font-weight:600;">
+ <option value="all">Todos los puntos</option>
+ </select>
+ </div>
+ <div class="field" style="margin:0;">
+ <label for="exportOpSelect" style="font-size:10.5px;font-weight:800;text-transform:uppercase;color:#cbd5e1;display:block;margin-bottom:4px;">Operario a exportar</label>
+ <select id="exportOpSelect" style="width:100%;background:#020617;color:#f8fafc;border:1px solid rgba(56,189,248,.42);border-radius:9px;padding:9px 10px;font-size:12.5px;font-weight:700;color-scheme:dark;">
+ <option value="all">Todos los operarios (solo Excel)</option>
+ </select>
+ </div>
+ <div class="export-summary" id="exportScopeSummary">Cargando resumen del turno...</div>
+ <div class="exp-grid">
+ <div class="exp-card card-png">
+ <h4 style="color:#7dd3fc;">🖼️ Imagen PNG Oficial E02</h4>
+ <p id="pngOpHint">Selecciona un operario específico arriba para generar su hoja oficial E02 (21 columnas).</p>
+ <button type="button" class="btn btn-info" id="btnExportPng" style="width:100%;justify-content:center;">Descargar PNG Oficial</button>
+ </div>
+ <div class="exp-card card-xlsx">
+ <h4 style="color:#6ee7b7;">📊 Excel del Turno (.xlsx)</h4>
+ <p>Consolida la matriz E02 (23 categorías por hora y vía) + hoja de metadatos y Top 9 picos.</p>
+ <button type="button" class="btn btn-primary" id="btnExportShiftXlsx" style="width:100%;justify-content:center;">Descargar Excel del Turno</button>
+ </div>
+ </div>
+ </section>
 
-      <section class="section-card sec-30d">
-        <div class="section-hdr">
-          <h3 style="color:#e9d5ff;">📅 Reporte Semanal / Mensual (Excel)</h3>
-          <small>Informe consolidado de todos los operarios en Excel para los últimos 7 o 30 días.</small>
-        </div>
-        <div class="field" style="margin:4px 0 6px 0;">
-          <label for="histStationSelect" style="font-size:10.5px;font-weight:800;text-transform:uppercase;color:#d8b4fe;display:block;margin-bottom:4px;">📍 Punto / Estación</label>
-          <select id="histStationSelect" style="width:100%;background:#020617;color:#f8fafc;border:1px solid rgba(168,85,247,.45);border-radius:9px;padding:8px 10px;font-size:12px;font-weight:600;">
-            <option value="all">Todos los puntos</option>
-          </select>
-        </div>
-        <div class="seg-group" id="histRangeSeg" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
-          <button type="button" class="seg-btn" id="btnRange7d" data-days="7">Últimos 7 días</button>
-          <button type="button" class="seg-btn active" id="btnRange30d" data-days="30">Últimos 30 días</button>
-        </div>
-        <div style="font-size:11.5px;color:#e2e8f0;" id="hist30dStatus">Listo para exportar informe consolidado de los últimos 30 días.</div>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;">
-          <button type="button" class="btn btn-primary" id="btnExport30dXlsx" style="flex:2;min-width:170px;justify-content:center;">📊 Descargar Excel (30 días)</button>
-          <button type="button" class="btn btn-sm" id="btnExport30dCsv" style="flex:1;min-width:110px;justify-content:center;">CSV (30 días)</button>
-        </div>
-      </section>
+ <section class="section-card sec-30d">
+ <div class="section-hdr">
+ <h3 style="color:#e9d5ff;">📅 Reporte Semanal / Mensual (Excel)</h3>
+ <small>Informe consolidado de todos los operarios en Excel para los últimos 7 o 30 días.</small>
+ </div>
+ <div class="field" style="margin:4px 0 6px 0;">
+ <label for="histStationSelect" style="font-size:10.5px;font-weight:800;text-transform:uppercase;color:#d8b4fe;display:block;margin-bottom:4px;">📍 Punto / Estación</label>
+ <select id="histStationSelect" style="width:100%;background:#020617;color:#f8fafc;border:1px solid rgba(168,85,247,.45);border-radius:9px;padding:8px 10px;font-size:12px;font-weight:600;">
+ <option value="all">Todos los puntos</option>
+ </select>
+ </div>
+ <div class="seg-group" id="histRangeSeg" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+ <button type="button" class="seg-btn" id="btnRange7d" data-days="7">Últimos 7 días</button>
+ <button type="button" class="seg-btn active" id="btnRange30d" data-days="30">Últimos 30 días</button>
+ </div>
+ <div style="font-size:11.5px;color:#e2e8f0;" id="hist30dStatus">Listo para exportar informe consolidado de los últimos 30 días.</div>
+ <div style="display:flex;flex-wrap:wrap;gap:8px;">
+ <button type="button" class="btn btn-primary" id="btnExport30dXlsx" style="flex:2;min-width:170px;justify-content:center;">📊 Descargar Excel (30 días)</button>
+ <button type="button" class="btn btn-sm" id="btnExport30dCsv" style="flex:1;min-width:110px;justify-content:center;">CSV (30 días)</button>
+ </div>
+ </section>
 
-      <section class="section-card sec-closed-shifts">
-        <div class="section-hdr">
-          <h3 style="color:#fde68a;">🔎 Exportar Turno Específico del Mes</h3>
-          <small>Elige cualquier fecha del último mes, turno y operario para descargar esa sesión directa.</small>
-        </div>
-        <div class="shift-assign-grid">
-          <div class="field">
-            <label for="pickShiftDate">Fecha (últimos 30 días)</label>
-            <input type="date" id="pickShiftDate" style="width:100%;box-sizing:border-box;background:#020617;color:#f8fafc;border:1px solid rgba(245,158,11,.45);border-radius:9px;padding:9px 10px;font-size:12.5px;font-weight:700;color-scheme:dark;" />
-          </div>
-          <div class="field">
-            <label for="pickShiftKind">Turno</label>
-            <select id="pickShiftKind" style="width:100%;box-sizing:border-box;background:#020617;color:#f8fafc;border:1px solid rgba(245,158,11,.45);border-radius:9px;padding:9px 10px;font-size:12.5px;font-weight:700;color-scheme:dark;">
-              <option value="shift_day">☀ Turno Día</option>
-              <option value="shift_night">🌙 Turno Noche</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="pickShiftStation">📍 Punto / Estación</label>
-            <select id="pickShiftStation" style="width:100%;box-sizing:border-box;background:#020617;color:#f8fafc;border:1px solid rgba(245,158,11,.45);border-radius:9px;padding:9px 10px;font-size:12.5px;font-weight:600;">
-              <option value="all">Todos los puntos</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="pickShiftOp">Operario</label>
-            <select id="pickShiftOp" style="width:100%;box-sizing:border-box;background:#020617;color:#f8fafc;border:1px solid rgba(245,158,11,.45);border-radius:9px;padding:9px 10px;font-size:12.5px;font-weight:700;color-scheme:dark;">
-              <option value="all">Todos los operarios (solo Excel)</option>
-            </select>
-          </div>
-        </div>
-        <div style="font-size:11.5px;color:#fef3c7;" id="pickShiftStatus">Elige fecha, turno y operario para exportar directamente.</div>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;">
-          <button type="button" class="btn btn-info" id="btnPickShiftPng" style="flex:1;min-width:140px;justify-content:center;">🖼️ PNG Oficial E02</button>
-          <button type="button" class="btn btn-primary" id="btnPickShiftXlsx" style="flex:1;min-width:140px;justify-content:center;">📊 Excel (.xlsx)</button>
-        </div>
+ <section class="section-card sec-closed-shifts">
+ <div class="section-hdr">
+ <h3 style="color:#fde68a;">🔎 Exportar Turno Específico del Mes</h3>
+ <small>Elige cualquier fecha del último mes, turno y operario para descargar esa sesión directa.</small>
+ </div>
+ <div class="shift-assign-grid">
+ <div class="field">
+ <label for="pickShiftDate">Fecha (últimos 30 días)</label>
+ <input type="date" id="pickShiftDate" style="width:100%;box-sizing:border-box;background:#020617;color:#f8fafc;border:1px solid rgba(245,158,11,.45);border-radius:9px;padding:9px 10px;font-size:12.5px;font-weight:700;color-scheme:dark;" />
+ </div>
+ <div class="field">
+ <label for="pickShiftKind">Turno</label>
+ <select id="pickShiftKind" style="width:100%;box-sizing:border-box;background:#020617;color:#f8fafc;border:1px solid rgba(245,158,11,.45);border-radius:9px;padding:9px 10px;font-size:12.5px;font-weight:700;color-scheme:dark;">
+ <option value="shift_day">☀ Turno Día</option>
+ <option value="shift_night">🌙 Turno Noche</option>
+ </select>
+ </div>
+ <div class="field">
+ <label for="pickShiftStation">📍 Punto / Estación</label>
+ <select id="pickShiftStation" style="width:100%;box-sizing:border-box;background:#020617;color:#f8fafc;border:1px solid rgba(245,158,11,.45);border-radius:9px;padding:9px 10px;font-size:12.5px;font-weight:600;">
+ <option value="all">Todos los puntos</option>
+ </select>
+ </div>
+ <div class="field">
+ <label for="pickShiftOp">Operario</label>
+ <select id="pickShiftOp" style="width:100%;box-sizing:border-box;background:#020617;color:#f8fafc;border:1px solid rgba(245,158,11,.45);border-radius:9px;padding:9px 10px;font-size:12.5px;font-weight:700;color-scheme:dark;">
+ <option value="all">Todos los operarios (solo Excel)</option>
+ </select>
+ </div>
+ </div>
+ <div style="font-size:11.5px;color:#fef3c7;" id="pickShiftStatus">Elige fecha, turno y operario para exportar directamente.</div>
+ <div style="display:flex;flex-wrap:wrap;gap:8px;">
+ <button type="button" class="btn btn-info" id="btnPickShiftPng" style="flex:1;min-width:140px;justify-content:center;">🖼️ PNG Oficial E02</button>
+ <button type="button" class="btn btn-primary" id="btnPickShiftXlsx" style="flex:1;min-width:140px;justify-content:center;">📊 Excel (.xlsx)</button>
+ </div>
 
-      </section>
+ </section>
 
       
-    </section>
-  </main>
+ </section>
+ </main>
 
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <!-- v4.4.7: Modal Completo de Registro de Nuevo Proyecto (nada se guarda hasta el botón final) -->
-  <div class="v44-wiz-overlay" id="v44WizardBackdrop" role="dialog" aria-modal="true" aria-labelledby="v44WizTitle">
-    <div class="v44-wiz-box">
-      <div class="v44-wiz-hdr">
-        <div>
-          <h3 id="v44WizTitle">📁 Registrar Nuevo Proyecto</h3>
-          <small>Configura fechas, hora de inicio, puntos y categorías. Nada se guarda hasta pulsar <strong>Crear proyecto</strong> al final.</small>
-        </div>
-        <button type="button" class="btn btn-sm" id="btnWizClose">✕</button>
-      </div>
-      <div class="v44-wiz-body" id="v44WizBody">
-        <!-- Sección 1: Datos y Programación -->
-        <div class="v44-wiz-sec">
-          <div class="v44-wiz-sec-hdr">
-            <span class="v44-wiz-sec-title"><span class="v44-wiz-step">1</span> Datos y Programación</span>
-          </div>
-          <div class="v44-wiz-field">
-            <label for="wizProjName">Nombre del proyecto *</label>
-            <input type="text" id="wizProjName" placeholder="Ej. Arequipa Sur — Ene 2027" autocomplete="off" />
-          </div>
-          <div class="v44-wiz-grid2">
-            <div class="v44-wiz-field">
-              <label for="wizProjStart">📅 Fecha de inicio *</label>
-              <input type="date" id="wizProjStart" />
-            </div>
-            <div class="v44-wiz-field">
-              <label for="wizProjEnd">🏁 Fecha de fin *</label>
-              <input type="date" id="wizProjEnd" />
-            </div>
-          </div>
-          <div class="v44-wiz-field">
-            <label for="wizProjStartShift">⏰ Turno / Hora de inicio (siempre futuro) *</label>
-            <select id="wizProjStartShift">
-              <option value="0">🌙 00:00 — Turno Noche (00:00–12:00)</option>
-              <option value="1">🌙 01:00 — Turno Noche (01:00–13:00)</option>
-              <option value="2">🌙 02:00 — Turno Noche (02:00–14:00)</option>
-              <option value="3">🌙 03:00 — Turno Noche (03:00–15:00)</option>
-              <option value="4">🌙 04:00 — Turno Noche (04:00–16:00)</option>
-              <option value="5">🌙 05:00 — Turno Noche (05:00–17:00)</option>
-              <option value="6" selected>☀️ 06:00 — Turno Día (06:00–18:00)</option>
-              <option value="7">☀️ 07:00 — Turno Día (07:00–19:00)</option>
-              <option value="8">☀️ 08:00 — Turno Día (08:00–20:00)</option>
-              <option value="9">☀️ 09:00 — Turno Día (09:00–21:00)</option>
-              <option value="10">☀️ 10:00 — Turno Día (10:00–22:00)</option>
-              <option value="11">☀️ 11:00 — Turno Día (11:00–23:00)</option>
-              <option value="12">☀️ 12:00 — Turno Día (12:00–00:00)</option>
-              <option value="13">☀️ 13:00 — Turno Día (13:00–01:00)</option>
-              <option value="14">☀️ 14:00 — Turno Día (14:00–02:00)</option>
-              <option value="15">☀️ 15:00 — Turno Día (15:00–03:00)</option>
-              <option value="16">☀️ 16:00 — Turno Día (16:00–04:00)</option>
-              <option value="17">☀️ 17:00 — Turno Día (17:00–05:00)</option>
-              <option value="18">🌙 18:00 — Turno Noche (18:00–06:00)</option>
-              <option value="19">🌙 19:00 — Turno Noche (19:00–07:00)</option>
-              <option value="20">🌙 20:00 — Turno Noche (20:00–08:00)</option>
-              <option value="21">🌙 21:00 — Turno Noche (21:00–09:00)</option>
-              <option value="22">🌙 22:00 — Turno Noche (22:00–10:00)</option>
-              <option value="23">🌙 23:00 — Turno Noche (23:00–11:00)</option>
-            </select>
-          </div>
-          <div class="v44-wiz-sched-pill" id="wizSchedulePreview">🟡 Nacerá Pendiente · Se sellará en automático al llegar su hora de inicio.</div>
-        </div>
+ <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+ <!-- : Modal Completo de Registro de Nuevo Proyecto (nada se guarda hasta el botón final) -->
+ <div class="v44-wiz-overlay" id="v44WizardBackdrop" role="dialog" aria-modal="true" aria-labelledby="v44WizTitle">
+ <div class="v44-wiz-box">
+ <div class="v44-wiz-hdr">
+ <div>
+ <h3 id="v44WizTitle">📁 Registrar Nuevo Proyecto</h3>
+ <small>Configura fechas, hora de inicio, puntos y categorías. Nada se guarda hasta pulsar <strong>Crear proyecto</strong> al final.</small>
+ </div>
+ <button type="button" class="btn btn-sm" id="btnWizClose">✕</button>
+ </div>
+ <div class="v44-wiz-body" id="v44WizBody">
+ <!-- Sección 1: Datos y Programación -->
+ <div class="v44-wiz-sec">
+ <div class="v44-wiz-sec-hdr">
+ <span class="v44-wiz-sec-title"><span class="v44-wiz-step">1</span> Datos y Programación</span>
+ </div>
+ <div class="v44-wiz-field">
+ <label for="wizProjName">Nombre del proyecto *</label>
+ <input type="text" id="wizProjName" placeholder="Ej. Arequipa Sur — Ene 2027" autocomplete="off" />
+ </div>
+ <div class="v44-wiz-grid2">
+ <div class="v44-wiz-field">
+ <label for="wizProjStart">📅 Fecha de inicio *</label>
+ <input type="date" id="wizProjStart" />
+ </div>
+ <div class="v44-wiz-field">
+ <label for="wizProjEnd">🏁 Fecha de fin *</label>
+ <input type="date" id="wizProjEnd" />
+ </div>
+ </div>
+ <div class="v44-wiz-field">
+ <label for="wizProjStartShift">⏰ Turno / Hora de inicio (siempre futuro) *</label>
+ <select id="wizProjStartShift">
+ <option value="0">🌙 00:00 — Turno Noche (00:00–12:00)</option>
+ <option value="1">🌙 01:00 — Turno Noche (01:00–13:00)</option>
+ <option value="2">🌙 02:00 — Turno Noche (02:00–14:00)</option>
+ <option value="3">🌙 03:00 — Turno Noche (03:00–15:00)</option>
+ <option value="4">🌙 04:00 — Turno Noche (04:00–16:00)</option>
+ <option value="5">🌙 05:00 — Turno Noche (05:00–17:00)</option>
+ <option value="6" selected>☀️ 06:00 — Turno Día (06:00–18:00)</option>
+ <option value="7">☀️ 07:00 — Turno Día (07:00–19:00)</option>
+ <option value="8">☀️ 08:00 — Turno Día (08:00–20:00)</option>
+ <option value="9">☀️ 09:00 — Turno Día (09:00–21:00)</option>
+ <option value="10">☀️ 10:00 — Turno Día (10:00–22:00)</option>
+ <option value="11">☀️ 11:00 — Turno Día (11:00–23:00)</option>
+ <option value="12">☀️ 12:00 — Turno Día (12:00–00:00)</option>
+ <option value="13">☀️ 13:00 — Turno Día (13:00–01:00)</option>
+ <option value="14">☀️ 14:00 — Turno Día (14:00–02:00)</option>
+ <option value="15">☀️ 15:00 — Turno Día (15:00–03:00)</option>
+ <option value="16">☀️ 16:00 — Turno Día (16:00–04:00)</option>
+ <option value="17">☀️ 17:00 — Turno Día (17:00–05:00)</option>
+ <option value="18">🌙 18:00 — Turno Noche (18:00–06:00)</option>
+ <option value="19">🌙 19:00 — Turno Noche (19:00–07:00)</option>
+ <option value="20">🌙 20:00 — Turno Noche (20:00–08:00)</option>
+ <option value="21">🌙 21:00 — Turno Noche (21:00–09:00)</option>
+ <option value="22">🌙 22:00 — Turno Noche (22:00–10:00)</option>
+ <option value="23">🌙 23:00 — Turno Noche (23:00–11:00)</option>
+ </select>
+ </div>
+ <div class="v44-wiz-sched-pill" id="wizSchedulePreview">🟡 Nacerá Pendiente · Se sellará en automático al llegar su hora de inicio.</div>
+ </div>
 
-        <!-- Sección 2: Puntos / Estaciones -->
-        <div class="v44-wiz-sec">
-          <div class="v44-wiz-sec-hdr">
-            <span class="v44-wiz-sec-title"><span class="v44-wiz-step">2</span> Puntos de Conteo y Operarios</span>
-            <button type="button" class="btn btn-sm" id="btnWizAddStation" style="background:rgba(56,189,248,.18);border-color:rgba(56,189,248,.5);color:#bae6fd;font-weight:800;">+ Agregar punto</button>
-          </div>
-          <div style="font-size:11px;color:#94a3b8;line-height:1.35;">Define uno o más puntos, su ubicación en mapa, sentidos (1=S, 2=E, 3=S Alt, 4=E Alt) y titulares opcionales.</div>
-          <div id="wizStationsList" style="display:flex;flex-direction:column;gap:8px;"></div>
-        </div>
+ <!-- Sección 2: Puntos / Estaciones -->
+ <div class="v44-wiz-sec">
+ <div class="v44-wiz-sec-hdr">
+ <span class="v44-wiz-sec-title"><span class="v44-wiz-step">2</span> Puntos de Conteo y Operarios</span>
+ <button type="button" class="btn btn-sm" id="btnWizAddStation" style="background:rgba(56,189,248,.18);border-color:rgba(56,189,248,.5);color:#bae6fd;font-weight:800;">+ Agregar punto</button>
+ </div>
+ <div style="font-size:11px;color:#94a3b8;line-height:1.35;">Define uno o más puntos, su ubicación en mapa, sentidos (1=S, 2=E, 3=S Alt, 4=E Alt) y titulares opcionales.</div>
+ <div id="wizStationsList" style="display:flex;flex-direction:column;gap:8px;"></div>
+ </div>
 
-        <!-- Sección 3: Categorías y Agrupación Vehicular -->
-        <div class="v44-wiz-sec">
-          <div class="v44-wiz-sec-hdr">
-            <span class="v44-wiz-sec-title"><span class="v44-wiz-step">3</span> Categorías y Agrupación Vehicular</span>
-            <span class="v44-status-pill st-pending" id="wizGroupCountPill">20 columnas</span>
-          </div>
-          <div style="font-size:11px;color:#94a3b8;line-height:1.35;">Toca 2 o más vehículos para agruparlos, o usa ✂ para separarlos. Moto, Mototaxi y Motocarga vienen separadas por defecto.</div>
-          <div class="v44-grp-actions">
-            <button type="button" class="btn btn-sm" id="btnWizGroupMerge" disabled style="background:rgba(16,185,129,.18);border-color:rgba(16,185,129,.52);color:#a7f3d0;font-size:11px;">🔗 Agrupar seleccionados (0)</button>
-            <button type="button" class="btn btn-sm" id="btnWizGroupPresetStd" style="background:rgba(139,92,246,.16);border-color:rgba(167,139,250,.45);color:#ddd6fe;font-size:11px;">↺ Estándar (20 cols)</button>
-            <button type="button" class="btn btn-sm" id="btnWizGroupPresetAll" style="background:rgba(148,163,184,.14);border-color:rgba(148,163,184,.4);color:#e2e8f0;font-size:11px;">⊞ Separar todos (23)</button>
-          </div>
-          <div class="v44-grp-chips" id="wizGroupChips"></div>
-        </div>
-      </div>
-      <div class="v44-wiz-ftr">
-        <div class="v43-inline-msg" id="wizFeedback"></div>
-        <div class="v44-wiz-ftr-btns">
-          <button type="button" class="btn btn-sm" id="btnWizCancel">Cancelar</button>
-          <button type="button" class="btn btn-primary btn-sm" id="btnWizSubmit" style="font-weight:800;padding:8px 16px;">✅ Crear proyecto</button>
-        </div>
-      </div>
-    </div>
-  </div>
-  <!-- v4.4: Modal Mini-Mapa Satelital Hibrido Interactivo -->
-  <div class="v43-map-overlay" id="v43MapOverlay">
-    <div class="v43-map-box">
-      <div class="v43-map-hdr">
-        <h3 id="v43MapTitle">🗺 Seleccionar ubicación en mapa</h3>
-        <button type="button" class="btn btn-sm" id="btnV43MapClose">✕ Cerrar</button>
-      </div>
-      <div id="v43MapRenameRow" style="display:none;gap:6px;align-items:center;">
-        <label for="v43MapStationName" style="font-size:10.5px;font-weight:800;color:#93c5fd;white-space:nowrap;">NOMBRE:</label>
-        <input type="text" id="v43MapStationName" placeholder="Nombre del punto (ej. PE-1S Santa Rosa)" style="flex:1;background:#020617;color:#f8fafc;border:1px solid rgba(56,189,248,.4);border-radius:8px;padding:6px 9px;font-size:12px;" />
-      </div>
-      <div class="v43-map-search" id="v43MapSearchRow">
-        <input type="text" id="v43MapSearchInput" placeholder="Buscar lugar, vía o pegar coordenadas / Google Maps" />
-        <button type="button" class="btn btn-sm btn-primary" id="btnV43MapSearch">🔍 Ir</button>
-      </div>
-      <div class="v43-map-tools">
-        <button type="button" class="btn btn-sm" id="btnV43MapLayer" style="background:rgba(245,158,11,.18);border-color:rgba(245,158,11,.50);color:#fde68a;font-weight:800;">🗺 Mapa limpio</button>
-        <button type="button" class="btn btn-sm" id="btnV43MapGps" style="background:rgba(16,185,129,.18);border-color:rgba(16,185,129,.50);color:#a7f3d0;font-weight:800;">📍 Mi GPS</button>
-        <a id="btnV43MapExtLink" href="https://www.google.com/maps" target="_blank" rel="noopener" class="btn btn-sm" style="background:rgba(56,189,248,.16);border-color:rgba(56,189,248,.48);color:#bae6fd;font-weight:800;text-decoration:none;">↗ Maps</a>
-        <div class="v43-map-coords" id="v43MapCoords">Mueve el mapa o toca un punto</div>
-      </div>
-      <div class="v43-inline-msg" id="v43MapStatus"></div>
-      <div class="v43-map-stage">
-        <div class="v43-map-canvas" id="v43MapCanvas"></div>
-        <div class="v43-map-crosshair-dot" id="v43MapDot"></div>
-        <div class="v43-map-crosshair" id="v43MapCrosshair">📍</div>
-        <div class="v43-map-hint" id="v43MapHint">Arrastra el mapa o toca para centrar</div>
-      </div>
-      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:2px;">
-        <button type="button" class="btn btn-sm" id="btnV43MapCancel">Cancelar</button>
-        <button type="button" class="btn btn-primary btn-sm" id="btnV43MapConfirm">✅ Usar esta ubicación</button>
-      </div>
-    </div>
-  </div>
-  <script>
+ <!-- Sección 3: Categorías y Agrupación Vehicular -->
+ <div class="v44-wiz-sec">
+ <div class="v44-wiz-sec-hdr">
+ <span class="v44-wiz-sec-title"><span class="v44-wiz-step">3</span> Categorías y Agrupación Vehicular</span>
+ <span class="v44-status-pill st-pending" id="wizGroupCountPill">20 columnas</span>
+ </div>
+ <div style="font-size:11px;color:#94a3b8;line-height:1.35;">Toca 2 o más vehículos para agruparlos, o usa ✂ para separarlos. Moto, Mototaxi y Motocarga vienen separadas por defecto.</div>
+ <div class="v44-grp-actions">
+ <button type="button" class="btn btn-sm" id="btnWizGroupMerge" disabled style="background:rgba(16,185,129,.18);border-color:rgba(16,185,129,.52);color:#a7f3d0;font-size:11px;">🔗 Agrupar seleccionados (0)</button>
+ <button type="button" class="btn btn-sm" id="btnWizGroupPresetStd" style="background:rgba(139,92,246,.16);border-color:rgba(167,139,250,.45);color:#ddd6fe;font-size:11px;">↺ Estándar (20 cols)</button>
+ <button type="button" class="btn btn-sm" id="btnWizGroupPresetAll" style="background:rgba(148,163,184,.14);border-color:rgba(148,163,184,.4);color:#e2e8f0;font-size:11px;">⊞ Separar todos (23)</button>
+ </div>
+ <div class="v44-grp-chips" id="wizGroupChips"></div>
+ </div>
+ </div>
+ <div class="v44-wiz-ftr">
+ <div class="v43-inline-msg" id="wizFeedback"></div>
+ <div class="v44-wiz-ftr-btns">
+ <button type="button" class="btn btn-sm" id="btnWizCancel">Cancelar</button>
+ <button type="button" class="btn btn-primary btn-sm" id="btnWizSubmit" style="font-weight:800;padding:8px 16px;">✅ Crear proyecto</button>
+ </div>
+ </div>
+ </div>
+ </div>
+ <!-- : Modal Mini-Mapa Satelital Hibrido Interactivo -->
+ <div class="v43-map-overlay" id="v43MapOverlay">
+ <div class="v43-map-box">
+ <div class="v43-map-hdr">
+ <h3 id="v43MapTitle">🗺 Seleccionar ubicación en mapa</h3>
+ <button type="button" class="btn btn-sm" id="btnV43MapClose">✕ Cerrar</button>
+ </div>
+ <div id="v43MapRenameRow" style="display:none;gap:6px;align-items:center;">
+ <label for="v43MapStationName" style="font-size:10.5px;font-weight:800;color:#93c5fd;white-space:nowrap;">NOMBRE:</label>
+ <input type="text" id="v43MapStationName" placeholder="Nombre del punto (ej. PE-1S Santa Rosa)" style="flex:1;background:#020617;color:#f8fafc;border:1px solid rgba(56,189,248,.4);border-radius:8px;padding:6px 9px;font-size:12px;" />
+ </div>
+ <div class="v43-map-search" id="v43MapSearchRow">
+ <input type="text" id="v43MapSearchInput" placeholder="Buscar lugar, vía o pegar coordenadas / Google Maps" />
+ <button type="button" class="btn btn-sm btn-primary" id="btnV43MapSearch">🔍 Ir</button>
+ </div>
+ <div class="v43-map-tools">
+ <button type="button" class="btn btn-sm" id="btnV43MapLayer" style="background:rgba(245,158,11,.18);border-color:rgba(245,158,11,.50);color:#fde68a;font-weight:800;">🗺 Mapa limpio</button>
+ <button type="button" class="btn btn-sm" id="btnV43MapGps" style="background:rgba(16,185,129,.18);border-color:rgba(16,185,129,.50);color:#a7f3d0;font-weight:800;">📍 Mi GPS</button>
+ <a id="btnV43MapExtLink" href="https://www.google.com/maps" target="_blank" rel="noopener" class="btn btn-sm" style="background:rgba(56,189,248,.16);border-color:rgba(56,189,248,.48);color:#bae6fd;font-weight:800;text-decoration:none;">↗ Maps</a>
+ <div class="v43-map-coords" id="v43MapCoords">Mueve el mapa o toca un punto</div>
+ </div>
+ <div class="v43-inline-msg" id="v43MapStatus"></div>
+ <div class="v43-map-stage">
+ <div class="v43-map-canvas" id="v43MapCanvas"></div>
+ <div class="v43-map-crosshair-dot" id="v43MapDot"></div>
+ <div class="v43-map-crosshair" id="v43MapCrosshair">📍</div>
+ <div class="v43-map-hint" id="v43MapHint">Arrastra el mapa o toca para centrar</div>
+ </div>
+ <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:2px;">
+ <button type="button" class="btn btn-sm" id="btnV43MapCancel">Cancelar</button>
+ <button type="button" class="btn btn-primary btn-sm" id="btnV43MapConfirm">✅ Usar esta ubicación</button>
+ </div>
+ </div>
+ </div>
+ <script>
   (function () {
     'use strict';
 
@@ -2127,10 +2127,28 @@
           var act = (c.hex === col) ? ' active' : '';
           return '<button type="button" class="swatch-btn' + act + '" data-op-color="' + c.hex + '" data-uid="' + esc(o.uid) + '" title="' + c.name + '" style="background:' + c.hex + ';width:18px;height:18px;"></button>';
         }).join('');
+        var assignTags = [];
+        try {
+          var allPrjs = (typeof projects !== 'undefined' && Array.isArray(projects)) ? projects : [];
+          allPrjs.forEach(function (pr) {
+            if (!pr || !Array.isArray(pr.stations)) return;
+            var lc = (typeof getProjectLifecycle === 'function') ? getProjectLifecycle(pr).code : 'active';
+            if (lc === 'finished') return;
+            pr.stations.forEach(function (st) {
+              if (st.dayLeadUid === o.uid) assignTags.push((pr.name || 'Proyecto') + ' · ' + (st.id || 'P1') + ' (Día)');
+              if (st.nightLeadUid === o.uid) assignTags.push((pr.name || 'Proyecto') + ' · ' + (st.id || 'P1') + ' (Noche)');
+              if (st.emergencyReplaceUid === o.uid) assignTags.push((pr.name || 'Proyecto') + ' · ' + (st.id || 'P1') + ' (Emergencia)');
+            });
+          });
+        } catch (eAssign) {}
+        var assignBadgeHtml = assignTags.length
+          ? '<div style="margin-top:4px;font-size:11px;color:#7dd3fc;">📍 ' + esc(assignTags.join(' · ')) + '</div>'
+          : '<div style="margin-top:4px;display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:700;background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.45);color:#fde68a;">🧪 Sin asignar · Modo Práctica</div>';
         return '' +
           '<div class="op-dir-card" style="border-left-color:' + col + ';">' +
             '<div class="op-dir-top">' +
               '<div><strong>' + esc(o.displayName || o.username || o.uid) + '</strong>' +
+              assignBadgeHtml +
               '<div class="op-dir-meta">' + esc(o.email || '') + ' · ' + (isActive ? (online ? '<span style="color:#6ee7b7;">● En línea</span>' : '<span style="color:#94a3b8;">Activo</span>') : '<span style="color:#fca5a5;">Retirado</span>') + '</div></div>' +
               '<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">' +
               '<button type="button" class="btn btn-sm ' + (isActive ? 'btn-danger' : 'btn-primary') + '" data-toggle-uid="' + esc(o.uid) + '" data-next-active="' + (isActive ? 'false' : 'true') + '">' + (isActive ? 'Retirar' : 'Reactivar') + '</button>' +
@@ -2424,7 +2442,7 @@
       var canvas = document.createElement('canvas'); canvas.width = W * 2; canvas.height = H * 2;
       var ctx = canvas.getContext('2d'); ctx.scale(2, 2); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
       ctx.fillStyle = '#0f172a'; ctx.fillRect(pad, pad, tableW, 34); ctx.fillStyle = '#ffffff'; ctx.font = 'bold 16px system-ui, Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText('FORMATO DE CLASIFICACIÓN VEHICULAR — CONTEO VEHICULAR PRO v4.0', pad + tableW / 2, pad + 17);
+      ctx.fillText('FORMATO DE CLASIFICACIÓN VEHICULAR — CONTEO VEHICULAR PRO ', pad + tableW / 2, pad + 17);
       ctx.fillStyle = '#f1f5f9'; ctx.fillRect(pad, pad + 34, tableW, 52); ctx.strokeStyle = '#334155'; ctx.lineWidth = 1; ctx.strokeRect(pad, pad, tableW, 86);
       ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px system-ui, Arial, sans-serif'; ctx.textAlign = 'left';
       ctx.fillText('OPERADOR: ' + opName, pad + 12, pad + 51); ctx.fillText('ESTACIÓN: ' + stationTxt, pad + 12, pad + 71);
@@ -2582,7 +2600,7 @@
       selectedCellKey = '';
       forcePartialExport = false;
       subscribeReportsForRange();
-      // v4.4.10: filtro de lectura en Supervisión no escribe en config/shift
+      // : filtro de lectura en Supervisión no escribe en config/shift
     });
 
     document.getElementById('shiftLockBanner').addEventListener('click', function (e) {
@@ -2816,7 +2834,7 @@
       });
     }
   
-    // ======== v4.1: Asignación de Titulares, Cola de Relevo y Exportación 30 Días ========
+    // ======== : Asignación de Titulares, Cola de Relevo y Exportación 30 Días ========
     var K_SHIFT_ASSIGN = 'conteo_sup_v41_shift_assign';
     var shiftAssign = (function () {
       try {
@@ -4263,7 +4281,7 @@
     })();
 
 
-    // ======== v4.4: Nivel 0 Global + Sellado de Proyecto Activo + Aislamiento Campo + Mapa Satelital Hibrido ========
+    // ======== : Nivel 0 Global + Sellado de Proyecto Activo + Aislamiento Campo + Mapa Satelital Hibrido ========
     (function () {
       var isPrevV44 = false;
       var K_V44_PROJECTS = 'conteo_sup_v44_projects';
@@ -4440,29 +4458,29 @@ initProjects();
       }
       // ======== v4.4c: Motor de Agrupacion Exclusiva del Supervisor (incluye 2T2 / 2T3 por defecto) ========
       var V44_VEH_META = {
-        auto: { label: 'Auto', fam: 'Ligeros', color: '#38bdf8' },
-        station_wagon: { label: 'St.W.', fam: 'Ligeros', color: '#38bdf8' },
-        pickup: { label: 'Pick Up', fam: 'Ligeros', color: '#38bdf8' },
-        panel: { label: 'Panel', fam: 'Ligeros', color: '#38bdf8' },
-        rural_combi: { label: 'Rural', fam: 'Ligeros', color: '#38bdf8' },
-        micro: { label: 'Micro', fam: 'Buses', color: '#10b981' },
-        bus_2e: { label: 'Bus 2E', fam: 'Buses', color: '#10b981' },
-        bus_3e: { label: 'Bus 3E', fam: 'Buses', color: '#10b981' },
-        bus_4e: { label: 'Bus 4E', fam: 'Buses', color: '#10b981' },
-        camion_2e: { label: 'C 2E', fam: 'Camiones', color: '#f59e0b' },
-        camion_3e: { label: 'C 3E', fam: 'Camiones', color: '#f59e0b' },
-        camion_4e: { label: 'C 4E', fam: 'Camiones', color: '#f59e0b' },
-        semi_2s1_2s2: { label: '2S1/2S2', fam: 'Semitrayler', color: '#a78bfa' },
-        semi_2s3: { label: '2S3', fam: 'Semitrayler', color: '#a78bfa' },
-        semi_3s1_3s2: { label: '3S1/3S2', fam: 'Semitrayler', color: '#a78bfa' },
-        semi_3s3_mas: { label: '>=3S3', fam: 'Semitrayler', color: '#a78bfa' },
-        trayler_2t2: { label: '2T2', fam: 'Trayler', color: '#fb7185' },
-        trayler_2t3: { label: '2T3', fam: 'Trayler', color: '#fb7185' },
-        trayler_3t2: { label: '3T2', fam: 'Trayler', color: '#fb7185' },
-        trayler_3t3_mas: { label: '>=3T3', fam: 'Trayler', color: '#fb7185' },
-        moto: { label: 'Moto', fam: 'Motos', color: '#22d3ee' },
-        mototaxi: { label: 'Mototaxi', fam: 'Motos', color: '#22d3ee' },
-        motocarga: { label: 'Motocarga', fam: 'Motos', color: '#22d3ee' }
+        auto: { label: 'Auto', fam: 'Autos / Pick Up', color: '#60a5fa' },
+        station_wagon: { label: 'St.W.', fam: 'Autos / Pick Up', color: '#60a5fa' },
+        pickup: { label: 'Pick Up', fam: 'Autos / Pick Up', color: '#60a5fa' },
+        panel: { label: 'Panel', fam: 'Autos / Pick Up', color: '#60a5fa' },
+        rural_combi: { label: 'Rural', fam: 'Rural / Micro', color: '#10b981' },
+        micro: { label: 'Micro', fam: 'Rural / Micro', color: '#10b981' },
+        bus_2e: { label: 'Bus 2E', fam: 'Buses', color: '#f59e0b' },
+        bus_3e: { label: 'Bus 3E', fam: 'Buses', color: '#f59e0b' },
+        bus_4e: { label: 'Bus 4E', fam: 'Buses', color: '#f59e0b' },
+        camion_2e: { label: 'C 2E', fam: 'Camiones', color: '#a855f7' },
+        camion_3e: { label: 'C 3E', fam: 'Camiones', color: '#a855f7' },
+        camion_4e: { label: 'C 4E', fam: 'Camiones', color: '#a855f7' },
+        semi_2s1_2s2: { label: '2S1/2S2', fam: 'Semitráiler', color: '#ef4444' },
+        semi_2s3: { label: '2S3', fam: 'Semitráiler', color: '#ef4444' },
+        semi_3s1_3s2: { label: '3S1/3S2', fam: 'Semitráiler', color: '#ef4444' },
+        semi_3s3_mas: { label: '>=3S3', fam: 'Semitráiler', color: '#ef4444' },
+        trayler_2t2: { label: '2T2', fam: 'Tráiler', color: '#22d3ee' },
+        trayler_2t3: { label: '2T3', fam: 'Tráiler', color: '#22d3ee' },
+        trayler_3t2: { label: '3T2', fam: 'Tráiler', color: '#22d3ee' },
+        trayler_3t3_mas: { label: '>=3T3', fam: 'Tráiler', color: '#22d3ee' },
+        moto: { label: 'Moto', fam: 'Motos', color: '#94a3b8' },
+        mototaxi: { label: 'Mototaxi', fam: 'Motos', color: '#94a3b8' },
+        motocarga: { label: 'Motocarga', fam: 'Motos', color: '#94a3b8' }
       };
       var V44_VEH_ORDER = Object.keys(V44_VEH_META);
       var v44SelectedGrpIdx = [];
@@ -4874,7 +4892,7 @@ initProjects();
           }
         }
 
-        // v4.4.8: Botón eliminar siempre visible cuando hay proyecto (con doble confirmación)
+        // : Botón eliminar siempre visible cuando hay proyecto (con doble confirmación)
         var delBtn = document.getElementById('btnV44DelProject');
         if (delBtn) {
           delBtn.style.display = !!vp ? 'inline-flex' : 'none';
@@ -4883,7 +4901,11 @@ initProjects();
         // Aviso de aislamiento cuando se visualiza un proyecto distinto al que esta operando en campo
         var liveNote = document.getElementById('v44FieldLiveNote');
         if (liveNote) {
-          if (liveField && vp && liveField.id !== vp.id && getProjectLifecycle(liveField).code === 'active') {
+          var activeList = (typeof list !== 'undefined' && Array.isArray(list)) ? list.filter(function (p) { return getProjectLifecycle(p).code === 'active'; }) : [];
+          if (activeList.length > 1) {
+            liveNote.textContent = '📡 ' + activeList.length + ' proyectos activos en paralelo: ' + activeList.map(function (p) { return p.name; }).join(' · ') + ' (historiales independientes).';
+            liveNote.classList.add('show');
+          } else if (liveField && vp && liveField.id !== vp.id && getProjectLifecycle(liveField).code === 'active') {
             liveNote.textContent = '📡 Operando en campo ahora: ' + liveField.name + ' (tus cambios aquí no interrumpen a los operarios).';
             liveNote.classList.add('show');
           } else {
@@ -4982,7 +5004,7 @@ initProjects();
         loadViewedProjectIntoUI(this.value, false);
       });
 
-      // ======== v4.4.7: Modal Completo de Registro de Nuevo Proyecto (100% borrador en memoria) ========
+      // ======== : Modal Completo de Registro de Nuevo Proyecto (100% borrador en memoria) ========
       var WIZ_ST_COLORS = ['#38bdf8', '#10b981', '#f59e0b', '#a78bfa', '#f43f5e', '#06b6d4'];
       var wizDraft = null;
       var wizSelectedGrpIdx = [];
@@ -5428,8 +5450,24 @@ initProjects();
           var epEndParts = (ep.endDate || ep.startDate || '').split('-');
           var epEndMs = epEndParts.length === 3 ? new Date(parseInt(epEndParts[0], 10), parseInt(epEndParts[1], 10) - 1, parseInt(epEndParts[2], 10), 23, 59, 59, 999).getTime() : null;
           if (epStartMs !== null && epEndMs !== null && sMsCheck <= epEndMs && eMsCheck >= epStartMs) {
-            showInlineMsg('wizFeedback', 'Las fechas se cruzan con el proyecto "' + ep.name + '" (' + ep.startDate + ' → ' + ep.endDate + '). Elige fechas que no se superpongan.', true);
-            return;
+            // Multiproyecto en paralelo (): se permiten proyectos simultáneos en las mismas fechas;
+            // solo impedimos que el MISMO operario esté asignado al mismo turno en dos proyectos a la vez.
+            var epStations = Array.isArray(ep.stations) ? ep.stations : [];
+            var draftSts = Array.isArray(wizDraft.stations) ? wizDraft.stations : [];
+            for (var ds = 0; ds < draftSts.length; ds++) {
+              var dst = draftSts[ds];
+              for (var es = 0; es < epStations.length; es++) {
+                var est = epStations[es];
+                if (dst.dayLeadUid && est.dayLeadUid && dst.dayLeadUid === est.dayLeadUid) {
+                  showInlineMsg('wizFeedback', 'El operario "' + getOperatorName(dst.dayLeadUid) + '" ya está asignado en Turno Día del proyecto "' + ep.name + '" en esas fechas. Elige otro operario o déjalo sin asignar.', true);
+                  return;
+                }
+                if (dst.nightLeadUid && est.nightLeadUid && dst.nightLeadUid === est.nightLeadUid) {
+                  showInlineMsg('wizFeedback', 'El operario "' + getOperatorName(dst.nightLeadUid) + '" ya está asignado en Turno Noche del proyecto "' + ep.name + '" en esas fechas. Elige otro operario o déjalo sin asignar.', true);
+                  return;
+                }
+              }
+            }
           }
         }
         if (!wizDraft.stations || !wizDraft.stations.length) {
@@ -5988,6 +6026,6 @@ initProjects();
     })();
 
   })();
-  </script>
+ </script>
 </body>
 </html>

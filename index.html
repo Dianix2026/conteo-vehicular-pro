@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Conteo Vehicular Pro — E02 Offline + Online</title>
+  <title>Conteo Vehicular</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -850,7 +850,7 @@
       font-weight: 800;
     }
 
-    /* === Conteo Vehicular Pro (Auth + Sync UI) === */
+    /* === Conteo Vehicular (Auth + Sync UI) === */
     .pro-sync-row {
       display: flex;
       align-items: center;
@@ -1013,7 +1013,7 @@
       line-height: 1.4;
     }
   
-    /* v4.0: Badge de frecuencia global y botón de cierre parcial de emergencia */
+    /* : Badge de frecuencia global y botón de cierre parcial de emergencia */
     .pro-mode-badge {
       font-size: 10px;
       font-weight: 800;
@@ -1112,7 +1112,7 @@
     .pro-acc-tile.t-sky .t-val { color: #7dd3fc; }
     .pro-acc-tile.t-ind { border-left-color: #818cf8; border-color: rgba(129,140,248,0.32); background: rgba(129,140,248,0.08); }
     .pro-acc-tile.t-ind .t-val { color: #c7d2fe; }
-    /* v4.0 UX: Cabecera limpia + Modal Ajustes (Configuración) */
+    /*  UX: Cabecera limpia + Modal Ajustes (Configuración) */
     .topbar-row1.v4-clean {
       align-items: center !important;
       gap: 6px !important;
@@ -1222,7 +1222,7 @@
 
 
     
-    /* v4.2: Asignación Automática del Supervisor (Solo lectura para operario) */
+    /* : Asignación Automática del Supervisor (Solo lectura para operario) */
     .mp-station-pill {
       display: inline-flex; align-items: center; gap: 5px;
       padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800;
@@ -1245,7 +1245,7 @@
       color: #fef3c7;
     }
     
-    /* v4.1: Cola de relevo y vista enfocada al último turno */
+    /* : Cola de relevo y vista enfocada al último turno */
     .relay-banner {
       margin: 6px 10px 0;
       border-radius: 10px;
@@ -1302,9 +1302,9 @@
   <div class="pro-auth-overlay" id="proAuthOverlay">
     <div class="pro-auth-card">
       <div class="pro-auth-logo">
-        <div class="pro-auth-badge">E02<span>PRO</span></div>
+        <div class="pro-auth-badge">E02<span></span></div>
         <div>
-          <h2>Conteo Vehicular Pro</h2>
+          <h2>Conteo Vehicular</h2>
           <p>Acceso exclusivo para equipo asignado</p>
         </div>
       </div>
@@ -1380,7 +1380,7 @@
     </div>
   </div>
 
-  <!-- Modal v4.0: Cierre Parcial de Emergencia (motivo obligatorio en 1 línea) -->
+  <!-- Modal : Cierre Parcial de Emergencia (motivo obligatorio en 1 línea) -->
   <div class="modal-backdrop" id="modalEmergencyClose">
     <div class="modal">
       <div class="modal-header">
@@ -1413,7 +1413,7 @@
   <header class="topbar">
     <div class="topbar-row1 v4-clean">
       <div class="brand">
-        <span class="brand-title">E02 <span style="background:#10b981;color:#020617;font-size:9px;padding:1px 5px;border-radius:999px;font-weight:900;vertical-align:middle;">PRO</span></span>
+        <span class="brand-title">E02 <span style="background:#10b981;color:#020617;font-size:9px;padding:1px 5px;border-radius:999px;font-weight:900;vertical-align:middle;"></span></span>
         <span class="pro-pill offline" id="proSyncPill" style="cursor:pointer;" title="Toca para ver ajustes y cuenta">● Sin sesión</span>
       </div>
       <div class="hour-controls">
@@ -1491,7 +1491,7 @@
   <div class="toast" id="toast"></div>
 
 
-  <!-- Modal v4.0: Configuración / Ajustes (Agrupar, Vista, Cuenta y Emergencia) -->
+  <!-- Modal : Configuración / Ajustes (Agrupar, Vista, Cuenta y Emergencia) -->
   <div class="modal-backdrop" id="modalSettings">
     <div class="modal-sheet">
       <div class="modal-head">
@@ -5162,24 +5162,41 @@
         if (isNaN(y) || isNaN(m) || isNaN(d)) return null;
         return new Date(y, m - 1, d, 23, 59, 59, 999).getTime();
       }
+      function isUidAssignedInProjectV45(pr, uid) {
+        if (!pr || !uid || !Array.isArray(pr.stations)) return false;
+        return pr.stations.some(function (s) {
+          return s && (s.dayLeadUid === uid || s.nightLeadUid === uid || s.emergencyReplaceUid === uid);
+        });
+      }
+
       function resolveAutonomousProjectV44() {
         if (!Array.isArray(cloudProjectsV44)) return;
         var nowMs = Date.now();
-        var activeP = null;
+        var me = (typeof myProf === 'function') ? myProf() : { uid: '' };
+        var myUid = (me && me.uid && me.uid !== 'local') ? me.uid : '';
+        var activeMatches = [];
+        var pendingMatches = [];
+
         for (var i = 0; i < cloudProjectsV44.length; i++) {
           var pr = cloudProjectsV44[i];
           if (!pr || !pr.startDate) continue;
           var sH = (typeof pr.startHour === 'number') ? pr.startHour : (typeof pr.shiftStartHour === 'number' ? pr.shiftStartHour : 6);
           var sMs = parseIsoStartMsIdx(pr.startDate, sH);
           var eMs = parseIsoEndMsIdx(pr.endDate || pr.startDate);
-          if (sMs !== null && eMs !== null && nowMs >= sMs && nowMs <= eMs) {
-            activeP = { proj: pr, sMs: sMs }; break;
+          if (sMs === null || eMs === null) continue;
+          if (nowMs >= sMs && nowMs <= eMs) {
+            if (myUid && isUidAssignedInProjectV45(pr, myUid)) activeMatches.push({ proj: pr, sMs: sMs });
+          } else if (nowMs < sMs) {
+            if (myUid && isUidAssignedInProjectV45(pr, myUid)) pendingMatches.push({ proj: pr, sMs: sMs });
           }
         }
-        if (activeP) {
-          var ap = activeP.proj;
+        pendingMatches.sort(function (a, b) { return a.sMs - b.sMs; });
+        var chosen = activeMatches.length ? activeMatches[0] : (pendingMatches.length ? pendingMatches[0] : null);
+
+        if (chosen) {
+          var ap = chosen.proj;
           projectMeta = { id: ap.id || '', name: ap.name || 'Proyecto Activo' };
-          projectWindow = { startDate: ap.startDate || '', endDate: ap.endDate || ap.startDate || '', startMs: activeP.sMs };
+          projectWindow = { startDate: ap.startDate || '', endDate: ap.endDate || ap.startDate || '', startMs: chosen.sMs };
           if (typeof ap.shiftStartHour === 'number') shiftStartHourSync = ap.shiftStartHour;
           stations = Array.isArray(ap.stations) ? ap.stations : [];
           try { localStorage.setItem(K_STATIONS, JSON.stringify(stations)); } catch (e) {}
@@ -5187,7 +5204,7 @@
             window.__ConteoBridge.applyProjectColumnGroups(ap.columnGroups);
           }
         } else {
-          projectMeta = { id: '', name: 'Sin proyecto activo' };
+          projectMeta = { id: '', name: 'Operario sin asignar' };
           projectWindow = { startDate: '', endDate: '', startMs: 0 };
           stations = [];
           try { localStorage.removeItem(K_STATIONS); } catch (e) {}
@@ -5247,9 +5264,15 @@
         // 3. En vista previa, mostrar siempre P1 activo para que se aprecie el flujo
         if (isPrev) return { assigned: true, mode: 'TITULAR', station: stations[0], shiftKind: kind };
 
-        // 4. Si tiene punto fijo asignado en su perfil pero no es su turno ahora
-        var fixedSt = me.stationId ? stations.find(function (s) { return s.id === me.stationId; }) : null;
-        return { assigned: false, mode: 'SIN_TURNO', station: fixedSt || stations[0], shiftKind: kind };
+        // 4. Si está asignado en el turno contrario (Día vs Noche) dentro del proyecto
+        var otherShiftSt = stations.find(function (s) {
+          return s && (s.dayLeadUid === me.uid || s.nightLeadUid === me.uid);
+        });
+        if (otherShiftSt) {
+          return { assigned: false, mode: 'SIN_TURNO', station: otherShiftSt, shiftKind: kind };
+        }
+        // 5. Operario sin asignar a ningún proyecto o estación -> Modo Práctica explícito
+        return { assigned: false, mode: 'UNASSIGNED', station: null, shiftKind: kind };
       }
 
       function getOfficialShiftStatus() {
@@ -5257,6 +5280,9 @@
         var tdNow = todayIsoLocal();
         if (res.assigned && res.mode === 'EMERGENCIA') {
           return { official: true, reason: 'EMERGENCIA', res: res };
+        }
+        if (res.mode === 'UNASSIGNED') {
+          return { official: false, reason: 'UNASSIGNED', res: res };
         }
         if (!res.assigned) {
           return { official: false, reason: 'OFF_SHIFT', res: res };
@@ -5278,7 +5304,10 @@
 
       function getActiveStation() {
         var res = resolveMyAssignment();
-        return res.station || stations[0] || { id: 'P1', name: 'Estación Principal', dir1: 'S', dir2: 'E', dir3: 'S Alt', dir4: 'E Alt', color: '#38bdf8' };
+        if (res.mode === 'UNASSIGNED' || !res.station) {
+          return { id: 'SIN ASIGNAR', name: 'Operario sin asignar', dir1: 'S', dir2: 'E', dir3: 'S Alt', dir4: 'E Alt', hasAltRoad: false, color: '#94a3b8' };
+        }
+        return res.station;
       }
 
       function dirFullLabel(code) {
@@ -5287,7 +5316,10 @@
 
       function syncAssignmentUI() {
         var res = resolveMyAssignment();
-        var stObj = res.station || stations[0];
+        var isUnassigned = (res.mode === 'UNASSIGNED' || !res.station);
+        var stObj = isUnassigned
+          ? { id: 'SIN ASIGNAR', name: 'Operario sin asignar', dir1: 'S', dir2: 'E', dir3: 'S Alt', dir4: 'E Alt', hasAltRoad: false, color: '#94a3b8' }
+          : res.station;
         var d1 = (stObj && stObj.dir1 === 'E') ? 'E' : 'S';
         var d2 = (stObj && stObj.dir2 === 'S') ? 'S' : (d1 === 'S' ? 'E' : 'S');
         var hasAlt = !!(stObj && stObj.hasAltRoad);
@@ -5323,8 +5355,8 @@
 
         var pill = document.getElementById('mpStationPill');
         if (pill) {
-          pill.textContent = '📍 ' + stObj.id + ' · ' + stObj.name;
-          pill.style.borderColor = (stObj.color || '#38bdf8') + '88';
+          pill.textContent = isUnassigned ? '👤 Operario sin asignar' : ('📍 ' + stObj.id + ' · ' + stObj.name);
+          pill.style.borderColor = isUnassigned ? 'rgba(148,163,184,.55)' : ((stObj.color || '#38bdf8') + '88');
         }
 
         var b = document.getElementById('relayBanner');
@@ -5334,8 +5366,8 @@
         var sub = document.getElementById('stationSubtitle');
         var shiftTxt = (res.shiftKind === 'NOCHE' ? '🌙 Turno Noche' : '☀ Turno Día');
 
-        if (sub) sub.textContent = stObj.id + ' · ' + stObj.name + ' · ' + shiftTxt;
-        if (cLbl) cLbl.textContent = stObj.id + ' · ' + stObj.name + ' · ' + shiftTxt;
+        if (sub) sub.textContent = isUnassigned ? 'Operario sin asignar · Modo Práctica' : (stObj.id + ' · ' + stObj.name + ' · ' + shiftTxt);
+        if (cLbl) cLbl.textContent = isUnassigned ? 'Operario sin asignar · Sin proyecto' : (stObj.id + ' · ' + stObj.name + ' · ' + shiftTxt);
 
         var stInfo = getOfficialShiftStatus();
         var lockBadge = document.getElementById('mpAssignLockBadge');
@@ -5368,9 +5400,15 @@
             b.className = 'relay-banner rb-practice';
             var reasonTxt = 'Fuera de tu horario asignado';
             var safePNm = String(projectMeta.name || 'Proyecto').replace(/</g,'&lt;'); if (stInfo.reason === 'BEFORE_PROJECT') reasonTxt = safePNm + ' inicia el ' + fmtShortDate(projectWindow.startDate);
-            else if (stInfo.reason === 'AFTER_PROJECT') reasonTxt = safePNm + ' finalizó el ' + fmtShortDate(projectWindow.endDate);
-            t.innerHTML = '🧪 <strong>MODO PRÁCTICA</strong> (sin envío a nube) · ' + reasonTxt + '. Al iniciar tu turno oficial se pondrá en 0 automático.';
-            if (cfgDesc) cfgDesc.textContent = 'Modo Práctica activo: puedes probar los botones libremente sin registrar nada en la nube. Al segundo exacto en que inicie tu turno oficial, el contador vuelve a 0 y empieza el registro real.';
+            else if (stInfo.reason === 'UNASSIGNED') { reasonTxt = 'Operario sin asignar'; }
+            if (stInfo.reason === 'UNASSIGNED') {
+              t.innerHTML = '🧪 <strong>MODO PRÁCTICA</strong> (sin envío a nube) · <strong>Operario sin asignar</strong>. Cuando el supervisor te asigne a un proyecto y estación, tu turno se activará automáticamente.';
+              if (cfgDesc) cfgDesc.textContent = 'Operario sin asignar: estás en Modo Práctica local sin envío a la nube hasta que el supervisor te asigne a un proyecto.';
+            } else {
+              if (stInfo.reason === 'AFTER_PROJECT') reasonTxt = safePNm + ' finalizó el ' + fmtShortDate(projectWindow.endDate);
+              t.innerHTML = '🧪 <strong>MODO PRÁCTICA</strong> (sin envío a nube) · ' + reasonTxt + '. Al iniciar tu turno oficial se pondrá en 0 automático.';
+              if (cfgDesc) cfgDesc.textContent = 'Modo Práctica activo: puedes probar los botones libremente sin registrar nada en la nube. Al segundo exacto en que inicie tu turno oficial, el contador vuelve a 0 y empieza el registro real.';
+            }
           }
         }
       }
