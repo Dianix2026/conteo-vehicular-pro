@@ -2599,6 +2599,12 @@
           ctx.font = 'bold 10.5px Arial, sans-serif';
           ctx.fillText(String(rSum), rx + totW / 2, ry + rowH / 2);
         }
+        ctx.beginPath();
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2.2;
+        ctx.moveTo(padX, y + blockH);
+        ctx.lineTo(padX + tableW, y + blockH);
+        ctx.stroke();
         y += blockH;
       });
 
