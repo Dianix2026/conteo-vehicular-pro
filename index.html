@@ -1674,14 +1674,14 @@
       </div>
       <div class="modal-body">
                 <div style="background:rgba(245,158,11,.10);border:1px solid rgba(245,158,11,.36);border-left:4px solid #f59e0b;color:#fde68a;border-radius:9px;padding:8px 10px;font-size:11.5px;line-height:1.35;">
-          <strong>Alcance del operario:</strong> solo puedes consultar y descargar tu <strong>turno actual</strong> y tu <strong>último turno cerrado</strong> (disponible durante las siguientes 12 h). El historial de 30 días lo resguarda el supervisor.
+          <strong>Alcance del operario:</strong> de tu turno en curso solo puedes consultar y exportar tu <strong>última hora cerrada</strong>. Al finalizar tu turno, pasará a ser tu <strong>último turno cerrado (12 h)</strong> listo para descarga completa. El historial general lo resguarda el supervisor.
         </div>
         <div id="exportStatusBanner" style="display:none; background:#451a03; border:1px solid #d97706; color:#fde68a; border-radius:8px; padding:8px 10px; font-size:11.5px; line-height:1.35;"></div>
 
         <div style="background:linear-gradient(135deg, rgba(16,185,129,0.09), rgba(15,23,42,0.96) 55%); border:1px solid rgba(16,185,129,0.34); border-left:4px solid #10b981; border-radius:10px; padding:10px;">
           <div style="font-size:12px; font-weight:800; margin-bottom:6px; color:#6ee7b7;">1. EXCEL ESTRUCTURADO (.XLSX)</div>
           <p style="margin:0 0 8px; font-size:11.5px; color:#cbd5e1;">
-            Descarga tu <strong>último turno trabajado (12 horas)</strong> en formato Excel E02 listo para entregar.
+            Descarga tu <strong>último turno cerrado (12 horas)</strong> en formato oficial Excel E02 estilizado.
           </p>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button type="button" class="btn btn-ok" id="btnDownloadXlsx" style="flex:1; min-width:130px;">Descargar .xlsx</button>
@@ -1700,12 +1700,12 @@
         </div>
 
         <div style="background:linear-gradient(135deg, rgba(56,189,248,0.09), rgba(15,23,42,0.96) 55%); border:1px solid rgba(56,189,248,0.34); border-left:4px solid #38bdf8; border-radius:10px; padding:10px;">
-          <div style="font-size:12px; font-weight:800; margin-bottom:6px; color:#7dd3fc;">2. IMAGEN DEL ÚLTIMO TURNO (12H)</div>
-          <div class="preset-row" style="margin-bottom:8px;">
-            <button type="button" class="chip-btn selected" id="btnScopeCurrent">Franja horaria</button>
-            <button type="button" class="chip-btn" id="btnScope12h">12 Horas</button>
-            <button type="button" class="chip-btn" id="btnScopeDay">Total Día (24h)</button>
+          <div style="font-size:12px; font-weight:800; margin-bottom:6px; color:#7dd3fc;">2. IMAGEN PNG (FORMATO OFICIAL E02)</div>
+          <div class="preset-row" style="margin-bottom:6px;">
+            <button type="button" class="chip-btn selected" id="btnScopeCurrent">Hora previa cerrada</button>
+            <button type="button" class="chip-btn" id="btnScope12h">Último turno cerrado (12h)</button>
           </div>
+          <div id="exportScopeHint" style="font-size:11px; color:#94a3b8; margin-bottom:8px;"></div>
           <div id="exportHourRow" style="display:flex; flex-direction:column; gap:6px; margin-bottom:8px;">
             <div class="field">
               <label for="exportHourDateSelect">Fecha de la franja</label>
@@ -1800,12 +1800,12 @@
 
       // Paleta v2.1 colores PLANOS (un solo color por grupo según agrupación definida)
       var FAMILY_META = {
-        'AutosPickup':  { label: 'AUTOS / PICK UP',  accent: '#60a5fa', bg: 'rgba(30, 58, 138, 0.30)',   border: 'rgba(96, 165, 250, 0.55)',  cardBg: '#1e3a8a', borderStrong: '#60a5fa', sheetFill: 'FF93C5FD', sheetHex: 'FFBAE6FD' },
-        'RuralMicro':   { label: 'RURAL / MICRO',    accent: '#34d399', bg: 'rgba(6, 95, 70, 0.30)',     border: 'rgba(52, 211, 153, 0.55)',  cardBg: '#065f46', borderStrong: '#34d399', sheetFill: 'FF86EFAC', sheetHex: 'FFBBF7D0' },
+        'AutosPickup':  { label: 'AUTOS / PICK UP',  accent: '#60a5fa', bg: 'rgba(30, 58, 138, 0.30)',   border: 'rgba(96, 165, 250, 0.55)',  cardBg: '#1e3a8a', borderStrong: '#60a5fa', sheetFill: 'FF93C5FD', sheetHex: 'FFDBEAFE' },
+        'RuralMicro':   { label: 'RURAL / MICRO',    accent: '#34d399', bg: 'rgba(6, 95, 70, 0.30)',     border: 'rgba(52, 211, 153, 0.55)',  cardBg: '#065f46', borderStrong: '#34d399', sheetFill: 'FF6EE7B7', sheetHex: 'FFD1FAE5' },
         'Bus':          { label: 'BUSES',            accent: '#facc15', bg: 'rgba(113, 63, 18, 0.30)',   border: 'rgba(250, 204, 21, 0.55)',  cardBg: '#713f12', borderStrong: '#facc15', sheetFill: 'FFFDE047', sheetHex: 'FFFEF08A' },
-        'Camión':       { label: 'CAMIONES',         accent: '#c084fc', bg: 'rgba(88, 28, 135, 0.30)',   border: 'rgba(192, 132, 252, 0.55)', cardBg: '#581c87', borderStrong: '#c084fc', sheetFill: 'FFFDBA74', sheetHex: 'FFFED7AA' },
-        'Semi Trayler': { label: 'SEMI TRAYLER',     accent: '#f87171', bg: 'rgba(153, 27, 27, 0.30)',   border: 'rgba(248, 113, 113, 0.55)', cardBg: '#991b1b', borderStrong: '#f87171', sheetFill: 'FFFCA5A5', sheetHex: 'FFFECACA' },
-        'Trayler':      { label: 'TRAYLER',          accent: '#22d3ee', bg: 'rgba(21, 94, 117, 0.30)',   border: 'rgba(34, 211, 238, 0.55)',  cardBg: '#155e75', borderStrong: '#22d3ee', sheetFill: 'FFD8B4FE', sheetHex: 'FFE9D5FF' },
+        'Camión':       { label: 'CAMIONES',         accent: '#c084fc', bg: 'rgba(88, 28, 135, 0.30)',   border: 'rgba(192, 132, 252, 0.55)', cardBg: '#581c87', borderStrong: '#c084fc', sheetFill: 'FFD8B4FE', sheetHex: 'FFF3E8FF' },
+        'Semi Trayler': { label: 'SEMITRÁILER',      accent: '#f87171', bg: 'rgba(153, 27, 27, 0.30)',   border: 'rgba(248, 113, 113, 0.55)', cardBg: '#991b1b', borderStrong: '#f87171', sheetFill: 'FFFCA5A5', sheetHex: 'FFFECACA' },
+        'Trayler':      { label: 'TRÁILER',          accent: '#22d3ee', bg: 'rgba(21, 94, 117, 0.30)',   border: 'rgba(34, 211, 238, 0.55)',  cardBg: '#155e75', borderStrong: '#22d3ee', sheetFill: 'FF67E8F9', sheetHex: 'FFCFFAFE' },
         'Motos':        { label: 'MOTOS / LIG.',     accent: '#cbd5e1', bg: 'rgba(51, 65, 85, 0.30)',    border: 'rgba(203, 213, 225, 0.50)', cardBg: '#334155', borderStrong: '#cbd5e1', sheetFill: 'FFCBD5E1', sheetHex: 'FFE2E8F0' }
       };
 
@@ -3358,11 +3358,51 @@
         return out.join('');
       }
 
+      function getOperatorPrevClosedHour() {
+        var prev = new Date(Date.now() - 3600000);
+        var pDate = prev.getFullYear() + '-' + String(prev.getMonth() + 1).padStart(2, '0') + '-' + String(prev.getDate()).padStart(2, '0');
+        var pHour = prev.getHours();
+        return { date: pDate, hourIdx: pHour, label: formatShortDate(pDate) + ' · ' + HOURS[pHour] };
+      }
+
+      function getOperatorLastClosedShift() {
+        var now = new Date();
+        var s = (typeof state.shiftStartHour === 'number') ? state.shiftStartHour : 6;
+        var curH = now.getHours();
+        var todayStr = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+        var yest = new Date(now.getTime() - 86400000);
+        var yestStr = yest.getFullYear() + '-' + String(yest.getMonth() + 1).padStart(2, '0') + '-' + String(yest.getDate()).padStart(2, '0');
+        var startDate, startH, shiftName;
+        if (curH >= s && curH < s + 12) {
+          // Turno actual es Día -> último turno cerrado es Noche anterior
+          startDate = yestStr;
+          startH = (s + 12) % 24;
+          shiftName = 'Turno Noche (' + String(startH).padStart(2, '0') + ':00 a ' + String(s).padStart(2, '0') + ':00)';
+        } else if (curH >= s + 12) {
+          // Turno actual es Noche (parte antes de medianoche) -> último turno cerrado es Día de hoy
+          startDate = todayStr;
+          startH = s;
+          shiftName = 'Turno Día (' + String(s).padStart(2, '0') + ':00 a ' + String((s + 12) % 24).padStart(2, '0') + ':00)';
+        } else {
+          // Turno actual es Noche (madrugada) -> último turno cerrado es Día de ayer
+          startDate = yestStr;
+          startH = s;
+          shiftName = 'Turno Día (' + String(s).padStart(2, '0') + ':00 a ' + String((s + 12) % 24).padStart(2, '0') + ':00)';
+        }
+        var slots = getWindowSlots(startDate, startH, 12);
+        return {
+          startDate: startDate,
+          startH: startH,
+          slots: slots,
+          label: formatShortDate(startDate) + ' · ' + shiftName
+        };
+      }
+
       function generateXlsxBlob() {
-        var d24 = export24hDate || state.day24StartDate || state.liveDate;
-        var h24 = (typeof export24hHour === 'number') ? export24hHour : (state.day24StartHour || 0);
-        var win24 = getWindowSlots(d24, h24, 24);
-        var winLabel = get24hWindowLabel(d24, h24);
+        var lastShift = getOperatorLastClosedShift();
+        var d24 = lastShift.startDate;
+        var win24 = lastShift.slots;
+        var winLabel = lastShift.label;
         var rl = getRowLabels();
 
         var cols = buildOfficialColumns();
@@ -3597,7 +3637,7 @@
           },
           {
             name: 'xl/workbook.xml',
-            content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Matriz_E02_24h" sheetId="1" r:id="rId1"/><sheet name="Resumen_12h_24h" sheetId="2" r:id="rId2"/><sheet name="Bitacora_Eventos" sheetId="3" r:id="rId3"/></sheets></workbook>'
+            content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Matriz_E02_12h" sheetId="1" r:id="rId1"/><sheet name="Resumen_12h_24h" sheetId="2" r:id="rId2"/><sheet name="Bitacora_Eventos" sheetId="3" r:id="rId3"/></sheets></workbook>'
           },
           {
             name: 'xl/_rels/workbook.xml.rels',
@@ -3806,12 +3846,18 @@
       }
 
       function generateReportPng(scope) {
-        var bEx12 = get12hBlocks(export12hDate, state.shiftStartHour);
-        var rowSlots = scope === '12h'
-          ? (export12hSlot === 2 ? bEx12.b2Slots : bEx12.b1Slots)
-          : (scope === 'day'
-              ? getWindowSlots(export24hDate, export24hHour, 24)
-              : [{ date: exportHourDate, hourIdx: exportHourIdx }]);
+        var safeScope = (scope === '12h') ? '12h' : 'current';
+        var prevHr = getOperatorPrevClosedHour();
+        var lastSh = getOperatorLastClosedShift();
+        var rowSlots = safeScope === '12h'
+          ? lastSh.slots
+          : [{ date: prevHr.date, hourIdx: prevHr.hourIdx }];
+        var hintEl = document.getElementById('exportScopeHint');
+        if (hintEl) {
+          hintEl.textContent = safeScope === '12h'
+            ? ('Último turno cerrado (12h): ' + lastSh.label)
+            : ('Hora previa cerrada (turno actual): ' + prevHr.label);
+        }
 
         var rl = getRowLabels();
         var cols = buildOfficialColumns();
@@ -3836,10 +3882,12 @@
         var footerH = 30;
         var height = padY + headerH + famHeadH + subHeadH + (dataRowsCount + totalRowsCount) * rowH + footerH + padY;
 
+        var pngScale = 2;
         var canvas = document.createElement('canvas');
-        canvas.width = width;
-        canvas.height = height;
+        canvas.width = width * pngScale;
+        canvas.height = height * pngScale;
         var ctx = canvas.getContext('2d');
+        ctx.scale(pngScale, pngScale);
 
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(0, 0, width, height);
@@ -3896,20 +3944,19 @@
         ctx.moveTo(rightBoxX + rightBoxW * 0.55, boxTop + 28); ctx.lineTo(rightBoxX + rightBoxW * 0.55, boxTop + boxH);
         ctx.stroke();
 
-        var pngFecha = scope === 'day' ? formatShortDate(export24hDate) : (scope === '12h' ? formatShortDate(export12hDate) : formatShortDate(exportHourDate));
+        var pngFecha = safeScope === '12h' ? formatShortDate(lastSh.startDate) : formatShortDate(prevHr.date);
+        var opNm = (typeof currentProfile !== 'undefined' && currentProfile && currentProfile.name) ? currentProfile.name : '';
         ctx.fillStyle = '#0f172a';
         ctx.textAlign = 'left';
         ctx.font = 'bold 11.5px Arial, sans-serif';
         ctx.fillText('ESTACIÓN: ' + (state.meta.estacion || '—'), rightBoxX + 10, boxTop + 42);
-        ctx.fillText('CÓDIGO: ' + (state.meta.codigo || '—'), rightBoxX + rightBoxW * 0.55 + 10, boxTop + 42);
+        ctx.fillText(opNm ? ('OPERARIO: ' + opNm) : ('CÓDIGO: ' + (state.meta.codigo || '—')), rightBoxX + rightBoxW * 0.55 + 10, boxTop + 42);
         ctx.fillText('FECHA: ' + pngFecha, rightBoxX + 10, boxTop + 70);
         ctx.fillText('1-2 Principal · 3-4 Alt.', rightBoxX + rightBoxW * 0.55 + 10, boxTop + 70);
 
-        var scopeTitle = scope === 'day'
-          ? 'ESTUDIO 24 HORAS: ' + get24hWindowLabel(export24hDate, export24hHour)
-          : (scope === '12h'
-              ? 'TURNO 12 HORAS: ' + (export12hSlot === 2 ? bEx12.b2Name : bEx12.b1Name).toUpperCase()
-              : 'FRANJA HORARIA: ' + formatShortDate(exportHourDate) + ' · ' + HOURS[exportHourIdx]);
+        var scopeTitle = safeScope === '12h'
+          ? 'ÚLTIMO TURNO CERRADO (12 HORAS): ' + lastSh.label.toUpperCase()
+          : 'HORA PREVIA CERRADA: ' + prevHr.label.toUpperCase();
         var bandY = boxTop + boxH + 10;
         ctx.fillStyle = '#e2e8f0';
         ctx.fillRect(padX, bandY, tableW, 24);
@@ -4141,7 +4188,7 @@
         ctx.fillStyle = '#475569';
         ctx.textAlign = 'left';
         ctx.font = '10px Arial, sans-serif';
-        ctx.fillText('Conteo Vehicular E02 v2.1 · 1=' + rl.r1 + ' · 2=' + rl.r2 + ' · 3=' + rl.r3 + ' · 4=' + rl.r4, padX, y + 16);
+        ctx.fillText('Conteo Vehicular · Formato E02 · 1=' + rl.r1 + ' · 2=' + rl.r2 + ' · 3=' + rl.r3 + ' · 4=' + rl.r4, padX, y + 16);
         ctx.textAlign = 'right';
         ctx.fillText('Generado: ' + formatShortDate(todayIso()), padX + tableW, y + 16);
 
@@ -4169,14 +4216,12 @@
       }
 
       function setPngScope(sc) {
-        exportScope = sc;
-        document.getElementById('btnScopeCurrent').classList.toggle('selected', sc === 'current');
-        document.getElementById('btnScope12h').classList.toggle('selected', sc === '12h');
-        document.getElementById('btnScopeDay').classList.toggle('selected', sc === 'day');
-        document.getElementById('exportHourRow').style.display = (sc === 'current') ? 'flex' : 'none';
-        document.getElementById('export12hRow').style.display = (sc === '12h') ? 'flex' : 'none';
-        document.getElementById('export24hRow').style.display = (sc === 'day') ? 'flex' : 'none';
-        generateReportPng(sc);
+        exportScope = (sc === '12h') ? '12h' : 'current';
+        var bCur = document.getElementById('btnScopeCurrent');
+        var b12 = document.getElementById('btnScope12h');
+        if (bCur) bCur.classList.toggle('selected', exportScope === 'current');
+        if (b12) b12.classList.toggle('selected', exportScope === '12h');
+        generateReportPng(exportScope);
       }
 
       document.getElementById('btnExportModal').addEventListener('click', function () {
@@ -4191,7 +4236,7 @@
         populateHourSelect(document.getElementById('exportHourSelect'), exportHourIdx, exportHourDate);
         populateExport12hSelectors();
         populateExport24hSelectors();
-        setPngScope(state.viewLevel === '12h' ? '12h' : (state.viewLevel === '24h' ? 'day' : 'current'));
+        setPngScope('current');
         openModal('modalExport');
       });
 
@@ -4249,7 +4294,6 @@
 
       document.getElementById('btnScopeCurrent').addEventListener('click', function () { setPngScope('current'); });
       document.getElementById('btnScope12h').addEventListener('click', function () { setPngScope('12h'); });
-      document.getElementById('btnScopeDay').addEventListener('click', function () { setPngScope('day'); });
 
       document.getElementById('btnSharePng').addEventListener('click', function () {
         var est = (state.meta.estacion || 'E02').replace(/[^a-zA-Z0-9_-]/g, '_');

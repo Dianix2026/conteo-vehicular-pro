@@ -1532,35 +1532,35 @@
     ];
 
     var OFFICIAL_COLS = [
-      { id: 'auto',            short: 'Auto',     grp: 'AUTOS / PICK UP',  hdr: '#93c5fd', cell: '#bae6fd' },
-      { id: 'station_wagon',   short: 'St.W.',    grp: 'AUTOS / PICK UP',  hdr: '#93c5fd', cell: '#bae6fd' },
-      { id: 'pickup',          short: 'PickUp',   grp: 'AUTOS / PICK UP',  hdr: '#93c5fd', cell: '#bae6fd' },
-      { id: 'panel',           short: 'Panel',    grp: 'AUTOS / PICK UP',  hdr: '#93c5fd', cell: '#bae6fd' },
-      { id: 'rural_combi',     short: 'Rural',    grp: 'RURAL / MICRO',    hdr: '#86efac', cell: '#bbf7d0' },
-      { id: 'micro',           short: 'Micro',    grp: 'RURAL / MICRO',    hdr: '#86efac', cell: '#bbf7d0' },
-      { id: 'bus_2e',          short: 'Bus 2E',   grp: 'BUSES',            hdr: '#fde047', cell: '#fef08a' },
-      { id: 'bus_3e',          short: 'Bus 3E',   grp: 'BUSES',            hdr: '#fde047', cell: '#fef08a' },
-      { id: 'bus_4e',          short: 'Bus 4E',   grp: 'BUSES',            hdr: '#fde047', cell: '#fef08a' },
-      { id: 'camion_2e',       short: 'C2',       grp: 'CAMIONES',         hdr: '#fdba74', cell: '#fed7aa' },
-      { id: 'camion_3e',       short: 'C3',       grp: 'CAMIONES',         hdr: '#fdba74', cell: '#fed7aa' },
-      { id: 'camion_4e',       short: 'C4',       grp: 'CAMIONES',         hdr: '#fdba74', cell: '#fed7aa' },
-      { id: 'semi_2s1_2s2',    short: '2S1/2S2',  grp: 'SEMITRÁILER',      hdr: '#fca5a5', cell: '#fecaca' },
-      { id: 'semi_2s3',        short: '2S3',      grp: 'SEMITRÁILER',      hdr: '#fca5a5', cell: '#fecaca' },
-      { id: 'semi_3s1_3s2',    short: '3S1/3S2',  grp: 'SEMITRÁILER',      hdr: '#fca5a5', cell: '#fecaca' },
-      { id: 'semi_3s3_mas',    short: '3S3+',     grp: 'SEMITRÁILER',      hdr: '#fca5a5', cell: '#fecaca' },
-      { id: 'trayler_2t2',     short: '2T2',      grp: 'TRÁILER',          hdr: '#d8b4fe', cell: '#e9d5ff' },
-      { id: 'trayler_2t3',     short: '2T3',      grp: 'TRÁILER',          hdr: '#d8b4fe', cell: '#e9d5ff' },
-      { id: 'trayler_3t2',     short: '3T2',      grp: 'TRÁILER',          hdr: '#d8b4fe', cell: '#e9d5ff' },
-      { id: 'trayler_3t3_mas', short: '3T3+',     grp: 'TRÁILER',          hdr: '#d8b4fe', cell: '#e9d5ff' },
-      { id: 'moto',            short: 'Moto/ML',  grp: 'MOTOS / LIG.',     hdr: '#cbd5e1', cell: '#e2e8f0', merge: ['moto', 'mototaxi', 'motocarga'] }
+      { id: 'auto',            short: 'Auto',          grp: 'AUTOS / PICK UP',  hdr: '#93c5fd', cell: '#dbeafe' },
+      { id: 'station_wagon',   short: 'St.W.',         grp: 'AUTOS / PICK UP',  hdr: '#93c5fd', cell: '#dbeafe' },
+      { id: 'pickup',          short: 'Pick Up',       grp: 'AUTOS / PICK UP',  hdr: '#93c5fd', cell: '#dbeafe' },
+      { id: 'panel',           short: 'Panel',         grp: 'AUTOS / PICK UP',  hdr: '#93c5fd', cell: '#dbeafe' },
+      { id: 'rural_combi',     short: 'Rural',         grp: 'RURAL / MICRO',    hdr: '#6ee7b7', cell: '#d1fae5' },
+      { id: 'micro',           short: 'Micro',         grp: 'RURAL / MICRO',    hdr: '#6ee7b7', cell: '#d1fae5' },
+      { id: 'bus_2e',          short: 'Bus 2E',        grp: 'BUSES',            hdr: '#fde047', cell: '#fef08a' },
+      { id: 'bus_3e',          short: 'Bus 3E',        grp: 'BUSES',            hdr: '#fde047', cell: '#fef08a' },
+      { id: 'bus_4e',          short: 'Bus 4E',        grp: 'BUSES',            hdr: '#fde047', cell: '#fef08a' },
+      { id: 'camion_2e',       short: 'Camión C2E',    grp: 'CAMIONES',         hdr: '#d8b4fe', cell: '#f3e8ff' },
+      { id: 'camion_3e',       short: 'Camión C3E',    grp: 'CAMIONES',         hdr: '#d8b4fe', cell: '#f3e8ff' },
+      { id: 'camion_4e',       short: 'Camión C4E',    grp: 'CAMIONES',         hdr: '#d8b4fe', cell: '#f3e8ff' },
+      { id: 'semi_2s1_2s2',    short: 'Semi 2S1/2S2',  grp: 'SEMITRÁILER',      hdr: '#fca5a5', cell: '#fecaca' },
+      { id: 'semi_2s3',        short: 'Semi 2S3',      grp: 'SEMITRÁILER',      hdr: '#fca5a5', cell: '#fecaca' },
+      { id: 'semi_3s1_3s2',    short: 'Semi 3S1/3S2',  grp: 'SEMITRÁILER',      hdr: '#fca5a5', cell: '#fecaca' },
+      { id: 'semi_3s3_mas',    short: 'Semi >=3S3',    grp: 'SEMITRÁILER',      hdr: '#fca5a5', cell: '#fecaca' },
+      { id: 'trayler_2t2',     short: 'Tráiler 2T2',   grp: 'TRÁILER',          hdr: '#67e8f9', cell: '#cffafe' },
+      { id: 'trayler_2t3',     short: 'Tráiler 2T3',   grp: 'TRÁILER',          hdr: '#67e8f9', cell: '#cffafe' },
+      { id: 'trayler_3t2',     short: 'Tráiler 3T2',   grp: 'TRÁILER',          hdr: '#67e8f9', cell: '#cffafe' },
+      { id: 'trayler_3t3_mas', short: 'Tráiler >=3T3', grp: 'TRÁILER',          hdr: '#67e8f9', cell: '#cffafe' },
+      { id: 'moto',            short: 'Moto/ML',       grp: 'MOTOS / LIG.',     hdr: '#cbd5e1', cell: '#e2e8f0', merge: ['moto', 'mototaxi', 'motocarga'] }
     ];
 
     var VEH_LABELS = {
-      auto: 'Auto', station_wagon: 'St.W.', pickup: 'PickUp', panel: 'Panel',
+      auto: 'Auto', station_wagon: 'St.W.', pickup: 'Pick Up', panel: 'Panel',
       rural_combi: 'Rural', micro: 'Micro', bus_2e: 'Bus 2E', bus_3e: 'Bus 3E', bus_4e: 'Bus 4E',
-      camion_2e: 'C2', camion_3e: 'C3', camion_4e: 'C4',
-      semi_2s1_2s2: '2S1/2S2', semi_2s3: '2S3', semi_3s1_3s2: '3S1/3S2', semi_3s3_mas: '3S3+',
-      trayler_2t2: '2T2', trayler_2t3: '2T3', trayler_3t2: '3T2', trayler_3t3_mas: '3T3+',
+      camion_2e: 'Camión C2E', camion_3e: 'Camión C3E', camion_4e: 'Camión C4E',
+      semi_2s1_2s2: 'Semi 2S1/2S2', semi_2s3: 'Semi 2S3', semi_3s1_3s2: 'Semi 3S1/3S2', semi_3s3_mas: 'Semi >=3S3',
+      trayler_2t2: 'Tráiler 2T2', trayler_2t3: 'Tráiler 2T3', trayler_3t2: 'Tráiler 3T2', trayler_3t3_mas: 'Tráiler >=3T3',
       moto: 'Moto', mototaxi: 'Mototaxi', motocarga: 'Motocarga'
     };
 
@@ -2243,30 +2243,104 @@
       renderOperatorsDirectory();
     }
 
-    // Generador ZIP/XLSX nativo sin dependencias
-    function buildMinimalXlsxBlob(sheets) {
+    // Generador ZIP/XLSX estilizado oficial E02 (unificado 1:1 con operario)
+    function cssHexToArgb(hex) {
+      var h = String(hex || '#FFFFFF').replace('#', '').trim().toUpperCase();
+      if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+      return (h.length === 6 ? 'FF' + h : 'FFFFFFFF');
+    }
+
+    function buildStyledE02XlsxBlob(sheets, extraFills) {
       function xmlEsc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
       function colLetter(n) { var s = ''; while (n >= 0) { s = String.fromCharCode((n % 26) + 65) + s; n = Math.floor(n / 26) - 1; } return s; }
-      function makeSheetXml(rows) {
-        var out = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>';
-        rows.forEach(function (r, ri) {
-          out += '<row r="' + (ri + 1) + '">';
-          r.forEach(function (val, ci) {
-            var ref = colLetter(ci) + (ri + 1);
-            if (typeof val === 'number' && !isNaN(val)) out += '<c r="' + ref + '"><v>' + val + '</v></c>';
-            else out += '<c r="' + ref + '" t="inlineStr"><is><t>' + xmlEsc(val) + '</t></is></c>';
-          });
-          out += '</row>';
+      var fillsArr = Array.isArray(extraFills) ? extraFills : [];
+      function makeStylesXml() {
+        var fillXml = [
+          '<fill><patternFill patternType="none"/></fill>',
+          '<fill><patternFill patternType="gray125"/></fill>',
+          '<fill><patternFill patternType="solid"><fgColor rgb="FF0F172A"/><bgColor indexed="64"/></patternFill></fill>',
+          '<fill><patternFill patternType="solid"><fgColor rgb="FFE2E8F0"/><bgColor indexed="64"/></patternFill></fill>',
+          '<fill><patternFill patternType="solid"><fgColor rgb="FFF8FAFC"/><bgColor indexed="64"/></patternFill></fill>',
+          '<fill><patternFill patternType="solid"><fgColor rgb="FFE0F2FE"/><bgColor indexed="64"/></patternFill></fill>',
+          '<fill><patternFill patternType="solid"><fgColor rgb="FFFEF3C7"/><bgColor indexed="64"/></patternFill></fill>',
+          '<fill><patternFill patternType="solid"><fgColor rgb="FFF3E8FF"/><bgColor indexed="64"/></patternFill></fill>',
+          '<fill><patternFill patternType="solid"><fgColor rgb="FFFAE8FF"/><bgColor indexed="64"/></patternFill></fill>',
+          '<fill><patternFill patternType="solid"><fgColor rgb="FFCBD5E1"/><bgColor indexed="64"/></patternFill></fill>'
+        ];
+        fillsArr.forEach(function (argb) {
+          fillXml.push('<fill><patternFill patternType="solid"><fgColor rgb="' + argb + '"/><bgColor indexed="64"/></patternFill></fill>');
         });
-        return out + '</sheetData></worksheet>';
+        var xfXml = [
+          '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>',
+          '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>',
+          '<xf numFmtId="0" fontId="2" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>',
+          '<xf numFmtId="0" fontId="0" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf>',
+          '<xf numFmtId="0" fontId="3" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>',
+          '<xf numFmtId="0" fontId="2" fillId="5" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>',
+          '<xf numFmtId="0" fontId="2" fillId="6" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>',
+          '<xf numFmtId="0" fontId="2" fillId="7" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>',
+          '<xf numFmtId="0" fontId="2" fillId="8" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>',
+          '<xf numFmtId="0" fontId="2" fillId="9" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>',
+          '<xf numFmtId="0" fontId="2" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
+        ];
+        fillsArr.forEach(function (_, idx) {
+          xfXml.push('<xf numFmtId="0" fontId="2" fillId="' + (10 + idx) + '" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>');
+        });
+        return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+          '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+          '<fonts count="4">' +
+          '<font><sz val="10"/><color rgb="FF0F172A"/><name val="Arial"/></font>' +
+          '<font><b/><sz val="12"/><color rgb="FFFFFFFF"/><name val="Arial"/></font>' +
+          '<font><b/><sz val="10"/><color rgb="FF0F172A"/><name val="Arial"/></font>' +
+          '<font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Arial"/></font>' +
+          '</fonts>' +
+          '<fills count="' + fillXml.length + '">' + fillXml.join('') + '</fills>' +
+          '<borders count="2">' +
+          '<border><left/><right/><top/><bottom/><diagonal/></border>' +
+          '<border><left style="thin"><color rgb="FF64748B"/></left><right style="thin"><color rgb="FF64748B"/></right><top style="thin"><color rgb="FF64748B"/></top><bottom style="thin"><color rgb="FF64748B"/></bottom><diagonal/></border>' +
+          '</borders>' +
+          '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+          '<cellXfs count="' + xfXml.length + '">' + xfXml.join('') + '</cellXfs>' +
+          '</styleSheet>';
+      }
+      function makeStyledSheetXml(sh) {
+        var out = ['<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'];
+        if (Array.isArray(sh.widths) && sh.widths.length) {
+          out.push('<cols>');
+          sh.widths.forEach(function (w, i) { out.push('<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>'); });
+          out.push('</cols>');
+        }
+        out.push('<sheetData>');
+        (sh.rows || []).forEach(function (r, ri) {
+          var ht = (sh.rowHeights && sh.rowHeights[ri]) ? (' ht="' + sh.rowHeights[ri] + '" customHeight="1"') : '';
+          out.push('<row r="' + (ri + 1) + '"' + ht + '>');
+          (r || []).forEach(function (cell, ci) {
+            if (cell == null) return;
+            var ref = colLetter(ci) + (ri + 1);
+            var val = (typeof cell === 'object' && cell !== null && 'v' in cell) ? cell.v : cell;
+            var st = (typeof cell === 'object' && cell !== null && typeof cell.s === 'number') ? (' s="' + cell.s + '"') : '';
+            if (typeof val === 'number' && !isNaN(val)) out.push('<c r="' + ref + '"' + st + '><v>' + val + '</v></c>');
+            else out.push('<c r="' + ref + '"' + st + ' t="inlineStr"><is><t>' + xmlEsc(val) + '</t></is></c>');
+          });
+          out.push('</row>');
+        });
+        out.push('</sheetData>');
+        if (Array.isArray(sh.merges) && sh.merges.length) {
+          out.push('<mergeCells count="' + sh.merges.length + '">');
+          sh.merges.forEach(function (m) { out.push('<mergeCell ref="' + m + '"/>'); });
+          out.push('</mergeCells>');
+        }
+        out.push('</worksheet>');
+        return out.join('');
       }
       var files = [
-        { name: '[Content_Types].xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' + sheets.map(function (_, i) { return '<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'; }).join('') + '</Types>' },
+        { name: '[Content_Types].xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' + sheets.map(function (_, i) { return '<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'; }).join('') + '</Types>' },
         { name: '_rels/.rels', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>' },
         { name: 'xl/workbook.xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>' + sheets.map(function (sh, i) { return '<sheet name="' + xmlEsc(sh.name) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>'; }).join('') + '</sheets></workbook>' },
-        { name: 'xl/_rels/workbook.xml.rels', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + sheets.map(function (_, i) { return '<Relationship Id="rId' + (i + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/>'; }).join('') + '</Relationships>' }
+        { name: 'xl/_rels/workbook.xml.rels', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + sheets.map(function (_, i) { return '<Relationship Id="rId' + (i + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/>'; }).join('') + '<Relationship Id="rId' + (sheets.length + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>' },
+        { name: 'xl/styles.xml', data: makeStylesXml() }
       ];
-      sheets.forEach(function (sh, i) { files.push({ name: 'xl/worksheets/sheet' + (i + 1) + '.xml', data: makeSheetXml(sh.rows) }); });
+      sheets.forEach(function (sh, i) { files.push({ name: 'xl/worksheets/sheet' + (i + 1) + '.xml', data: makeStyledSheetXml(sh) }); });
       var crcTable = [];
       for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); crcTable[n] = c >>> 0; }
       function crc32(bytes) { var c = 0xFFFFFFFF; for (var i = 0; i < bytes.length; i++) c = crcTable[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
@@ -2286,72 +2360,461 @@
       return new Blob(localParts.concat(centralParts, [eocd]), { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
     }
 
+    function wrapPngLines(ctx, text, maxW) {
+      var words = String(text || '').split(/\s+/);
+      var lines = [], cur = '';
+      words.forEach(function (w) {
+        var cand = cur ? (cur + ' ' + w) : w;
+        if (ctx.measureText(cand).width <= maxW) cur = cand;
+        else { if (cur) lines.push(cur); cur = w; }
+      });
+      if (cur) lines.push(cur);
+      return lines.slice(0, 3);
+    }
+
+    function computeSupFamSpans(cols) {
+      var spans = [];
+      cols.forEach(function (c) {
+        if (!spans.length || spans[spans.length - 1].grp !== c.grp) {
+          spans.push({ grp: c.grp, hdr: c.hdr, count: 1 });
+        } else {
+          spans[spans.length - 1].count += 1;
+        }
+      });
+      return spans;
+    }
+
+    // Motor PNG Oficial E02 unificado (idéntico al estándar del operario, alta nitidez 2x)
+    function renderUnifiedE02Png(opts) {
+      var cols = opts.cols || [];
+      var famSpans = computeSupFamSpans(cols);
+      var hourRows = opts.hourRows || [];
+      var rl = opts.rowLabels || { r1: 'S', r2: 'E', r3: 'S Alt', r4: 'E Alt' };
+      var rowNames = { 1: rl.r1 || 'S', 2: rl.r2 || 'E', 3: rl.r3 || 'S Alt', 4: rl.r4 || 'E Alt' };
+      var rowBgs = { 1: '#e0f2fe', 2: '#fef3c7', 3: '#f3e8ff', 4: '#fae8ff' };
+
+      var padX = 28, padY = 24;
+      var horaW = 108, qW = 34, sentW = 62, totW = 68;
+      var vehW = cols.length <= 16 ? 78 : (cols.length <= 21 ? 68 : 62);
+      var tableW = horaW + qW + sentW + cols.length * vehW + totW;
+      var width = padX * 2 + tableW;
+
+      var headerH = 148, famHeadH = 28, subHeadH = 44;
+      var rowH = hourRows.length <= 1 ? 28 : (hourRows.length <= 12 ? 24 : 21);
+      var dataRowsCount = hourRows.length * 4;
+      var totalRowsCount = 5;
+      var footerH = opts.extraFooterLine ? 46 : 30;
+      var height = padY + headerH + famHeadH + subHeadH + (dataRowsCount + totalRowsCount) * rowH + footerH + padY;
+
+      var scale = 2;
+      var canvas = document.createElement('canvas');
+      canvas.width = width * scale;
+      canvas.height = height * scale;
+      var ctx = canvas.getContext('2d');
+      ctx.scale(scale, scale);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, width, height);
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(14, 14, width - 28, height - 28);
+
+      // Cabecera oficial de dos cajas (estándar operario)
+      var boxTop = padY + 6, boxH = 84;
+      var leftBoxW = Math.round(tableW * 0.56);
+      var rightBoxX = padX + leftBoxW + 12;
+      var rightBoxW = tableW - leftBoxW - 12;
+
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 1.4;
+      ctx.strokeRect(padX, boxTop, leftBoxW, boxH);
+      ctx.beginPath();
+      ctx.moveTo(padX, boxTop + 28); ctx.lineTo(padX + leftBoxW, boxTop + 28);
+      ctx.moveTo(padX, boxTop + 56); ctx.lineTo(padX + leftBoxW, boxTop + 56);
+      ctx.moveTo(padX + 135, boxTop); ctx.lineTo(padX + 135, boxTop + boxH);
+      ctx.stroke();
+
+      ctx.fillStyle = '#f1f5f9';
+      ctx.fillRect(padX + 1, boxTop + 1, 133, 26);
+      ctx.fillRect(padX + 1, boxTop + 29, 133, 26);
+      ctx.fillRect(padX + 1, boxTop + 57, 133, 26);
+
+      ctx.fillStyle = '#0f172a';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.font = 'bold 11px Arial, sans-serif';
+      ctx.fillText('PROYECTO / TRAMO:', padX + 8, boxTop + 14);
+      ctx.fillText('OPERADOR:', padX + 8, boxTop + 42);
+      ctx.fillText('ESTACIÓN:', padX + 8, boxTop + 70);
+
+      ctx.font = 'bold 12px Arial, sans-serif';
+      ctx.fillText(opts.projectLabel || 'Conteo Vehicular', padX + 144, boxTop + 14);
+      ctx.fillText(opts.operatorLabel || '—', padX + 144, boxTop + 42);
+      ctx.fillText(opts.stationLabel || 'Sin estación', padX + 144, boxTop + 70);
+
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 1.4;
+      ctx.strokeRect(rightBoxX, boxTop, rightBoxW, boxH);
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(rightBoxX, boxTop, rightBoxW, 28);
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.font = 'bold 12.5px Arial, sans-serif';
+      ctx.fillText('FORMATO DE CLASIFICACIÓN VEHICULAR', rightBoxX + rightBoxW / 2, boxTop + 14);
+
+      ctx.beginPath();
+      ctx.moveTo(rightBoxX, boxTop + 56); ctx.lineTo(rightBoxX + rightBoxW, boxTop + 56);
+      ctx.moveTo(rightBoxX + rightBoxW * 0.55, boxTop + 28); ctx.lineTo(rightBoxX + rightBoxW * 0.55, boxTop + boxH);
+      ctx.stroke();
+
+      ctx.fillStyle = '#0f172a';
+      ctx.textAlign = 'left';
+      ctx.font = 'bold 11.5px Arial, sans-serif';
+      ctx.fillText('FECHA: ' + (opts.dateLabel || '—'), rightBoxX + 10, boxTop + 42);
+      ctx.fillText('TIPO: ' + (opts.typeLabel || 'OFICIAL E02'), rightBoxX + rightBoxW * 0.55 + 10, boxTop + 42);
+      ctx.fillText('CERRADO: ' + (opts.closedLabel || '—'), rightBoxX + 10, boxTop + 70);
+      ctx.fillText('1-2 Principal · 3-4 Alt.', rightBoxX + rightBoxW * 0.55 + 10, boxTop + 70);
+
+      var bandY = boxTop + boxH + 10;
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(padX, bandY, tableW, 24);
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(padX, bandY, tableW, 24);
+      ctx.fillStyle = '#0f172a';
+      ctx.textAlign = 'center';
+      ctx.font = 'bold 12px Arial, sans-serif';
+      ctx.fillText(opts.scopeTitle || 'REPORTE OFICIAL E02', padX + tableW / 2, bandY + 12);
+
+      // Encabezados de Matriz Oficial
+      var tY = padY + headerH;
+      var headTotalH = famHeadH + subHeadH;
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(padX, tY, horaW, headTotalH);
+      ctx.fillRect(padX + horaW, tY, qW, headTotalH);
+      ctx.fillRect(padX + horaW + qW, tY, sentW, headTotalH);
+      ctx.fillRect(padX + tableW - totW, tY, totW, headTotalH);
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(padX, tY, horaW, headTotalH);
+      ctx.strokeRect(padX + horaW, tY, qW, headTotalH);
+      ctx.strokeRect(padX + horaW + qW, tY, sentW, headTotalH);
+      ctx.strokeRect(padX + tableW - totW, tY, totW, headTotalH);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 11px Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('HORA', padX + horaW / 2, tY + headTotalH / 2);
+      ctx.fillText('N°', padX + horaW + qW / 2, tY + headTotalH / 2);
+      ctx.fillText('SENT.', padX + horaW + qW + sentW / 2, tY + headTotalH / 2);
+      ctx.fillText('TOTAL', padX + tableW - totW / 2, tY + headTotalH / 2);
+
+      var curX = padX + horaW + qW + sentW;
+      famSpans.forEach(function (sp) {
+        var spW = sp.count * vehW;
+        ctx.fillStyle = sp.hdr;
+        ctx.fillRect(curX, tY, spW, famHeadH);
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(curX, tY, spW, famHeadH);
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 10.5px Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(sp.grp, curX + spW / 2, tY + famHeadH / 2);
+        curX += spW;
+      });
+
+      curX = padX + horaW + qW + sentW;
+      var subY = tY + famHeadH;
+      cols.forEach(function (col) {
+        ctx.fillStyle = col.cell;
+        ctx.fillRect(curX, subY, vehW, subHeadH);
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(curX, subY, vehW, subHeadH);
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 9.5px Arial, sans-serif';
+        var lines = wrapPngLines(ctx, col.label || col.short, vehW - 6);
+        var lh = 11;
+        var startY = subY + subHeadH / 2 - ((lines.length - 1) * lh) / 2;
+        lines.forEach(function (ln, li) { ctx.fillText(ln, curX + vehW / 2, startY + li * lh); });
+        curX += vehW;
+      });
+
+      // Filas de datos (4 por hora: 1, 2, 3, 4)
+      var y = tY + headTotalH;
+      var totByRow = [cols.map(function () { return 0; }), cols.map(function () { return 0; }), cols.map(function () { return 0; }), cols.map(function () { return 0; })];
+      var grandByRow = [0, 0, 0, 0];
+
+      hourRows.forEach(function (hr) {
+        var blockH = rowH * 4;
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(padX, y, horaW, blockH);
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 1.1;
+        ctx.strokeRect(padX, y, horaW, blockH);
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 10.5px Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(hr.label || '', padX + horaW / 2, y + blockH / 2);
+
+        for (var rn = 1; rn <= 4; rn++) {
+          var ry = y + (rn - 1) * rowH;
+          var vals = (hr.rows && hr.rows[rn]) ? hr.rows[rn] : cols.map(function () { return 0; });
+          ctx.fillStyle = rowBgs[rn];
+          ctx.fillRect(padX + horaW, ry, qW, rowH);
+          ctx.fillRect(padX + horaW + qW, ry, sentW, rowH);
+          ctx.strokeStyle = '#64748b';
+          ctx.lineWidth = 0.8;
+          ctx.strokeRect(padX + horaW, ry, qW, rowH);
+          ctx.strokeRect(padX + horaW + qW, ry, sentW, rowH);
+          ctx.fillStyle = '#0f172a';
+          ctx.font = 'bold 10.5px Arial, sans-serif';
+          ctx.fillText(String(rn), padX + horaW + qW / 2, ry + rowH / 2);
+          ctx.fillText(rowNames[rn], padX + horaW + qW + sentW / 2, ry + rowH / 2);
+
+          var rx = padX + horaW + qW + sentW;
+          var rSum = 0;
+          cols.forEach(function (col, ci) {
+            var v = Math.max(0, Number(vals[ci] || 0));
+            rSum += v;
+            totByRow[rn - 1][ci] += v;
+            ctx.fillStyle = v > 0 ? col.cell : '#ffffff';
+            ctx.fillRect(rx, ry, vehW, rowH);
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 0.7;
+            ctx.strokeRect(rx, ry, vehW, rowH);
+            ctx.fillStyle = v > 0 ? '#0f172a' : '#94a3b8';
+            ctx.font = v > 0 ? 'bold 10.5px Arial, sans-serif' : '10px Arial, sans-serif';
+            ctx.fillText(v > 0 ? String(v) : '', rx + vehW / 2, ry + rowH / 2);
+            rx += vehW;
+          });
+          grandByRow[rn - 1] += rSum;
+          ctx.fillStyle = '#f1f5f9';
+          ctx.fillRect(rx, ry, totW, rowH);
+          ctx.strokeStyle = '#64748b';
+          ctx.lineWidth = 0.9;
+          ctx.strokeRect(rx, ry, totW, rowH);
+          ctx.fillStyle = '#0f172a';
+          ctx.font = 'bold 10.5px Arial, sans-serif';
+          ctx.fillText(String(rSum), rx + totW / 2, ry + rowH / 2);
+        }
+        y += blockH;
+      });
+
+      // 5 filas resumen (TOTAL 1..4 + TOTAL GENERAL)
+      var totAllCols = cols.map(function (_, ci) { return totByRow[0][ci] + totByRow[1][ci] + totByRow[2][ci] + totByRow[3][ci]; });
+      var grandTotal = grandByRow[0] + grandByRow[1] + grandByRow[2] + grandByRow[3];
+      var summaryDefs = [
+        { lbl: 'TOTAL 1', num: '1', sent: rowNames[1], bg: '#e0f2fe', vals: totByRow[0], grand: grandByRow[0] },
+        { lbl: 'TOTAL 2', num: '2', sent: rowNames[2], bg: '#fef3c7', vals: totByRow[1], grand: grandByRow[1] },
+        { lbl: 'TOTAL 3', num: '3', sent: rowNames[3], bg: '#f3e8ff', vals: totByRow[2], grand: grandByRow[2] },
+        { lbl: 'TOTAL 4', num: '4', sent: rowNames[4], bg: '#fae8ff', vals: totByRow[3], grand: grandByRow[3] },
+        { lbl: 'TOTAL GENERAL', num: '1-4', sent: 'TODOS', bg: '#cbd5e1', vals: totAllCols, grand: grandTotal }
+      ];
+      summaryDefs.forEach(function (sd) {
+        ctx.fillStyle = sd.bg;
+        ctx.fillRect(padX, y, horaW, rowH);
+        ctx.fillRect(padX + horaW, y, qW, rowH);
+        ctx.fillRect(padX + horaW + qW, y, sentW, rowH);
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 1.1;
+        ctx.strokeRect(padX, y, horaW, rowH);
+        ctx.strokeRect(padX + horaW, y, qW, rowH);
+        ctx.strokeRect(padX + horaW + qW, y, sentW, rowH);
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 10.5px Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(sd.lbl, padX + horaW / 2, y + rowH / 2);
+        ctx.fillText(sd.num, padX + horaW + qW / 2, y + rowH / 2);
+        ctx.fillText(sd.sent, padX + horaW + qW + sentW / 2, y + rowH / 2);
+        var cx = padX + horaW + qW + sentW;
+        sd.vals.forEach(function (v) {
+          ctx.fillStyle = sd.bg;
+          ctx.fillRect(cx, y, vehW, rowH);
+          ctx.strokeStyle = '#334155';
+          ctx.lineWidth = 0.9;
+          ctx.strokeRect(cx, y, vehW, rowH);
+          ctx.fillStyle = '#0f172a';
+          ctx.font = 'bold 10.5px Arial, sans-serif';
+          ctx.fillText(String(v), cx + vehW / 2, y + rowH / 2);
+          cx += vehW;
+        });
+        ctx.fillStyle = sd.bg;
+        ctx.fillRect(cx, y, totW, rowH);
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 1.3;
+        ctx.strokeRect(cx, y, totW, rowH);
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 11px Arial, sans-serif';
+        ctx.fillText(String(sd.grand), cx + totW / 2, y + rowH / 2);
+        y += rowH;
+      });
+
+      ctx.fillStyle = '#475569';
+      ctx.textAlign = 'left';
+      ctx.font = '10px Arial, sans-serif';
+      ctx.fillText('Conteo Vehicular · Formato E02 · 1=' + rowNames[1] + ' · 2=' + rowNames[2] + ' · 3=' + rowNames[3] + ' · 4=' + rowNames[4], padX, y + 16);
+      ctx.textAlign = 'right';
+      ctx.fillText('Generado: ' + new Date().toLocaleString('es-PE'), padX + tableW, y + 16);
+      if (opts.extraFooterLine) {
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#334155';
+        ctx.fillText(opts.extraFooterLine, padX, y + 32);
+      }
+
+      return { canvas: canvas, grandTotal: grandTotal };
+    }
+
+    function buildE02MatrixSheet(opts) {
+      var cols = opts.cols || [];
+      var famSpans = computeSupFamSpans(cols);
+      var includeOpCol = !!opts.includeOpCol;
+      var fixedCount = includeOpCol ? 5 : 4;
+      var totalColsCount = fixedCount + cols.length + 1;
+      function colRef(n) { var s = ''; while (n >= 0) { s = String.fromCharCode((n % 26) + 65) + s; n = Math.floor(n / 26) - 1; } return s; }
+      var lastColRef = colRef(totalColsCount - 1);
+
+      var extraFills = opts.extraFills;
+      var fillMap = opts.fillMap;
+      function getFillStyle(hex) {
+        var argb = cssHexToArgb(hex);
+        if (fillMap[argb] !== undefined) return fillMap[argb];
+        var idx = 11 + extraFills.length;
+        extraFills.push(argb);
+        fillMap[argb] = idx;
+        return idx;
+      }
+
+      var rows = [], merges = [], rowHeights = { 0: 26, 4: 22, 5: 32 };
+      var rTitle = [{ v: opts.title || 'FORMATO DE CLASIFICACIÓN VEHICULAR — E02', s: 1 }];
+      for (var ti = 1; ti < totalColsCount; ti++) rTitle.push({ v: '', s: 1 });
+      rows.push(rTitle);
+      merges.push('A1:' + lastColRef + '1');
+
+      var midCol = Math.min(Math.floor(totalColsCount / 2), totalColsCount - 4);
+      function makeMetaRow(lLbl, lVal, rLbl, rVal, rNum) {
+        var r = [{ v: lLbl, s: 2 }, { v: '', s: 2 }];
+        for (var c = 2; c < midCol; c++) r.push({ v: c === 2 ? lVal : '', s: 3 });
+        r.push({ v: rLbl, s: 2 }, { v: '', s: 2 });
+        for (var c2 = midCol + 2; c2 < totalColsCount; c2++) r.push({ v: c2 === midCol + 2 ? rVal : '', s: 3 });
+        merges.push('A' + rNum + ':B' + rNum);
+        merges.push('C' + rNum + ':' + colRef(midCol - 1) + rNum);
+        merges.push(colRef(midCol) + rNum + ':' + colRef(midCol + 1) + rNum);
+        merges.push(colRef(midCol + 2) + rNum + ':' + lastColRef + rNum);
+        return r;
+      }
+      rows.push(makeMetaRow('PROYECTO / OPERADOR:', opts.metaLeft1 || '—', 'ESTACIÓN:', opts.metaRight1 || '—', 2));
+      rows.push(makeMetaRow('PERIODO / BLOQUE:', opts.metaLeft2 || '—', 'TIPO / CIERRE:', opts.metaRight2 || '—', 3));
+      rows.push([]);
+
+      var rFam = [{ v: 'FECHA', s: 4 }, { v: 'HORA', s: 4 }];
+      if (includeOpCol) rFam.push({ v: 'OPERADOR', s: 4 });
+      rFam.push({ v: 'N°', s: 4 }, { v: 'SENT.', s: 4 });
+      for (var fc = 0; fc < fixedCount; fc++) merges.push(colRef(fc) + '5:' + colRef(fc) + '6');
+      var curCol = fixedCount;
+      famSpans.forEach(function (sp) {
+        var stIdx = getFillStyle(sp.hdr);
+        for (var k = 0; k < sp.count; k++) rFam.push({ v: k === 0 ? sp.grp : '', s: stIdx });
+        if (sp.count > 1) merges.push(colRef(curCol) + '5:' + colRef(curCol + sp.count - 1) + '5');
+        curCol += sp.count;
+      });
+      rFam.push({ v: 'TOTAL', s: 4 });
+      merges.push(lastColRef + '5:' + lastColRef + '6');
+      rows.push(rFam);
+
+      var rSub = [];
+      for (var fs = 0; fs < fixedCount; fs++) rSub.push({ v: '', s: 4 });
+      cols.forEach(function (col) { rSub.push({ v: col.label || col.short, s: getFillStyle(col.cell) }); });
+      rSub.push({ v: '', s: 4 });
+      rows.push(rSub);
+
+      var totByRow = [cols.map(function () { return 0; }), cols.map(function () { return 0; }), cols.map(function () { return 0; }), cols.map(function () { return 0; })];
+      var grandByRow = [0, 0, 0, 0];
+      var lastRowNames = { 1: 'S', 2: 'E', 3: 'S Alt', 4: 'E Alt' };
+
+      (opts.dataEntries || []).forEach(function (entry) {
+        var rnMap = entry.rowNames || lastRowNames;
+        lastRowNames = rnMap;
+        for (var rn = 1; rn <= 4; rn++) {
+          var rowStyle = 4 + rn; // 5,6,7,8
+          var rowArr = [{ v: entry.date || '', s: 10 }, { v: entry.blockLabel || '', s: 10 }];
+          if (includeOpCol) rowArr.push({ v: entry.opName || '', s: 3 });
+          rowArr.push({ v: rn, s: rowStyle }, { v: rnMap[rn] || '', s: rowStyle });
+          var vals = (entry.rows && entry.rows[rn]) ? entry.rows[rn] : cols.map(function () { return 0; });
+          var rSum = 0;
+          cols.forEach(function (col, ci) {
+            var v = Math.max(0, Number(vals[ci] || 0));
+            rSum += v;
+            totByRow[rn - 1][ci] += v;
+            rowArr.push({ v: v, s: v > 0 ? getFillStyle(col.cell) : 0 });
+          });
+          grandByRow[rn - 1] += rSum;
+          rowArr.push({ v: rSum, s: 10 });
+          rows.push(rowArr);
+        }
+      });
+
+      var totAllCols = cols.map(function (_, ci) { return totByRow[0][ci] + totByRow[1][ci] + totByRow[2][ci] + totByRow[3][ci]; });
+      var grandTotal = grandByRow[0] + grandByRow[1] + grandByRow[2] + grandByRow[3];
+      var sumSpecs = [
+        { lbl: 'TOTAL 1', num: 1, sent: lastRowNames[1], st: 5, vals: totByRow[0], g: grandByRow[0] },
+        { lbl: 'TOTAL 2', num: 2, sent: lastRowNames[2], st: 6, vals: totByRow[1], g: grandByRow[1] },
+        { lbl: 'TOTAL 3', num: 3, sent: lastRowNames[3], st: 7, vals: totByRow[2], g: grandByRow[2] },
+        { lbl: 'TOTAL 4', num: 4, sent: lastRowNames[4], st: 8, vals: totByRow[3], g: grandByRow[3] },
+        { lbl: 'TOTAL GENERAL', num: '1-4', sent: 'TODOS', st: 9, vals: totAllCols, g: grandTotal }
+      ];
+      sumSpecs.forEach(function (sp) {
+        var r = [{ v: '', s: sp.st }, { v: sp.lbl, s: sp.st }];
+        if (includeOpCol) r.push({ v: '', s: sp.st });
+        r.push({ v: sp.num, s: sp.st }, { v: sp.sent, s: sp.st });
+        sp.vals.forEach(function (v) { r.push({ v: v, s: sp.st }); });
+        r.push({ v: sp.g, s: sp.st });
+        rows.push(r);
+      });
+
+      var widths = [12, 15];
+      if (includeOpCol) widths.push(18);
+      widths.push(5, 8);
+      cols.forEach(function () { widths.push(11); });
+      widths.push(10);
+
+      return { name: opts.sheetName || 'Matriz_E02', rows: rows, merges: merges, widths: widths, rowHeights: rowHeights };
+    }
+
     function exportSingleReportPng(rep) {
       if (!rep) return;
       var opName = getOperatorName(rep.operatorUid, rep.operatorName);
       var rl = rep.rowLabels || { r1: 'S', r2: 'E', r3: 'S Alt', r4: 'E Alt' };
-      var rowNames = { 1: rl.r1 || 'S', 2: rl.r2 || 'E', 3: rl.r3 || 'S Alt', 4: rl.r4 || 'E Alt' };
-      var rowBgs = { 1: '#e0f2fe', 2: '#fef3c7', 3: '#f3e8ff', 4: '#fae8ff' };
       var cols = resolveExportColsForReports([rep], 'png');
-      var famSpans = [];
-      cols.forEach(function (c) {
-        if (!famSpans.length || famSpans[famSpans.length - 1].grp !== c.grp) famSpans.push({ grp: c.grp, hdr: c.hdr, count: 1 });
-        else famSpans[famSpans.length - 1].count += 1;
-      });
-      var colW = 58, horaW = 96, numW = 30, sentW = 56, totW = 64;
-      var tableW = horaW + numW + sentW + cols.length * colW + totW;
-      var pad = 24, titleH = 92, famH = 24, subH = 30, rowH = 24, footH = 26, metaH = 28;
-      var W = tableW + pad * 2, H = pad + titleH + famH + subH + 4 * rowH + footH + metaH + pad;
-      var canvas = document.createElement('canvas'); canvas.width = W * 2; canvas.height = H * 2;
-      var ctx = canvas.getContext('2d'); ctx.scale(2, 2);
-      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = '#0f172a'; ctx.fillRect(pad, pad, tableW, 34);
-      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 15px system-ui, Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText('FORMATO DE CLASIFICACIÓN VEHICULAR E02 — REPORTE DETALLADO DE BLOQUE', pad + tableW / 2, pad + 17);
-      ctx.fillStyle = '#f1f5f9'; ctx.fillRect(pad, pad + 34, tableW, 52);
-      ctx.strokeStyle = '#334155'; ctx.lineWidth = 1; ctx.strokeRect(pad, pad, tableW, 86);
-      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px system-ui, Arial, sans-serif'; ctx.textAlign = 'left';
-      ctx.fillText('OPERADOR: ' + opName + '   |   TIPO: ' + (rep.reportType || 'AUTO'), pad + 12, pad + 51);
-      ctx.fillText('ESTACIÓN: ' + (rep.station || 'Sin estación') + (rep.emergencyReason ? ('   |   EMERGENCIA: ' + rep.emergencyReason) : ''), pad + 12, pad + 71);
-      ctx.textAlign = 'right';
-      ctx.fillText('FECHA / BLOQUE: ' + (rep.date || '') + ' · ' + (rep.blockLabel || ''), pad + tableW - 12, pad + 51);
-      ctx.fillText('CERRADO: ' + (rep.closedAtLocal || '—'), pad + tableW - 12, pad + 71);
-      var y = pad + titleH, x = pad;
-      ctx.fillStyle = '#1e293b'; ctx.fillRect(x, y, horaW + numW + sentW, famH + subH);
-      ctx.strokeStyle = '#475569'; ctx.strokeRect(x, y, horaW, famH + subH); ctx.strokeRect(x + horaW, y, numW, famH + subH); ctx.strokeRect(x + horaW + numW, y, sentW, famH + subH);
-      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 11px system-ui, Arial, sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText('HORA', x + horaW / 2, y + (famH + subH) / 2); ctx.fillText('N°', x + horaW + numW / 2, y + (famH + subH) / 2); ctx.fillText('SENT.', x + horaW + numW + sentW / 2, y + (famH + subH) / 2);
-      var fx = x + horaW + numW + sentW;
-      famSpans.forEach(function (sp) { var sw = sp.count * colW; ctx.fillStyle = sp.hdr; ctx.fillRect(fx, y, sw, famH); ctx.strokeStyle = '#475569'; ctx.strokeRect(fx, y, sw, famH); ctx.fillStyle = '#0f172a'; ctx.font = 'bold 10px system-ui, Arial, sans-serif'; ctx.fillText(sp.grp, fx + sw / 2, y + famH / 2); fx += sw; });
-      var cx = x + horaW + numW + sentW;
-      cols.forEach(function (col) { ctx.fillStyle = col.cell; ctx.fillRect(cx, y + famH, colW, subH); ctx.strokeStyle = '#475569'; ctx.strokeRect(cx, y + famH, colW, subH); ctx.fillStyle = '#0f172a'; drawColHeaderText(ctx, col.short, cx + colW / 2, y + famH + subH / 2, colW); cx += colW; });
-      ctx.fillStyle = '#0f172a'; ctx.fillRect(cx, y, totW, famH + subH); ctx.strokeStyle = '#475569'; ctx.strokeRect(cx, y, totW, famH + subH); ctx.fillStyle = '#ffffff'; ctx.font = 'bold 11px system-ui, Arial, sans-serif'; ctx.fillText('TOTAL', cx + totW / 2, y + (famH + subH) / 2);
-      y += famH + subH;
-      ctx.fillStyle = '#f8fafc'; ctx.fillRect(x, y, horaW, 4 * rowH); ctx.strokeStyle = '#64748b'; ctx.strokeRect(x, y, horaW, 4 * rowH); ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11px system-ui, Arial, sans-serif'; ctx.fillText(rep.blockLabel || '', x + horaW / 2, y + 2 * rowH);
-      var colTotals = cols.map(function () { return 0; }), grandTotal = 0;
+      var rowsByNum = {};
       for (var rn = 1; rn <= 4; rn++) {
-        var ry = y + (rn - 1) * rowH, rowObj = (rep.counts && rep.counts[String(rn)]) ? rep.counts[String(rn)] : {};
-        ctx.fillStyle = rowBgs[rn]; ctx.fillRect(x + horaW, ry, numW + sentW, rowH); ctx.strokeStyle = '#94a3b8'; ctx.strokeRect(x + horaW, ry, numW, rowH); ctx.strokeRect(x + horaW + numW, ry, sentW, rowH);
-        ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11px system-ui, Arial, sans-serif'; ctx.fillText(String(rn), x + horaW + numW / 2, ry + rowH / 2); ctx.fillText(rowNames[rn], x + horaW + numW + sentW / 2, ry + rowH / 2);
-        var rSum = 0, rx = x + horaW + numW + sentW;
-        cols.forEach(function (col, ci) {
-          var v = sumColFromRow(col, rowObj);
-          rSum += v; colTotals[ci] += v;
-          ctx.fillStyle = v > 0 ? col.cell : '#ffffff'; ctx.fillRect(rx, ry, colW, rowH); ctx.strokeStyle = '#cbd5e1'; ctx.strokeRect(rx, ry, colW, rowH);
-          ctx.fillStyle = v > 0 ? '#0f172a' : '#94a3b8'; ctx.font = v > 0 ? 'bold 11px system-ui, Arial, sans-serif' : '10px system-ui, Arial, sans-serif'; ctx.fillText(v > 0 ? String(v) : '0', rx + colW / 2, ry + rowH / 2); rx += colW;
-        });
-        grandTotal += rSum; ctx.fillStyle = '#e2e8f0'; ctx.fillRect(rx, ry, totW, rowH); ctx.strokeStyle = '#64748b'; ctx.strokeRect(rx, ry, totW, rowH); ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11px system-ui, Arial, sans-serif'; ctx.fillText(String(rSum), rx + totW / 2, ry + rowH / 2);
+        var rowObj = (rep.counts && rep.counts[String(rn)]) ? rep.counts[String(rn)] : {};
+        rowsByNum[rn] = cols.map(function (col) { return sumColFromRow(col, rowObj); });
       }
-      y += 4 * rowH;
-      ctx.fillStyle = '#0f172a'; ctx.fillRect(x, y, horaW + numW + sentW, footH); ctx.strokeStyle = '#334155'; ctx.strokeRect(x, y, horaW + numW + sentW, footH); ctx.fillStyle = '#ffffff'; ctx.font = 'bold 11px system-ui, Arial, sans-serif'; ctx.fillText('TOTAL BLOQUE', x + (horaW + numW + sentW) / 2, y + footH / 2);
-      var tx = x + horaW + numW + sentW;
-      cols.forEach(function (col, ci) { ctx.fillStyle = '#e2e8f0'; ctx.fillRect(tx, y, colW, footH); ctx.strokeStyle = '#64748b'; ctx.strokeRect(tx, y, colW, footH); ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11px system-ui, Arial, sans-serif'; ctx.fillText(String(colTotals[ci]), tx + colW / 2, y + footH / 2); tx += colW; });
-      ctx.fillStyle = '#0f172a'; ctx.fillRect(tx, y, totW, footH); ctx.strokeStyle = '#334155'; ctx.strokeRect(tx, y, totW, footH); ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 12px system-ui, Arial, sans-serif'; ctx.fillText(String(grandTotal), tx + totW / 2, y + footH / 2);
-      y += footH;
       var t = rep.telemetry || {}, pks = (t.top9Picos1Min || t.top8Picos1Min || t.top5Picos1Min || []).map(function (p) { return p.minute + '(' + p.count + ')'; }).join(', ');
-      ctx.fillStyle = '#334155'; ctx.font = '11px system-ui, Arial, sans-serif'; ctx.textAlign = 'left';
-      ctx.fillText('Metadatos: 1er toque ' + (t.primerToque || '—') + ' · Último ' + (t.ultimoToque || '—') + ' · Activos ' + (t.minutosActivos || 0) + '/60m · Deshacer ' + (t.totalDeshacer || 0) + ' · Top 9 picos: ' + (pks || '—'), x + 4, y + 15);
-      canvas.toBlob(function (blob) { if (!blob) return; var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'E02_' + opName.replace(/[^a-zA-Z0-9_-]/g, '_') + '_' + (rep.date || '') + '_' + (rep.blockLabel || '1h').replace(/[^0-9-]/g, '') + '.png'; a.click(); }, 'image/png');
+      var extraFoot = 'Metadatos: 1er toque ' + (t.primerToque || '—') + ' · Último ' + (t.ultimoToque || '—') + ' · Activos ' + (t.minutosActivos || 0) + '/60m · Deshacer ' + (t.totalDeshacer || 0) + ' · Top 9 picos: ' + (pks || '—');
+      var vp = (typeof getViewedProject === 'function') ? getViewedProject() : null;
+      var res = renderUnifiedE02Png({
+        cols: cols,
+        hourRows: [{ label: rep.blockLabel || '', rows: rowsByNum }],
+        rowLabels: rl,
+        projectLabel: (vp && vp.name) ? vp.name : 'Conteo Vehicular',
+        operatorLabel: opName,
+        stationLabel: (rep.station || 'Sin estación') + (rep.emergencyReason ? (' · EMERGENCIA: ' + rep.emergencyReason) : ''),
+        dateLabel: rep.date || '',
+        typeLabel: rep.reportType || 'AUTO',
+        closedLabel: rep.closedAtLocal || '—',
+        scopeTitle: 'REPORTE DE BLOQUE HORARIO: ' + (rep.date || '') + ' · ' + (rep.blockLabel || ''),
+        extraFooterLine: extraFoot
+      });
+      res.canvas.toBlob(function (blob) {
+        if (!blob) return;
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'E02_' + opName.replace(/[^a-zA-Z0-9_-]/g, '_') + '_' + (rep.date || '') + '_' + (rep.blockLabel || '1h').replace(/[^0-9-]/g, '') + '.png';
+        a.click();
+      }, 'image/png');
     }
 
     function exportSingleReportXlsx(rep) {
@@ -2360,54 +2823,103 @@
       var rl = rep.rowLabels || { r1: 'S', r2: 'E', r3: 'S Alt', r4: 'E Alt' };
       var rowNames = { 1: rl.r1 || 'S', 2: rl.r2 || 'E', 3: rl.r3 || 'S Alt', 4: rl.r4 || 'E Alt' };
       var cols = resolveExportColsForReports([rep], 'xlsx');
-      var s1 = [
-        ['FORMATO DE CLASIFICACIÓN VEHICULAR — E02 (REPORTE DE BLOQUE)'],
-        ['Operador', opName, 'Estación', rep.station || 'Sin estación', 'Fecha', rep.date || '', 'Bloque', rep.blockLabel || ''],
-        ['Tipo', rep.reportType || 'AUTO', 'Motivo Emergencia', rep.emergencyReason || '—', 'Cerrado', rep.closedAtLocal || '—'],
-        [],
-        ['FECHA', 'HORA', 'N°', 'SENT.'].concat(cols.map(function (c) { return c.label; })).concat(['TOTAL'])
-      ];
-      var colTot = cols.map(function () { return 0; }), grand = 0;
+      var rowsByNum = {};
       for (var rn = 1; rn <= 4; rn++) {
-        var rowObj = (rep.counts && rep.counts[String(rn)]) ? rep.counts[String(rn)] : {}, rSum = 0;
-        var vals = cols.map(function (col, ci) { var v = sumColFromRow(col, rowObj); rSum += v; colTot[ci] += v; return v; });
-        grand += rSum; s1.push([rep.date || '', rep.blockLabel || '', rn, rowNames[rn]].concat(vals).concat([rSum]));
+        var rowObj = (rep.counts && rep.counts[String(rn)]) ? rep.counts[String(rn)] : {};
+        rowsByNum[rn] = cols.map(function (col) { return sumColFromRow(col, rowObj); });
       }
-      s1.push(['', '', '', 'TOTAL BLOQUE'].concat(colTot).concat([grand]));
+      var vp = (typeof getViewedProject === 'function') ? getViewedProject() : null;
+      var extraFills = [], fillMap = {};
+      var s1 = buildE02MatrixSheet({
+        sheetName: 'Matriz_E02_Bloque',
+        title: 'FORMATO DE CLASIFICACIÓN VEHICULAR — E02 (REPORTE DE BLOQUE)',
+        cols: cols,
+        includeOpCol: false,
+        metaLeft1: ((vp && vp.name) ? vp.name + ' · ' : '') + opName,
+        metaRight1: rep.station || 'Sin estación',
+        metaLeft2: (rep.date || '') + ' · ' + (rep.blockLabel || ''),
+        metaRight2: (rep.reportType || 'AUTO') + ' · Cerrado ' + (rep.closedAtLocal || '—'),
+        dataEntries: [{ date: rep.date || '', blockLabel: rep.blockLabel || '', rowNames: rowNames, rows: rowsByNum }],
+        extraFills: extraFills,
+        fillMap: fillMap
+      });
       var t = rep.telemetry || {}, peaks = t.top9Picos1Min || t.top8Picos1Min || t.top5Picos1Min || [], alerts = evaluateGraveAlerts(rep);
-      var s2 = [
-        ['METADATOS ANTITRAMPA DEL BLOQUE'],
-        ['Operador', opName], ['Bloque', (rep.date || '') + ' · ' + (rep.blockLabel || '')],
-        ['Tipo', rep.reportType || 'AUTO'], ['Motivo emergencia', rep.emergencyReason || '—'],
-        ['Primer toque', t.primerToque || '—'], ['Último toque', t.ultimoToque || '—'],
-        ['Minutos activos', (t.minutosActivos || 0) + ' / 60'], ['Últimos 5 min', Number((typeof t.ultimos5MinCount === 'number' ? t.ultimos5MinCount : t.ultimos3MinCount) || 0)],
-        ['Total Deshacer', Number(t.totalDeshacer || 0)], ['Alertas graves', alerts.length ? alerts.map(function (a) { return a.text; }).join(' | ') : 'Ninguna'],
-        [], ['TOP 9 PICOS DE 1 MINUTO', 'MINUTO', 'VEHÍCULOS']
+      var s2Rows = [
+        [{ v: 'METADATOS ANTITRAMPA DEL BLOQUE', s: 1 }, { v: '', s: 1 }, { v: '', s: 1 }],
+        [{ v: 'Operador', s: 2 }, { v: opName, s: 3 }],
+        [{ v: 'Bloque', s: 2 }, { v: (rep.date || '') + ' · ' + (rep.blockLabel || ''), s: 3 }],
+        [{ v: 'Tipo', s: 2 }, { v: rep.reportType || 'AUTO', s: 3 }],
+        [{ v: 'Motivo emergencia', s: 2 }, { v: rep.emergencyReason || '—', s: 3 }],
+        [{ v: 'Primer toque', s: 2 }, { v: t.primerToque || '—', s: 3 }],
+        [{ v: 'Último toque', s: 2 }, { v: t.ultimoToque || '—', s: 3 }],
+        [{ v: 'Minutos activos', s: 2 }, { v: (t.minutosActivos || 0) + ' / 60', s: 3 }],
+        [{ v: 'Últimos 5 min', s: 2 }, { v: Number((typeof t.ultimos5MinCount === 'number' ? t.ultimos5MinCount : t.ultimos3MinCount) || 0), s: 3 }],
+        [{ v: 'Total Deshacer', s: 2 }, { v: Number(t.totalDeshacer || 0), s: 3 }],
+        [{ v: 'Alertas graves', s: 2 }, { v: alerts.length ? alerts.map(function (a) { return a.text; }).join(' | ') : 'Ninguna', s: 3 }],
+        [],
+        [{ v: 'TOP 9 PICOS DE 1 MINUTO', s: 4 }, { v: 'MINUTO', s: 4 }, { v: 'VEHÍCULOS', s: 4 }]
       ];
-      peaks.forEach(function (p, idx) { s2.push(['Pico #' + (idx + 1), p.minute, Number(p.count || 0)]); });
-      var blob = buildMinimalXlsxBlob([{ name: 'Matriz_E02_Bloque', rows: s1 }, { name: 'Metadatos_Antitrampa', rows: s2 }]);
-      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'E02_' + opName.replace(/[^a-zA-Z0-9_-]/g, '_') + '_' + (rep.date || '') + '_' + (rep.blockLabel || '1h').replace(/[^0-9-]/g, '') + '.xlsx'; a.click();
+      peaks.forEach(function (p, idx) { s2Rows.push([{ v: 'Pico #' + (idx + 1), s: 2 }, { v: p.minute, s: 0 }, { v: Number(p.count || 0), s: 10 }]); });
+      var blob = buildStyledE02XlsxBlob([s1, { name: 'Metadatos_Antitrampa', rows: s2Rows, merges: ['A1:C1'], widths: [24, 24, 14], rowHeights: { 0: 24 } }], extraFills);
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'E02_' + opName.replace(/[^a-zA-Z0-9_-]/g, '_') + '_' + (rep.date || '') + '_' + (rep.blockLabel || '1h').replace(/[^0-9-]/g, '') + '.xlsx';
+      a.click();
     }
 
     function exportShiftXlsx() {
       var range = getActiveRange(), scoped = getFilteredReports(), cols = resolveExportColsForReports(scoped, 'xlsx');
-      var s1 = [['MATRIZ E02 CONSOLIDADA — ' + range.label], [], ['FECHA', 'BLOQUE', 'OPERADOR', 'N°', 'SENT.'].concat(cols.map(function (c) { return c.label; })).concat(['TOTAL'])];
-      var s2 = [['FECHA', 'BLOQUE', 'TIPO', 'MOTIVO EMERGENCIA', 'OPERADOR', 'ESTACIÓN', 'TOTAL', 'PRIMER TOQUE', 'ÚLTIMO TOQUE', 'MIN ACTIVOS', 'ÚLTIMOS 5M', 'DESHACER', 'TOP 9 PICOS', 'ALERTAS GRAVES']];
+      var vp = (typeof getViewedProject === 'function') ? getViewedProject() : null;
+      var opFilter = selectedUid || document.getElementById('filterOp').value;
+      var opLabel = opFilter ? getOperatorName(opFilter) : 'TODOS LOS OPERADORES';
+      var stationSet = {};
+      var entries = [];
       scoped.forEach(function (r) {
+        if (r.station) stationSet[r.station] = true;
         var opName = getOperatorName(r.operatorUid, r.operatorName);
         var rl = r.rowLabels || { r1: 'S', r2: 'E', r3: 'S Alt', r4: 'E Alt' };
         var rowNames = { 1: rl.r1 || 'S', 2: rl.r2 || 'E', 3: rl.r3 || 'S Alt', 4: rl.r4 || 'E Alt' };
+        var rowsByNum = {};
         for (var rn = 1; rn <= 4; rn++) {
-          var rowObj = (r.counts && r.counts[String(rn)]) ? r.counts[String(rn)] : {}, rSum = 0;
-          var vals = cols.map(function (col) { var v = sumColFromRow(col, rowObj); rSum += v; return v; });
-          s1.push([r.date || '', r.blockLabel || '', opName, rn, rowNames[rn]].concat(vals).concat([rSum]));
+          var rowObj = (r.counts && r.counts[String(rn)]) ? r.counts[String(rn)] : {};
+          rowsByNum[rn] = cols.map(function (col) { return sumColFromRow(col, rowObj); });
         }
+        entries.push({ date: r.date || '', blockLabel: r.blockLabel || '', opName: opName, rowNames: rowNames, rows: rowsByNum });
+      });
+      var extraFills = [], fillMap = {};
+      var s1 = buildE02MatrixSheet({
+        sheetName: 'Matriz_E02_Turno',
+        title: 'FORMATO DE CLASIFICACIÓN VEHICULAR — E02 (' + range.label + ')',
+        cols: cols,
+        includeOpCol: true,
+        metaLeft1: ((vp && vp.name) ? vp.name + ' · ' : '') + opLabel,
+        metaRight1: Object.keys(stationSet).join(', ') || 'Sin estación',
+        metaLeft2: range.label,
+        metaRight2: scoped.length + ' bloque(s) · Generado ' + new Date().toLocaleDateString('es-PE'),
+        dataEntries: entries,
+        extraFills: extraFills,
+        fillMap: fillMap
+      });
+      var s2Headers = ['FECHA', 'BLOQUE', 'TIPO', 'MOTIVO EMERGENCIA', 'OPERADOR', 'ESTACIÓN', 'TOTAL', 'PRIMER TOQUE', 'ÚLTIMO TOQUE', 'MIN ACTIVOS', 'ÚLTIMOS 5M', 'DESHACER', 'TOP 9 PICOS', 'ALERTAS GRAVES'];
+      var s2Rows = [s2Headers.map(function (h) { return { v: h, s: 4 }; })];
+      scoped.forEach(function (r) {
+        var opName = getOperatorName(r.operatorUid, r.operatorName);
         var t = r.telemetry || {}, peaks = (t.top9Picos1Min || t.top8Picos1Min || t.top5Picos1Min || []).map(function (p) { return p.minute + ':' + p.count; }).join(' | ');
         var alerts = evaluateGraveAlerts(r).map(function (a) { return a.text; }).join(' ; ');
-        s2.push([r.date || '', r.blockLabel || '', r.reportType || 'AUTO', r.emergencyReason || '', opName, r.station || '', Number(r.totalVehiculos || 0), t.primerToque || '', t.ultimoToque || '', Number(t.minutosActivos || 0), Number((typeof t.ultimos5MinCount === 'number' ? t.ultimos5MinCount : (t.ultimos3MinCount || 0))), Number(t.totalDeshacer || 0), peaks, alerts]);
+        s2Rows.push([
+          { v: r.date || '', s: 0 }, { v: r.blockLabel || '', s: 0 }, { v: r.reportType || 'AUTO', s: 0 },
+          { v: r.emergencyReason || '', s: 3 }, { v: opName, s: 3 }, { v: r.station || '', s: 3 },
+          { v: Number(r.totalVehiculos || 0), s: 10 }, { v: t.primerToque || '', s: 0 }, { v: t.ultimoToque || '', s: 0 },
+          { v: Number(t.minutosActivos || 0), s: 0 }, { v: Number((typeof t.ultimos5MinCount === 'number' ? t.ultimos5MinCount : (t.ultimos3MinCount || 0))), s: 0 },
+          { v: Number(t.totalDeshacer || 0), s: 0 }, { v: peaks, s: 3 }, { v: alerts, s: 3 }
+        ]);
       });
-      var blob = buildMinimalXlsxBlob([{ name: 'Matriz_E02_Turno', rows: s1 }, { name: 'Resumen_Metadatos', rows: s2 }]);
-      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'E02_Turno_' + range.dateStr + '.xlsx'; a.click(); recordExportHistory('EXCEL', range, scoped.reduce(function(s,r){return s+Number(r.totalVehiculos||0);},0), scoped.length);
+      var blob = buildStyledE02XlsxBlob([s1, { name: 'Resumen_Metadatos', rows: s2Rows, widths: [12, 13, 10, 18, 18, 18, 10, 12, 12, 11, 11, 10, 26, 26], rowHeights: { 0: 24 } }], extraFills);
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'E02_Turno_' + range.dateStr + '.xlsx';
+      a.click();
+      recordExportHistory('EXCEL', range, scoped.reduce(function (s, r) { return s + Number(r.totalVehiculos || 0); }, 0), scoped.length);
     }
 
     function exportOfficialPng() {
@@ -2419,65 +2931,51 @@
       else if (periodMode === 'shift_night') { for (var in1 = 0; in1 < 12; in1++) hourList.push((shiftStartHour + 12 + in1) % 24); }
       else if (periodMode === 'day24') { for (var ia = 0; ia < 24; ia++) hourList.push((shiftStartHour + ia) % 24); }
       else { for (var id1 = 0; id1 < 12; id1++) hourList.push((shiftStartHour + id1) % 24); }
-      var matrix = {}; hourList.forEach(function (h) { matrix[h] = { 1: {}, 2: {}, 3: {}, 4: {} }; });
+      var matrix = {};
+      hourList.forEach(function (h) { matrix[h] = { 1: {}, 2: {}, 3: {}, 4: {} }; });
       var stationSet = {}, opName = opFilter ? getOperatorName(opFilter) : 'TODOS LOS OPERADORES';
+      var firstRl = null;
       scoped.forEach(function (r) {
-        var h = Number(r.hourIdx || 0); if (!matrix[h]) { matrix[h] = { 1: {}, 2: {}, 3: {}, 4: {} }; hourList.push(h); }
+        if (!firstRl && r.rowLabels) firstRl = r.rowLabels;
+        var h = Number(r.hourIdx || 0);
+        if (!matrix[h]) { matrix[h] = { 1: {}, 2: {}, 3: {}, 4: {} }; hourList.push(h); }
         if (r.station) stationSet[r.station] = true;
         ['1', '2', '3', '4'].forEach(function (rnStr) {
           var rn = Number(rnStr), rowObj = (r.counts && r.counts[rnStr]) ? r.counts[rnStr] : {};
-          Object.keys(rowObj).forEach(function (vehId) {
-            var val = Number(rowObj[vehId] || 0); if (!val) return;
-            for (var ci = 0; ci < cols.length; ci++) {
-              var col = cols[ci];
-              if (col.merge ? col.merge.indexOf(vehId) >= 0 : col.id === vehId) { matrix[h][rn][ci] = (matrix[h][rn][ci] || 0) + val; break; }
-            }
+          cols.forEach(function (col, ci) {
+            var v = sumColFromRow(col, rowObj);
+            if (v > 0) matrix[h][rn][ci] = (matrix[h][rn][ci] || 0) + v;
           });
         });
       });
-      var stationTxt = Object.keys(stationSet).join(', ') || 'Sin estación';
-      var colW = 58, hourW = 92, rowNumW = 36, totalW = 64, tableW = hourW + rowNumW + cols.length * colW + totalW;
-      var pad = 24, titleH = 92, hdrGrpH = 26, hdrColH = 30, dataRowH = 20, footH = 5 * 24, bodyH = hourList.length * 4 * dataRowH;
-      var W = tableW + pad * 2, H = pad + titleH + hdrGrpH + hdrColH + bodyH + footH + pad;
-      var canvas = document.createElement('canvas'); canvas.width = W * 2; canvas.height = H * 2;
-      var ctx = canvas.getContext('2d'); ctx.scale(2, 2); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = '#0f172a'; ctx.fillRect(pad, pad, tableW, 34); ctx.fillStyle = '#ffffff'; ctx.font = 'bold 16px system-ui, Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText('FORMATO DE CLASIFICACIÓN VEHICULAR — CONTEO VEHICULAR PRO ', pad + tableW / 2, pad + 17);
-      ctx.fillStyle = '#f1f5f9'; ctx.fillRect(pad, pad + 34, tableW, 52); ctx.strokeStyle = '#334155'; ctx.lineWidth = 1; ctx.strokeRect(pad, pad, tableW, 86);
-      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px system-ui, Arial, sans-serif'; ctx.textAlign = 'left';
-      ctx.fillText('OPERADOR: ' + opName, pad + 12, pad + 51); ctx.fillText('ESTACIÓN: ' + stationTxt, pad + 12, pad + 71);
-      ctx.textAlign = 'right'; ctx.fillText('PERIODO: ' + range.label, pad + tableW - 12, pad + 51); ctx.fillText('GENERADO: ' + new Date().toLocaleString('es-PE'), pad + tableW - 12, pad + 71);
-      var y = pad + titleH, x = pad;
-      ctx.fillStyle = '#1e293b'; ctx.fillRect(x, y, hourW + rowNumW, hdrGrpH + hdrColH); ctx.strokeStyle = '#475569'; ctx.strokeRect(x, y, hourW, hdrGrpH + hdrColH); ctx.strokeRect(x + hourW, y, rowNumW, hdrGrpH + hdrColH);
-      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 11px system-ui, Arial, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('HORA', x + hourW / 2, y + (hdrGrpH + hdrColH) / 2); ctx.fillText('VÍA', x + hourW + rowNumW / 2, y + (hdrGrpH + hdrColH) / 2);
-      var cx = x + hourW + rowNumW;
-      cols.forEach(function (col) { ctx.fillStyle = col.hdr; ctx.fillRect(cx, y, colW, hdrGrpH + hdrColH); ctx.strokeStyle = '#475569'; ctx.strokeRect(cx, y, colW, hdrGrpH + hdrColH); ctx.fillStyle = '#0f172a'; drawColHeaderText(ctx, col.short, cx + colW / 2, y + (hdrGrpH + hdrColH) / 2, colW); cx += colW; });
-      ctx.fillStyle = '#0f172a'; ctx.fillRect(cx, y, totalW, hdrGrpH + hdrColH); ctx.strokeStyle = '#475569'; ctx.strokeRect(cx, y, totalW, hdrGrpH + hdrColH); ctx.fillStyle = '#ffffff'; ctx.fillText('TOTAL', cx + totalW / 2, y + (hdrGrpH + hdrColH) / 2);
-      y += hdrGrpH + hdrColH;
-      var grandByRow = { 1: {}, 2: {}, 3: {}, 4: {} }, grandRowTot = { 1: 0, 2: 0, 3: 0, 4: 0 };
-      hourList.forEach(function (h) {
-        var hY = y; ctx.fillStyle = '#f8fafc'; ctx.fillRect(x, hY, hourW, 4 * dataRowH); ctx.strokeStyle = '#64748b'; ctx.strokeRect(x, hY, hourW, 4 * dataRowH); ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11px system-ui, Arial, sans-serif'; ctx.fillText(fmtHourRange(h), x + hourW / 2, hY + 2 * dataRowH);
+      var hourRows = hourList.map(function (h) {
+        var rMap = {};
         for (var rn = 1; rn <= 4; rn++) {
-          var ry = hY + (rn - 1) * dataRowH; ctx.fillStyle = (rn % 2 === 1) ? '#ffffff' : '#f1f5f9'; ctx.fillRect(x + hourW, ry, rowNumW, dataRowH); ctx.strokeStyle = '#94a3b8'; ctx.strokeRect(x + hourW, ry, rowNumW, dataRowH); ctx.fillStyle = '#0f172a'; ctx.fillText(String(rn), x + hourW + rowNumW / 2, ry + dataRowH / 2);
-          var rowSum = 0, rx = x + hourW + rowNumW;
-          cols.forEach(function (col, ci) {
-            var v = Math.max(0, Number((matrix[h][rn] && matrix[h][rn][ci]) || 0)); rowSum += v; grandByRow[rn][ci] = (grandByRow[rn][ci] || 0) + v;
-            ctx.fillStyle = col.cell; ctx.fillRect(rx, ry, colW, dataRowH); ctx.strokeStyle = '#cbd5e1'; ctx.strokeRect(rx, ry, colW, dataRowH);
-            ctx.fillStyle = v > 0 ? '#0f172a' : '#64748b'; ctx.font = v > 0 ? 'bold 11px system-ui, Arial, sans-serif' : '10px system-ui, Arial, sans-serif'; ctx.fillText(v > 0 ? String(v) : '', rx + colW / 2, ry + dataRowH / 2); rx += colW;
-          });
-          grandRowTot[rn] += rowSum; ctx.fillStyle = '#e2e8f0'; ctx.fillRect(rx, ry, totalW, dataRowH); ctx.strokeStyle = '#94a3b8'; ctx.strokeRect(rx, ry, totalW, dataRowH); ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11px system-ui, Arial, sans-serif'; ctx.fillText(String(rowSum), rx + totalW / 2, ry + dataRowH / 2);
+          rMap[rn] = cols.map(function (_, ci) { return Number((matrix[h][rn] && matrix[h][rn][ci]) || 0); });
         }
-        y += 4 * dataRowH;
+        return { label: fmtHourRange(h), rows: rMap };
       });
-      var totalAll = 0;
-      for (var rnF = 1; rnF <= 4; rnF++) {
-        ctx.fillStyle = '#e2e8f0'; ctx.fillRect(x, y, hourW + rowNumW, 24); ctx.strokeStyle = '#475569'; ctx.strokeRect(x, y, hourW + rowNumW, 24); ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11px system-ui, Arial, sans-serif'; ctx.fillText('TOTAL VÍA ' + rnF, x + (hourW + rowNumW) / 2, y + 12);
-        var fx = x + hourW + rowNumW;
-        cols.forEach(function (col, ci) { var v = grandByRow[rnF][ci] || 0; ctx.fillStyle = '#f8fafc'; ctx.fillRect(fx, y, colW, 24); ctx.strokeStyle = '#94a3b8'; ctx.strokeRect(fx, y, colW, 24); ctx.fillStyle = '#0f172a'; ctx.fillText(String(v), fx + colW / 2, y + 12); fx += colW; });
-        totalAll += grandRowTot[rnF]; ctx.fillStyle = '#cbd5e1'; ctx.fillRect(fx, y, totalW, 24); ctx.strokeStyle = '#475569'; ctx.strokeRect(fx, y, totalW, 24); ctx.fillStyle = '#0f172a'; ctx.fillText(String(grandRowTot[rnF]), fx + totalW / 2, y + 12); y += 24;
-      }
-      ctx.fillStyle = '#0f172a'; ctx.fillRect(x, y, tableW, 24); ctx.fillStyle = '#ffffff'; ctx.font = 'bold 12px system-ui, Arial, sans-serif'; ctx.fillText('TOTAL GENERAL: ' + totalAll + ' VEHÍCULOS', x + tableW / 2, y + 12);
-      canvas.toBlob(function (blob) { if (!blob) return; var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'E02_Supervisor_v4_' + range.dateStr + '.png'; a.click(); recordExportHistory('PNG E02', range, totalAll, scoped.length); }, 'image/png');
+      var vp = (typeof getViewedProject === 'function') ? getViewedProject() : null;
+      var res = renderUnifiedE02Png({
+        cols: cols,
+        hourRows: hourRows,
+        rowLabels: firstRl || { r1: 'S', r2: 'E', r3: 'S Alt', r4: 'E Alt' },
+        projectLabel: (vp && vp.name) ? vp.name : 'Conteo Vehicular',
+        operatorLabel: opName,
+        stationLabel: Object.keys(stationSet).join(', ') || 'Sin estación',
+        dateLabel: range.dateStr || '',
+        typeLabel: scoped.length + ' bloque(s)',
+        closedLabel: new Date().toLocaleDateString('es-PE'),
+        scopeTitle: 'CONSOLIDADO OFICIAL E02: ' + String(range.label || '').toUpperCase()
+      });
+      res.canvas.toBlob(function (blob) {
+        if (!blob) return;
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'E02_Supervisor_' + range.dateStr + '.png';
+        a.click();
+        recordExportHistory('PNG E02', range, res.grandTotal, scoped.length);
+      }, 'image/png');
     }
 
     function exportCsv() {
@@ -2491,7 +2989,7 @@
       });
       var csv = '\uFEFF' + rows.map(function (r) { return r.map(function (c) { return '"' + String(c == null ? '' : c).replace(/"/g, '""') + '"'; }).join(','); }).join('\r\n');
       var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'Bloques_Supervisor_v4_' + todayLocalIso() + '.csv'; a.click(); recordExportHistory('CSV', getActiveRange(), filtered.reduce(function(s,r){return s+Number(r.totalVehiculos||0);},0), filtered.length);
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'Bloques_Supervisor_' + todayLocalIso() + '.csv'; a.click(); recordExportHistory('CSV', getActiveRange(), filtered.reduce(function(s,r){return s+Number(r.totalVehiculos||0);},0), filtered.length);
     }
 
     function subscribeReportsForRange() {
