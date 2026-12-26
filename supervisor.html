@@ -2263,8 +2263,8 @@
           '<fill><patternFill patternType="solid"><fgColor rgb="FFF8FAFC"/><bgColor indexed="64"/></patternFill></fill>',
           '<fill><patternFill patternType="solid"><fgColor rgb="FFE0F2FE"/><bgColor indexed="64"/></patternFill></fill>',
           '<fill><patternFill patternType="solid"><fgColor rgb="FFFEF3C7"/><bgColor indexed="64"/></patternFill></fill>',
-          '<fill><patternFill patternType="solid"><fgColor rgb="FFF3E8FF"/><bgColor indexed="64"/></patternFill></fill>',
-          '<fill><patternFill patternType="solid"><fgColor rgb="FFFAE8FF"/><bgColor indexed="64"/></patternFill></fill>',
+          '<fill><patternFill patternType="solid"><fgColor rgb="FFE9D5FF"/><bgColor indexed="64"/></patternFill></fill>',
+          '<fill><patternFill patternType="solid"><fgColor rgb="FFE2E8F0"/><bgColor indexed="64"/></patternFill></fill>',
           '<fill><patternFill patternType="solid"><fgColor rgb="FFCBD5E1"/><bgColor indexed="64"/></patternFill></fill>'
         ];
         fillsArr.forEach(function (argb) {
@@ -2391,7 +2391,7 @@
       var hourRows = opts.hourRows || [];
       var rl = opts.rowLabels || { r1: 'S', r2: 'E', r3: 'S Alt', r4: 'E Alt' };
       var rowNames = { 1: rl.r1 || 'S', 2: rl.r2 || 'E', 3: rl.r3 || 'S Alt', 4: rl.r4 || 'E Alt' };
-      var rowBgs = { 1: '#e0f2fe', 2: '#fef3c7', 3: '#f3e8ff', 4: '#fae8ff' };
+      var rowBgs = { 1: '#e0f2fe', 2: '#fef3c7', 3: '#e9d5ff', 4: '#e2e8f0' };
 
       var padX = 28, padY = 24;
       var horaW = 108, qW = 34, sentW = 62, totW = 68;
@@ -2579,7 +2579,16 @@
             var v = Math.max(0, Number(vals[ci] || 0));
             rSum += v;
             totByRow[rn - 1][ci] += v;
-            ctx.fillStyle = v > 0 ? col.cell : '#ffffff';
+            var supColTintMap = {
+              'AUTOS / PICK UP': '#eef6ff',
+              'RURAL / MICRO':   '#ecfdf5',
+              'BUSES':           '#fefce8',
+              'CAMIONES':        '#faf5ff',
+              'SEMITRÁILER':     '#fef2f2',
+              'TRÁILER':         '#ecfeff',
+              'MOTOS / LIG.':    '#f8fafc'
+            };
+            ctx.fillStyle = v > 0 ? col.cell : (supColTintMap[col.grp] || '#ffffff');
             ctx.fillRect(rx, ry, vehW, rowH);
             ctx.strokeStyle = '#cbd5e1';
             ctx.lineWidth = 0.7;
@@ -2608,14 +2617,39 @@
         y += blockH;
       });
 
+      // Overlay nítido: divisores verticales de grupo (1.6px) + horizontales de hora en negrita (3.2px)
+      var gridTopY = tY + headTotalH;
+      var gridDataBottomY = y;
+      var gridFullBottomY = y + rowH * 5;
+
+      ctx.save();
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1.6;
+      var vx = padX + horaW + qW + sentW;
+      ctx.beginPath(); ctx.moveTo(vx, tY); ctx.lineTo(vx, gridFullBottomY); ctx.stroke();
+      famSpans.forEach(function (sp) {
+        vx += sp.count * vehW;
+        ctx.beginPath(); ctx.moveTo(vx, tY); ctx.lineTo(vx, gridFullBottomY); ctx.stroke();
+      });
+      ctx.restore();
+
+      ctx.save();
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 3.2;
+      for (var hi = 0; hi <= hourRows.length; hi++) {
+        var hy = gridTopY + hi * (rowH * 4);
+        ctx.beginPath(); ctx.moveTo(padX, hy); ctx.lineTo(padX + tableW, hy); ctx.stroke();
+      }
+      ctx.restore();
+
       // 5 filas resumen (TOTAL 1..4 + TOTAL GENERAL)
       var totAllCols = cols.map(function (_, ci) { return totByRow[0][ci] + totByRow[1][ci] + totByRow[2][ci] + totByRow[3][ci]; });
       var grandTotal = grandByRow[0] + grandByRow[1] + grandByRow[2] + grandByRow[3];
       var summaryDefs = [
         { lbl: 'TOTAL 1', num: '1', sent: rowNames[1], bg: '#e0f2fe', vals: totByRow[0], grand: grandByRow[0] },
         { lbl: 'TOTAL 2', num: '2', sent: rowNames[2], bg: '#fef3c7', vals: totByRow[1], grand: grandByRow[1] },
-        { lbl: 'TOTAL 3', num: '3', sent: rowNames[3], bg: '#f3e8ff', vals: totByRow[2], grand: grandByRow[2] },
-        { lbl: 'TOTAL 4', num: '4', sent: rowNames[4], bg: '#fae8ff', vals: totByRow[3], grand: grandByRow[3] },
+        { lbl: 'TOTAL 3', num: '3', sent: rowNames[3], bg: '#e9d5ff', vals: totByRow[2], grand: grandByRow[2] },
+        { lbl: 'TOTAL 4', num: '4', sent: rowNames[4], bg: '#e2e8f0', vals: totByRow[3], grand: grandByRow[3] },
         { lbl: 'TOTAL GENERAL', num: '1-4', sent: 'TODOS', bg: '#cbd5e1', vals: totAllCols, grand: grandTotal }
       ];
       summaryDefs.forEach(function (sd) {
@@ -2656,6 +2690,20 @@
         ctx.fillText(String(sd.grand), cx + totW / 2, y + rowH / 2);
         y += rowH;
       });
+
+      ctx.save();
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1.6;
+      var vx2 = padX + horaW + qW + sentW;
+      ctx.beginPath(); ctx.moveTo(vx2, gridDataBottomY); ctx.lineTo(vx2, gridFullBottomY); ctx.stroke();
+      famSpans.forEach(function (sp) {
+        vx2 += sp.count * vehW;
+        ctx.beginPath(); ctx.moveTo(vx2, gridDataBottomY); ctx.lineTo(vx2, gridFullBottomY); ctx.stroke();
+      });
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 3.2;
+      ctx.beginPath(); ctx.moveTo(padX, gridDataBottomY); ctx.lineTo(padX + tableW, gridDataBottomY); ctx.stroke();
+      ctx.restore();
 
       ctx.fillStyle = '#475569';
       ctx.textAlign = 'left';

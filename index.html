@@ -1803,7 +1803,7 @@
         'AutosPickup':  { label: 'AUTOS / PICK UP',  accent: '#60a5fa', bg: 'rgba(30, 58, 138, 0.30)',   border: 'rgba(96, 165, 250, 0.55)',  cardBg: '#1e3a8a', borderStrong: '#60a5fa', sheetFill: 'FF93C5FD', sheetHex: 'FFDBEAFE' },
         'RuralMicro':   { label: 'RURAL / MICRO',    accent: '#34d399', bg: 'rgba(6, 95, 70, 0.30)',     border: 'rgba(52, 211, 153, 0.55)',  cardBg: '#065f46', borderStrong: '#34d399', sheetFill: 'FF6EE7B7', sheetHex: 'FFD1FAE5' },
         'Bus':          { label: 'BUSES',            accent: '#facc15', bg: 'rgba(113, 63, 18, 0.30)',   border: 'rgba(250, 204, 21, 0.55)',  cardBg: '#713f12', borderStrong: '#facc15', sheetFill: 'FFFDE047', sheetHex: 'FFFEF08A' },
-        'Camión':       { label: 'CAMIONES',         accent: '#c084fc', bg: 'rgba(88, 28, 135, 0.30)',   border: 'rgba(192, 132, 252, 0.55)', cardBg: '#581c87', borderStrong: '#c084fc', sheetFill: 'FFD8B4FE', sheetHex: 'FFF3E8FF' },
+        'Camión':       { label: 'CAMIONES',         accent: '#c084fc', bg: 'rgba(88, 28, 135, 0.30)',   border: 'rgba(192, 132, 252, 0.55)', cardBg: '#581c87', borderStrong: '#c084fc', sheetFill: 'FFD8B4FE', sheetHex: 'FFE9D5FF' },
         'Semi Trayler': { label: 'SEMITRÁILER',      accent: '#f87171', bg: 'rgba(153, 27, 27, 0.30)',   border: 'rgba(248, 113, 113, 0.55)', cardBg: '#991b1b', borderStrong: '#f87171', sheetFill: 'FFFCA5A5', sheetHex: 'FFFECACA' },
         'Trayler':      { label: 'TRÁILER',          accent: '#22d3ee', bg: 'rgba(21, 94, 117, 0.30)',   border: 'rgba(34, 211, 238, 0.55)',  cardBg: '#155e75', borderStrong: '#22d3ee', sheetFill: 'FF67E8F9', sheetHex: 'FFCFFAFE' },
         'Motos':        { label: 'MOTOS / LIG.',     accent: '#cbd5e1', bg: 'rgba(51, 65, 85, 0.30)',    border: 'rgba(203, 213, 225, 0.50)', cardBg: '#334155', borderStrong: '#cbd5e1', sheetFill: 'FFCBD5E1', sheetHex: 'FFE2E8F0' }
@@ -3485,8 +3485,8 @@
         var rowDefs = [
           { num: 1, key: 's',  label: rl.r1, bgHex: 'FFE0F2FE' },
           { num: 2, key: 'b',  label: rl.r2, bgHex: 'FFFEF3C7' },
-          { num: 3, key: 'sa', label: rl.r3, bgHex: 'FFF3E8FF' },
-          { num: 4, key: 'ba', label: rl.r4, bgHex: 'FFFAE8FF' }
+          { num: 3, key: 'sa', label: rl.r3, bgHex: 'FFE9D5FF' },
+          { num: 4, key: 'ba', label: rl.r4, bgHex: 'FFE2E8F0' }
         ];
         var totByRow = [
           cols.map(function () { return 0; }),
@@ -4031,8 +4031,8 @@
         var rowDefs = [
           { num: '1', key: 's',  label: rl.r1, bg: '#e0f2fe' },
           { num: '2', key: 'b',  label: rl.r2, bg: '#fef3c7' },
-          { num: '3', key: 'sa', label: rl.r3, bg: '#f3e8ff' },
-          { num: '4', key: 'ba', label: rl.r4, bg: '#fae8ff' }
+          { num: '3', key: 'sa', label: rl.r3, bg: '#e9d5ff' },
+          { num: '4', key: 'ba', label: rl.r4, bg: '#e2e8f0' }
         ];
         var totByRow = [
           cols.map(function () { return 0; }),
@@ -4090,7 +4090,16 @@
               rowSum += val;
               totByRow[rIdx][ci] += val;
 
-              ctx.fillStyle = baseBg;
+              var colTintMap = {
+                'AutosPickup':  '#eef6ff',
+                'RuralMicro':   '#ecfdf5',
+                'Bus':          '#fefce8',
+                'Camión':       '#faf5ff',
+                'Semi Trayler': '#fef2f2',
+                'Trayler':      '#ecfeff',
+                'Motos':        '#f8fafc'
+              };
+              ctx.fillStyle = (col.style && colTintMap[col.style.fam]) ? colTintMap[col.style.fam] : '#ffffff';
               ctx.fillRect(cx, rY, vehW, rowH);
               ctx.strokeStyle = '#94a3b8';
               ctx.lineWidth = 0.65;
@@ -4101,7 +4110,7 @@
                 ctx.font = 'bold 11px Arial, sans-serif';
                 ctx.fillText(String(val), cx + vehW / 2, rY + rowH / 2);
               } else {
-                ctx.fillStyle = '#cbd5e1';
+                ctx.fillStyle = '#b4c0ce';
                 ctx.font = '9.5px Arial, sans-serif';
                 ctx.fillText('0', cx + vehW / 2, rY + rowH / 2);
               }
@@ -4130,6 +4139,31 @@
           y += hourBlockH;
         });
 
+        // ===== Overlay nítido: divisores verticales de grupo (1.6px) + horizontales de hora en negrita (3.2px) =====
+        var gridTopY = tY + headTotalH;
+        var gridDataBottomY = y;
+        var gridFullBottomY = y + rowH * 5;
+
+        ctx.save();
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 1.6;
+        var vx = padX + horaW + qW + sentW;
+        ctx.beginPath(); ctx.moveTo(vx, tY); ctx.lineTo(vx, gridFullBottomY); ctx.stroke();
+        famSpans.forEach(function (sp) {
+          vx += sp.count * vehW;
+          ctx.beginPath(); ctx.moveTo(vx, tY); ctx.lineTo(vx, gridFullBottomY); ctx.stroke();
+        });
+        ctx.restore();
+
+        ctx.save();
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 3.2;
+        for (var hi = 0; hi <= rowSlots.length; hi++) {
+          var hy = gridTopY + hi * (rowH * 4);
+          ctx.beginPath(); ctx.moveTo(padX, hy); ctx.lineTo(padX + tableW, hy); ctx.stroke();
+        }
+        ctx.restore();
+
         // ===== Totales: 1, 2, 3, 4 y TOTAL GENERAL =====
         var allTotCols = cols.map(function (c, ci) {
           return totByRow[0][ci] + totByRow[1][ci] + totByRow[2][ci] + totByRow[3][ci];
@@ -4139,8 +4173,8 @@
         var sumDefs = [
           { lbl: 'TOTAL 1', num: '1', sent: rl.r1, arr: totByRow[0], grand: grandByRow[0], bg: '#e0f2fe' },
           { lbl: 'TOTAL 2', num: '2', sent: rl.r2, arr: totByRow[1], grand: grandByRow[1], bg: '#fef3c7' },
-          { lbl: 'TOTAL 3', num: '3', sent: rl.r3, arr: totByRow[2], grand: grandByRow[2], bg: '#f3e8ff' },
-          { lbl: 'TOTAL 4', num: '4', sent: rl.r4, arr: totByRow[3], grand: grandByRow[3], bg: '#fae8ff' },
+          { lbl: 'TOTAL 3', num: '3', sent: rl.r3, arr: totByRow[2], grand: grandByRow[2], bg: '#e9d5ff' },
+          { lbl: 'TOTAL 4', num: '4', sent: rl.r4, arr: totByRow[3], grand: grandByRow[3], bg: '#e2e8f0' },
           { lbl: 'TOTAL GENERAL', num: '1-4', sent: 'TODOS', arr: allTotCols, grand: allGrand, bg: '#e2e8f0' }
         ];
         sumDefs.forEach(function (sd) {
@@ -4184,6 +4218,20 @@
           ctx.fillText(String(sd.grand), cx + totW / 2, y + rowH / 2);
           y += rowH;
         });
+
+        ctx.save();
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 1.6;
+        var vx2 = padX + horaW + qW + sentW;
+        ctx.beginPath(); ctx.moveTo(vx2, gridDataBottomY); ctx.lineTo(vx2, gridFullBottomY); ctx.stroke();
+        famSpans.forEach(function (sp) {
+          vx2 += sp.count * vehW;
+          ctx.beginPath(); ctx.moveTo(vx2, gridDataBottomY); ctx.lineTo(vx2, gridFullBottomY); ctx.stroke();
+        });
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 3.2;
+        ctx.beginPath(); ctx.moveTo(padX, gridDataBottomY); ctx.lineTo(padX + tableW, gridDataBottomY); ctx.stroke();
+        ctx.restore();
 
         ctx.fillStyle = '#475569';
         ctx.textAlign = 'left';
