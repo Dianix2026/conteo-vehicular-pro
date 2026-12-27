@@ -953,7 +953,30 @@
       .v44-wiz-grid2 { grid-template-columns: 1fr; }
     }
     
- </style>
+ 
+    .sup-pwd-modal {
+      position: fixed; inset: 0; z-index: 9500;
+      background: rgba(2, 6, 23, .78); backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .sup-pwd-modal.open { display: flex; }
+    .sup-pwd-card {
+      width: 100%; max-width: 390px; background: #0f172a;
+      border: 1px solid #334155; border-radius: 14px; padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, .55); color: #f8fafc;
+    }
+    .sup-pwd-card h3 { margin: 0 0 4px; font-size: 16px; font-weight: 800; }
+    .sup-pwd-card p { margin: 0 0 14px; font-size: 12px; color: #94a3b8; }
+    .sup-pwd-field { margin-bottom: 10px; }
+    .sup-pwd-field label { display: block; font-size: 11.5px; font-weight: 700; color: #cbd5e1; margin-bottom: 4px; }
+    .sup-pwd-field input {
+      width: 100%; box-sizing: border-box; background: #020617; color: #f8fafc;
+      border: 1px solid #334155; border-radius: 9px; padding: 9px 11px; font-size: 13.5px;
+    }
+    .sup-pwd-field input:focus { outline: none; border-color: #38bdf8; }
+    .sup-pwd-msg { font-size: 12px; min-height: 18px; margin: 6px 0 10px; font-weight: 600; }
+    .sup-pwd-actions { display: flex; gap: 8px; justify-content: flex-end; }
+  </style>
 </head>
 <body>
 
@@ -986,7 +1009,10 @@
  <small id="liveStatus">Esperando autenticación…</small>
  </div>
  </div>
+ <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+ <button type="button" class="btn btn-sm" id="btnSupChangePwd" title="Cambiar contraseña" style="background:#1e293b;border:1px solid #334155;color:#e2e8f0;">🔑 Clave</button>
  <button type="button" class="btn btn-danger btn-sm" id="btnSupLogout">Salir</button>
+ </div>
  </header>
 
  <!--  Nivel 0: Selector Global de Proyecto (por encima de las 3 pestañas) -->
@@ -1377,6 +1403,33 @@
       
  </section>
  </main>
+
+ <!-- Modal: Cambiar contraseña del Supervisor -->
+ <div class="sup-pwd-modal" id="supChangePwdModal" role="dialog" aria-modal="true" aria-labelledby="supPwdTitle">
+   <div class="sup-pwd-card">
+     <h3 id="supPwdTitle">🔑 Cambiar contraseña</h3>
+     <p>Actualiza la contraseña de tu cuenta de supervisor sin salir de la aplicación.</p>
+     <form id="supChangePwdForm" autocomplete="off">
+       <div class="sup-pwd-field">
+         <label for="supPwdCurrent">Contraseña actual</label>
+         <input type="password" id="supPwdCurrent" required autocomplete="current-password" placeholder="Ingresa tu contraseña actual" />
+       </div>
+       <div class="sup-pwd-field">
+         <label for="supPwdNew">Nueva contraseña (mín. 6 caracteres)</label>
+         <input type="password" id="supPwdNew" required minlength="6" autocomplete="new-password" placeholder="Nueva contraseña" />
+       </div>
+       <div class="sup-pwd-field">
+         <label for="supPwdConfirm">Confirmar nueva contraseña</label>
+         <input type="password" id="supPwdConfirm" required minlength="6" autocomplete="new-password" placeholder="Repite la nueva contraseña" />
+       </div>
+       <div class="sup-pwd-msg" id="supPwdMsg"></div>
+       <div class="sup-pwd-actions">
+         <button type="button" class="btn btn-sm" id="btnSupPwdCancel" style="background:#1e293b;border:1px solid #334155;color:#cbd5e1;">Cancelar</button>
+         <button type="submit" class="btn btn-primary btn-sm" id="btnSupPwdSave">Guardar contraseña</button>
+       </div>
+     </form>
+   </div>
+ </div>
 
  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -6801,6 +6854,92 @@ initProjects();
       loadViewedProjectIntoUI(v44ViewedProjectId, true);
     })();
 
+  
+    // ======== Cambio de contraseña del Supervisor dentro de la app ========
+    (function initSupChangePassword() {
+      var openBtn = document.getElementById('btnSupChangePwd');
+      var modal = document.getElementById('supChangePwdModal');
+      var form = document.getElementById('supChangePwdForm');
+      var cancelBtn = document.getElementById('btnSupPwdCancel');
+      var saveBtn = document.getElementById('btnSupPwdSave');
+      var curInp = document.getElementById('supPwdCurrent');
+      var newInp = document.getElementById('supPwdNew');
+      var cfmInp = document.getElementById('supPwdConfirm');
+      var msgEl = document.getElementById('supPwdMsg');
+      if (!openBtn || !modal || !form) return;
+
+      function setMsg(text, isOk) {
+        if (!msgEl) return;
+        msgEl.textContent = text || '';
+        msgEl.style.color = isOk ? '#6ee7b7' : '#fca5a5';
+      }
+      function openModal() {
+        form.reset();
+        setMsg('', false);
+        if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'Guardar contraseña'; }
+        modal.classList.add('open');
+        setTimeout(function () { if (curInp) curInp.focus(); }, 40);
+      }
+      function closeModal() {
+        modal.classList.remove('open');
+        form.reset();
+        setMsg('', false);
+      }
+
+      openBtn.addEventListener('click', openModal);
+      if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
+      modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
+      });
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var curPwd = curInp ? curInp.value : '';
+        var newPwd = newInp ? newInp.value : '';
+        var cfmPwd = cfmInp ? cfmInp.value : '';
+        if (!curPwd) { setMsg('Ingresa tu contraseña actual.', false); return; }
+        if (newPwd.length < 6) { setMsg('La nueva contraseña debe tener al menos 6 caracteres.', false); return; }
+        if (newPwd !== cfmPwd) { setMsg('La confirmación no coincide con la nueva contraseña.', false); return; }
+        if (newPwd === curPwd) { setMsg('La nueva contraseña debe ser diferente a la actual.', false); return; }
+        if (IS_PREVIEW_MODE || !auth || !auth.currentUser) {
+          setMsg('Debes tener una sesión activa para cambiar tu contraseña.', false);
+          return;
+        }
+        var user = auth.currentUser;
+        if (!user.email || typeof firebase === 'undefined' || !firebase.auth || !firebase.auth.EmailAuthProvider) {
+          setMsg('No se pudo verificar el proveedor de autenticación.', false);
+          return;
+        }
+        if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = 'Actualizando…'; }
+        setMsg('', false);
+        var cred = firebase.auth.EmailAuthProvider.credential(user.email, curPwd);
+        user.reauthenticateWithCredential(cred)
+          .then(function () { return user.updatePassword(newPwd); })
+          .then(function () {
+            setMsg('✓ Contraseña actualizada correctamente.', true);
+            if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'Guardar contraseña'; }
+            setTimeout(closeModal, 1400);
+          })
+          .catch(function (err) {
+            var code = (err && err.code) ? String(err.code) : '';
+            var txt = 'No se pudo actualizar la contraseña.';
+            if (code === 'auth/wrong-password' || code === 'auth/invalid-credential' || code === 'auth/invalid-login-credentials') {
+              txt = 'La contraseña actual es incorrecta.';
+            } else if (code === 'auth/weak-password') {
+              txt = 'La nueva contraseña es muy débil (usa al menos 6 caracteres).';
+            } else if (code === 'auth/too-many-requests') {
+              txt = 'Demasiados intentos fallidos. Espera unos minutos e inténtalo de nuevo.';
+            } else if (code === 'auth/requires-recent-login') {
+              txt = 'Por seguridad, vuelve a iniciar sesión e inténtalo de nuevo.';
+            } else if (code === 'auth/network-request-failed') {
+              txt = 'Sin conexión a internet. Verifica tu red e inténtalo de nuevo.';
+            }
+            setMsg(txt, false);
+            if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'Guardar contraseña'; }
+          });
+      });
+    })();
   })();
  </script>
 </body>
