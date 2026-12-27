@@ -3176,6 +3176,9 @@
         snap.forEach(function (doc) { sessions.push(doc.data()); });
         render();
       }, function () {});
+      if (typeof window.__v44StartProjectsListener === 'function') {
+        window.__v44StartProjectsListener();
+      }
       subscribeReportsForRange();
     }
 
@@ -3725,7 +3728,13 @@
         try { localStorage.setItem('conteo_sup_v4_shift_start_hour', String(h)); } catch (e) {}
         var filterSel = document.getElementById('filterShiftStart');
         if (filterSel) filterSel.value = String(h);
-        if (typeof db !== 'undefined' && db) {
+        if (typeof window.getViewedProject === 'function') {
+          var _vpSave = window.getViewedProject();
+          if (_vpSave) _vpSave.shiftStartHour = h;
+        }
+        if (typeof window.__v44PersistProjectsCloudSafe === 'function') {
+          window.__v44PersistProjectsCloudSafe();
+        } else if (typeof db !== 'undefined' && db) {
           db.collection('config').doc('shift').set({
             shiftStartHour: h,
             titularDayUid: shiftAssign.titularDayUid,
@@ -4041,12 +4050,20 @@
         if (fmt === 'PNG' && uid === 'all') return;
 
         function finishWithReports(arr) {
-          var scoped = arr.filter(function (r) {
+          var esSel = document.getElementById('exportStationSelect');
+          var stValExp = esSel ? (esSel.value || 'all') : 'all';
+          var scoped = (arr || []).filter(function (r) {
             var ms = r.blockStartMs || 0;
             var inWin = (ms >= bounds.startMs && ms < bounds.endMs);
             var inOp = (uid === 'all' || (r.operatorUid || r.uid) === uid);
-            return inWin && inOp;
+            var inProj = (typeof window.reportMatchesViewedProject === 'function') ? window.reportMatchesViewedProject(r) : true;
+            var inSt = (stValExp === 'all' || typeof window.getReportStationId !== 'function' || window.getReportStationId(r) === stValExp);
+            return inWin && inOp && inProj && inSt;
           });
+          if (!scoped.length) {
+            if (stEl) stEl.textContent = 'Sin bloques registrados para ' + bounds.label + ' en el proyecto/punto actual.';
+            return;
+          }
           if (stEl) stEl.textContent = '✓ ' + scoped.length + ' bloque(s) encontrados para ' + bounds.label + '. Generando ' + fmt + '...';
           // Temporarily align state so official PNG/XLSX exporters produce exact E02 output
           var prevDate = document.getElementById('filterDate') ? document.getElementById('filterDate').value : '';
@@ -4055,8 +4072,8 @@
           var prevReports = blockReports;
           if (document.getElementById('filterDate')) document.getElementById('filterDate').value = dStr;
           periodMode = mode;
-          selectedUid = uid;
-          blockReports = scoped.length ? scoped : prevReports;
+          selectedUid = (uid === 'all') ? '' : uid;
+          blockReports = scoped;
           try {
             if (fmt === 'PNG') {
               document.getElementById('btnExportPng').disabled = false;
@@ -4215,27 +4232,65 @@
         }
       }
 
-      // Asegurar que los botones de Bloque 1 exporten el ÚLTIMO TURNO CERRADO (no el turno abierto de Supervisión)
+      // Asegurar que los botones de Bloque 1 exporten el ÚLTIMO TURNO CERRADO desde Firestore (con filtro de proyecto y punto)
       function exportLastClosedStrict(fmt) {
         var lastClosed = getLastClosedShiftStrict();
         if (!lastClosed) return;
         var sel = document.getElementById('exportOpSelect');
         var uid = sel ? sel.value : 'all';
         if (fmt === 'PNG' && uid === 'all') return;
-        var prevDate = document.getElementById('filterDate') ? document.getElementById('filterDate').value : '';
-        var prevPeriod = periodMode;
-        var prevUid = selectedUid;
-        if (document.getElementById('filterDate')) document.getElementById('filterDate').value = lastClosed.dateStr;
-        periodMode = lastClosed.mode;
-        selectedUid = uid;
-        try {
-          if (fmt === 'PNG') exportOfficialPng();
-          else exportShiftXlsx();
-        } finally {
-          if (document.getElementById('filterDate')) document.getElementById('filterDate').value = prevDate;
-          periodMode = prevPeriod;
-          selectedUid = prevUid;
-          render();
+        var esSel = document.getElementById('exportStationSelect');
+        var stValExp = esSel ? (esSel.value || 'all') : 'all';
+        var sumBox = document.getElementById('exportScopeSummary');
+
+        function runExportWithArr(arr) {
+          var scoped = (arr || []).filter(function (r) {
+            var ms = r.blockStartMs || 0;
+            var inWin = (ms >= lastClosed.startMs && ms < lastClosed.endMs);
+            var inOp = (uid === 'all' || (r.operatorUid || r.uid) === uid);
+            var inProj = (typeof window.reportMatchesViewedProject === 'function') ? window.reportMatchesViewedProject(r) : true;
+            var inSt = (stValExp === 'all' || typeof window.getReportStationId !== 'function' || window.getReportStationId(r) === stValExp);
+            return inWin && inOp && inProj && inSt;
+          });
+          if (!scoped.length) {
+            alert('No hay bloques registrados para el último turno cerrado (' + lastClosed.label + ') en el proyecto/punto actual.');
+            return;
+          }
+          var prevDate = document.getElementById('filterDate') ? document.getElementById('filterDate').value : '';
+          var prevPeriod = periodMode;
+          var prevUid = selectedUid;
+          var prevReports = blockReports;
+          if (document.getElementById('filterDate')) document.getElementById('filterDate').value = lastClosed.dateStr;
+          periodMode = lastClosed.mode;
+          selectedUid = (uid === 'all') ? '' : uid;
+          blockReports = scoped;
+          try {
+            if (fmt === 'PNG') exportOfficialPng();
+            else exportShiftXlsx();
+          } finally {
+            if (document.getElementById('filterDate')) document.getElementById('filterDate').value = prevDate;
+            periodMode = prevPeriod;
+            selectedUid = prevUid;
+            blockReports = prevReports;
+            render();
+          }
+        }
+
+        if (!IS_PREVIEW_MODE && typeof db !== 'undefined' && db) {
+          db.collection('block_reports')
+            .where('blockStartMs', '>=', lastClosed.startMs)
+            .where('blockStartMs', '<', lastClosed.endMs)
+            .get()
+            .then(function (snap) {
+              var arr = [];
+              snap.forEach(function (doc) { arr.push(Object.assign({ id: doc.id }, doc.data() || {})); });
+              runExportWithArr(arr);
+            })
+            .catch(function (err) {
+              if (sumBox) sumBox.innerHTML += '<div style="color:#fca5a5;margin-top:4px;">Error leyendo turno cerrado: ' + esc(err && err.message ? err.message : 'revisa conexión') + '</div>';
+            });
+        } else {
+          runExportWithArr(blockReports || []);
         }
       }
 
@@ -5642,6 +5697,8 @@ initProjects();
         return false;
       }
 
+      window.reportMatchesViewedProject = reportMatchesViewedProject;
+
       // Filtrado global por Proyecto Nivel 0 en Supervision
       var _origGetFilteredV44 = getFilteredReports;
       getFilteredReports = function () {
@@ -5658,7 +5715,8 @@ initProjects();
         };
       }
 
-      // Resumen de Exportar Ultimo Turno Cerrado sincronizado al 100% con Nivel 0 + Punto + Operario
+      // Resumen de Exportar Ultimo Turno Cerrado sincronizado al 100% con Nivel 0 + Punto + Operario (con lectura real en nube)
+      var _lastClosedCache = { key: '', fetchedAt: 0, loading: false, items: null };
       function refreshExportSummaryV44() {
         var listClosed = (typeof getRecentClosedShifts === 'function') ? getRecentClosedShifts(1) : [];
         var lastClosed = (listClosed && listClosed.length) ? listClosed[0] : null;
@@ -5670,7 +5728,24 @@ initProjects();
         var uid = opSel ? (opSel.value || 'all') : 'all';
         var isAll = (uid === 'all');
         var opLabel = isAll ? 'Todos los operarios (solo Excel)' : getOperatorName(uid);
-        var scoped = (blockReports || []).filter(function (r) {
+        var cKey = lastClosed.startMs + '_' + lastClosed.endMs;
+        var nowTs = Date.now();
+        if (!isPrevV44 && typeof db !== 'undefined' && db && (_lastClosedCache.key !== cKey || (nowTs - _lastClosedCache.fetchedAt) > 60000) && !_lastClosedCache.loading) {
+          _lastClosedCache.loading = true;
+          db.collection('block_reports')
+            .where('blockStartMs', '>=', lastClosed.startMs)
+            .where('blockStartMs', '<', lastClosed.endMs)
+            .get()
+            .then(function (snap) {
+              var arr = [];
+              snap.forEach(function (doc) { arr.push(doc.data()); });
+              _lastClosedCache = { key: cKey, fetchedAt: Date.now(), loading: false, items: arr };
+              refreshExportSummaryV44();
+            })
+            .catch(function () { _lastClosedCache.loading = false; });
+        }
+        var sourceArr = (_lastClosedCache.key === cKey && Array.isArray(_lastClosedCache.items)) ? _lastClosedCache.items : (blockReports || []);
+        var scoped = sourceArr.filter(function (r) {
           var ms = r.blockStartMs || 0;
           if (!(ms >= lastClosed.startMs && ms < lastClosed.endMs)) return false;
           if (!isAll && (r.operatorUid || r.uid) !== uid) return false;
@@ -6316,9 +6391,13 @@ initProjects();
         });
       });
 
-      // Escuchar proyectos desde Firestore en vivo (modo produccion, incluyendo lista vacia [])
-      if (!isPrevV44 && db) {
-        db.collection('config').doc('shift').onSnapshot(function (snap) {
+      // Escuchar proyectos desde Firestore en vivo solo tras autenticación del supervisor
+      var unsubV44Shift = null;
+      function startV44ProjectsListener() {
+        if (isPrevV44 || !db) return;
+        if (typeof auth !== 'undefined' && auth && !auth.currentUser) return;
+        if (unsubV44Shift) { try { unsubV44Shift(); } catch (e) {} unsubV44Shift = null; }
+        unsubV44Shift = db.collection('config').doc('shift').onSnapshot(function (snap) {
           if (snap.exists && snap.data()) {
             var d = snap.data();
             if (Array.isArray(d.projects)) {
@@ -6348,6 +6427,10 @@ initProjects();
             }
           }
         }, function () {});
+      }
+      window.__v44StartProjectsListener = startV44ProjectsListener;
+      if (typeof auth !== 'undefined' && auth && auth.currentUser) {
+        startV44ProjectsListener();
       }
 
       // ======== Mini-Mapa Limpio Estilo Google Maps (Esri World Street Map gratis, sin API key + Satelite opcional) ========

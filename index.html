@@ -4676,11 +4676,12 @@
       var telemetry = buildTelemetry(blk, cutoff, isEmg);
       var activeSt = (window.__ConteoMultiPoint && window.__ConteoMultiPoint.getActiveStation) ? window.__ConteoMultiPoint.getActiveStation() : null;
       var stId = activeSt ? activeSt.id : 'P1';
-      var stName = activeSt ? activeSt.name : (ctx.estacion || 'Estación Principal');
+      var stName = activeSt ? activeSt.name : (ctx.station || 'Estación Principal');
       var uidPrefix = (uid || 'op').slice(0, 10);
+      var stSuffix = stId ? ('_' + String(stId).replace(/[^A-Za-z0-9_-]/g, '')) : '';
       var reportId = isEmg
-        ? (uidPrefix + '_' + blk.blockKey + '_EMG_' + closedAtMs)
-        : (uidPrefix + '_' + blk.blockKey);
+        ? (uidPrefix + '_' + blk.blockKey + stSuffix + '_EMG_' + closedAtMs)
+        : (uidPrefix + '_' + blk.blockKey + stSuffix);
 
       return {
         reportId: reportId,
@@ -5836,7 +5837,7 @@
           handleOfficialStateTransition();
           syncAssignmentUI();
           if (typeof renderNoticeBanner === 'function') renderNoticeBanner();
-          if (window.__ConteoSync && typeof window.__ConteoSync.scheduleLiveHeartbeat === 'function') window.__ConteoSync.scheduleLiveHeartbeat();
+          if (window.ProSync && typeof window.ProSync.scheduleLiveHeartbeat === 'function') window.ProSync.scheduleLiveHeartbeat();
         }
       };
       if (!isPrev && window.__lastCloudShiftDoc) {
