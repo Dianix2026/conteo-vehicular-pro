@@ -5002,12 +5002,12 @@
           console.warn('ProSync report flush error:', err && err.code ? err.code : err);
           if (err && err.code === 'permission-denied' && auth && auth.currentUser && auth.currentUser.uid !== SUPERVISOR_UID) {
             db.collection('operators').doc(auth.currentUser.uid).get().then(function (snap) {
-              if (snap.exists && snap.data() && snap.data().active === false) {
+              if (!snap.exists || (snap.data() && snap.data().active === false)) {
                 currentProfile = null;
                 window.__ConteoCurrentProfile = null;
                 saveJson(K_PROFILE, null);
                 var errBox = document.getElementById('proLoginErr');
-                if (errBox) { errBox.textContent = 'Tu acceso fue retirado por el supervisor.'; errBox.style.display = 'block'; }
+                if (errBox) { errBox.textContent = 'Tu acceso fue desactivado por el supervisor.'; errBox.style.display = 'block'; }
                 auth.signOut().catch(function () {});
                 updateUI();
               } else {
@@ -5174,7 +5174,7 @@
               if (window.__ConteoMultiPoint && typeof window.__ConteoMultiPoint.refresh === 'function') window.__ConteoMultiPoint.refresh();
               var errBox = document.getElementById('proLoginErr');
               if (errBox) {
-                errBox.textContent = 'Tu acceso fue retirado por el supervisor.';
+                errBox.textContent = 'Tu acceso fue desactivado por el supervisor.';
                 errBox.style.display = 'block';
               }
               updateUI();
@@ -5220,6 +5220,12 @@
 
             if (user.uid !== SUPERVISOR_UID) {
               unsubOpDoc = db.collection('operators').doc(user.uid).onSnapshot(function (snap) {
+                if (!snap.exists) {
+                  if (!snap.metadata || !snap.metadata.fromCache) {
+                    handleRevoked();
+                  }
+                  return;
+                }
                 if (snap.exists) {
                   var d = snap.data() || {};
                   if (d.active === false) {
