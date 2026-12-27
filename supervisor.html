@@ -1279,6 +1279,17 @@
  </div>
  </form>
  <div id="mgmtMsg" class="mgmt-msg"></div>
+ <div id="newOpAccessCard" style="display:none;margin-top:10px;padding:12px;border-radius:11px;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.45);color:#ecfdf5;">
+ <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+ <strong style="font-size:12.5px;color:#6ee7b7;">📲 Accesos listos para enviar</strong>
+ <button type="button" id="btnCloseOpAccessCard" title="Cerrar" style="background:transparent;border:none;color:#94a3b8;font-size:15px;cursor:pointer;padding:2px 6px;">✕</button>
+ </div>
+ <div id="newOpAccessSummary" style="font-size:12px;line-height:1.5;color:#e2e8f0;margin-bottom:10px;word-break:break-word;"></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;">
+ <button type="button" class="btn btn-sm" id="btnWaNewOpAccess" style="flex:1;min-width:170px;justify-content:center;background:rgba(16,185,129,.22);border-color:rgba(16,185,129,.60);color:#a7f3d0;font-weight:800;">📲 Enviar por WhatsApp</button>
+ <button type="button" class="btn btn-sm" id="btnCopyNewOpAccess" style="justify-content:center;background:rgba(56,189,248,.16);border-color:rgba(56,189,248,.48);color:#bae6fd;font-weight:700;">📋 Copiar</button>
+ </div>
+ </div>
  </section>
 
  <section class="section-card sec-op-team">
@@ -3467,6 +3478,68 @@
         return;
       }
     });
+    var lastCreatedOpAccessText = '';
+    function showNewOpAccessCard(displayName, rawUser, pass) {
+      var card = document.getElementById('newOpAccessCard');
+      var sum = document.getElementById('newOpAccessSummary');
+      if (!card || !sum) return;
+      var baseUrl = '';
+      try {
+        baseUrl = window.location.origin && window.location.origin !== 'null'
+          ? (window.location.href.split('?')[0].split('#')[0].replace(/supervisor\.html$/i, ''))
+          : '';
+      } catch (eU) { baseUrl = ''; }
+      var lines = [
+        'Hola ' + displayName + ', aquí tienes tus accesos para la app de Conteo Vehicular:',
+        ''
+      ];
+      if (baseUrl) lines.push('🔗 Enlace: ' + baseUrl);
+      lines.push('👤 Usuario: ' + rawUser);
+      lines.push('🔑 Contraseña: ' + pass);
+      lines.push('');
+      lines.push('Guarda este mensaje como respaldo de tus credenciales.');
+      lastCreatedOpAccessText = lines.join('\n');
+      sum.innerHTML =
+        '<div><strong>Operador:</strong> ' + esc(displayName) + '</div>' +
+        '<div><strong>Usuario:</strong> <code>' + esc(rawUser) + '</code> · <strong>Clave:</strong> <code>' + esc(pass) + '</code></div>' +
+        (baseUrl ? '<div style="font-size:11px;color:#94a3b8;margin-top:2px;">Enlace incluido: ' + esc(baseUrl) + '</div>' : '');
+      card.style.display = 'block';
+    }
+    var btnWaAccess = document.getElementById('btnWaNewOpAccess');
+    if (btnWaAccess) btnWaAccess.addEventListener('click', function () {
+      if (!lastCreatedOpAccessText) return;
+      window.open('https://wa.me/?text=' + encodeURIComponent(lastCreatedOpAccessText), '_blank', 'noopener');
+    });
+    var btnCopyAccess = document.getElementById('btnCopyNewOpAccess');
+    if (btnCopyAccess) btnCopyAccess.addEventListener('click', function () {
+      if (!lastCreatedOpAccessText) return;
+      var done = function () {
+        btnCopyAccess.textContent = '✓ Copiado';
+        setTimeout(function () { btnCopyAccess.textContent = '📋 Copiar'; }, 1800);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(lastCreatedOpAccessText).then(done).catch(function () {
+          var ta = document.createElement('textarea');
+          ta.value = lastCreatedOpAccessText;
+          document.body.appendChild(ta); ta.select();
+          try { document.execCommand('copy'); } catch (eC) {}
+          document.body.removeChild(ta); done();
+        });
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = lastCreatedOpAccessText;
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); } catch (eC) {}
+        document.body.removeChild(ta); done();
+      }
+    });
+    var btnCloseAccess = document.getElementById('btnCloseOpAccessCard');
+    if (btnCloseAccess) btnCloseAccess.addEventListener('click', function () {
+      var card = document.getElementById('newOpAccessCard');
+      if (card) card.style.display = 'none';
+      lastCreatedOpAccessText = '';
+    });
+
     document.getElementById('createOpForm').addEventListener('submit', function (e) {
       e.preventDefault();
       var rawUser = document.getElementById('newOpUser').value.trim().toLowerCase().replace(/[^a-z0-9._-]/g, '');
@@ -3478,6 +3551,7 @@
       if (IS_PREVIEW_MODE) {
         operatorsDir['op_' + rawUser] = { username: rawUser, email: email, displayName: displayName, color: newOpSelectedColor, active: true };
         msgEl.textContent = 'Operador demo creado: ' + displayName; msgEl.className = 'mgmt-msg ok';
+        showNewOpAccessCard(displayName, rawUser, pass);
         document.getElementById('createOpForm').reset();
         newOpSelectedColor = getAutoNextColor(); renderCreateColorSwatches(); render(); return;
       }
@@ -3488,7 +3562,13 @@
           return db.collection('operators').doc(cred.user.uid).set({ username: rawUser, email: email, displayName: displayName, color: newOpSelectedColor, active: true, createdAt: firebase.firestore.FieldValue.serverTimestamp(), updatedAt: firebase.firestore.FieldValue.serverTimestamp() })
             .then(function () { return adminAuth.signOut().catch(function () {}); });
         })
-        .then(function () { btn.disabled = false; btn.textContent = '+ Crear operador'; msgEl.textContent = 'Operador creado: ' + rawUser + ' (' + displayName + ')'; msgEl.className = 'mgmt-msg ok'; document.getElementById('createOpForm').reset(); })
+        .then(function () {
+          btn.disabled = false; btn.textContent = '+ Crear operador';
+          msgEl.textContent = 'Operador creado: ' + rawUser + ' (' + displayName + ')';
+          msgEl.className = 'mgmt-msg ok';
+          showNewOpAccessCard(displayName, rawUser, pass);
+          document.getElementById('createOpForm').reset();
+        })
         .catch(function (err) { btn.disabled = false; btn.textContent = '+ Crear operador'; msgEl.textContent = 'Error: ' + (err && err.message ? err.message : 'No se pudo crear'); msgEl.className = 'mgmt-msg err'; });
     });
 
