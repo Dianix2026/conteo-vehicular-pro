@@ -4595,6 +4595,7 @@
       blk.minuteEpochMap = {};
       blk.totalDeshacer = 0;
       blk.totalToquesPositivos = 0;
+      blk.tapMinStack = [];
     }
 
     function stampActiveBlockContext(blk, force) {
@@ -5109,9 +5110,21 @@
           var minStartEpoch = new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours(), now.getMinutes(), 0, 0).getTime();
           activeBlock.minuteHits[minKey] = (activeBlock.minuteHits[minKey] || 0) + 1;
           activeBlock.minuteEpochMap[minKey] = minStartEpoch;
+          if (!Array.isArray(activeBlock.tapMinStack)) activeBlock.tapMinStack = [];
+          activeBlock.tapMinStack.push(minKey);
+          if (activeBlock.tapMinStack.length > 500) activeBlock.tapMinStack.shift();
           activeBlock.totalToquesPositivos = (activeBlock.totalToquesPositivos || 0) + 1;
         } else {
           activeBlock.totalDeshacer = (activeBlock.totalDeshacer || 0) + 1;
+          if (prev > 0) {
+            var undoMinKey = (Array.isArray(activeBlock.tapMinStack) && activeBlock.tapMinStack.length)
+              ? activeBlock.tapMinStack.pop()
+              : formatMinLocal(now);
+            if (activeBlock.minuteHits && activeBlock.minuteHits[undoMinKey] > 0) {
+              activeBlock.minuteHits[undoMinKey] -= 1;
+              if (activeBlock.minuteHits[undoMinKey] <= 0) delete activeBlock.minuteHits[undoMinKey];
+            }
+          }
         }
 
         stampActiveBlockContext(activeBlock);

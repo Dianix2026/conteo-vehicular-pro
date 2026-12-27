@@ -1162,6 +1162,7 @@
  <button type="button" class="btn btn-sm" id="btnV44EmgCancel">Cancelar</button>
  <button type="button" class="btn btn-sm btn-danger" id="btnV44EmgConfirm">Confirmar desbloqueo</button>
  </div>
+ <div class="v43-inline-msg" id="v44EmgFeedback"></div>
  </div>
  </div>
  <div class="shift-assign-grid">
@@ -1818,7 +1819,7 @@
       var activeMins = Number(t.minutosActivos || 0);
       var dur = Number(rep.blockDurationMin || 60);
       var elapsed = Number(t.elapsedMin || dur);
-      var last5 = Number((typeof t.ultimos5MinCount === 'number' ? t.ultimos5MinCount : t.ultimos3MinCount) || 0);
+      var last5 = Math.min(total, Number((typeof t.ultimos5MinCount === 'number' ? t.ultimos5MinCount : t.ultimos3MinCount) || 0));
       var undos = Number(t.totalDeshacer || 0);
       var peaks = Array.isArray(t.top9Picos1Min) ? t.top9Picos1Min : (Array.isArray(t.top8Picos1Min) ? t.top8Picos1Min : (Array.isArray(t.top5Picos1Min) ? t.top5Picos1Min : []));
       var top1 = peaks.length ? Number(peaks[0].count || 0) : 0;
@@ -2140,7 +2141,7 @@
         var peaks = Array.isArray(t.top9Picos1Min) ? t.top9Picos1Min : (Array.isArray(t.top8Picos1Min) ? t.top8Picos1Min : (Array.isArray(t.top5Picos1Min) ? t.top5Picos1Min : []));
         var rt = r.rowTotals || { '1': 0, '2': 0, '3': 0, '4': 0 };
         var total = Number(r.totalVehiculos || 0);
-        var last5 = Number((typeof t.ultimos5MinCount === 'number' ? t.ultimos5MinCount : t.ultimos3MinCount) || 0);
+        var last5 = Math.min(total, Number((typeof t.ultimos5MinCount === 'number' ? t.ultimos5MinCount : t.ultimos3MinCount) || 0));
         var last5Pct = total > 0 ? Math.round((last5 / total) * 100) : 0;
         var dur = Number(r.blockDurationMin || 60);
         var activeMins = Number(t.minutosActivos || 0);
@@ -4705,7 +4706,7 @@
               s.dir1 = (this.value === 'S') ? 'S' : 'E';
               s.dir2 = (s.dir1 === 'E') ? 'S' : 'E';
               persistStationsCloud();
-              renderStationsManager();
+              (window.renderStationsManager || renderStationsManager)();
             }
           });
         });
@@ -4716,7 +4717,7 @@
               s.dir2 = (this.value === 'E') ? 'E' : 'S';
               s.dir1 = (s.dir2 === 'E') ? 'S' : 'E';
               persistStationsCloud();
-              renderStationsManager();
+              (window.renderStationsManager || renderStationsManager)();
             }
           });
         });
@@ -4727,7 +4728,7 @@
               s.dir3 = (this.value === 'S Alt') ? 'S Alt' : 'E Alt';
               s.dir4 = (s.dir3 === 'E Alt') ? 'S Alt' : 'E Alt';
               persistStationsCloud();
-              renderStationsManager();
+              (window.renderStationsManager || renderStationsManager)();
             }
           });
         });
@@ -4738,7 +4739,7 @@
               s.dir4 = (this.value === 'E Alt') ? 'E Alt' : 'S Alt';
               s.dir3 = (s.dir4 === 'E Alt') ? 'S Alt' : 'E Alt';
               persistStationsCloud();
-              renderStationsManager();
+              (window.renderStationsManager || renderStationsManager)();
             }
           });
         });
@@ -4748,7 +4749,7 @@
             if (s) {
               s.hasAltRoad = (this.value === '2');
               persistStationsCloud();
-              renderStationsManager();
+              (window.renderStationsManager || renderStationsManager)();
             }
           });
         });
@@ -4894,13 +4895,13 @@
         wrap.querySelectorAll('.mp-lead-day').forEach(function (sel) {
           sel.addEventListener('change', function () {
             var s = getStationById(this.getAttribute('data-st'));
-            if (s) { s.dayLeadUid = this.value; persistStationsCloud(); renderStationsManager(); }
+            if (s) { s.dayLeadUid = this.value; persistStationsCloud(); (window.renderStationsManager || renderStationsManager)(); }
           });
         });
         wrap.querySelectorAll('.mp-lead-night').forEach(function (sel) {
           sel.addEventListener('change', function () {
             var s = getStationById(this.getAttribute('data-st'));
-            if (s) { s.nightLeadUid = this.value; persistStationsCloud(); renderStationsManager(); }
+            if (s) { s.nightLeadUid = this.value; persistStationsCloud(); (window.renderStationsManager || renderStationsManager)(); }
           });
         });
         wrap.querySelectorAll('.mp-emg-sel').forEach(function (sel) {
@@ -5475,10 +5476,17 @@ initProjects();
           var pStartEl = document.getElementById('cfgProjectStart');
           var pEndEl = document.getElementById('cfgProjectEnd');
           var tdIsoW = todayIsoV44();
-          if (pStartEl && pStartEl.value && pStartEl.value >= tdIsoW) shiftAssign.projectStartDate = pStartEl.value;
-          if (pEndEl && pEndEl.value && (!shiftAssign.projectStartDate || pEndEl.value >= shiftAssign.projectStartDate)) shiftAssign.projectEndDate = pEndEl.value;
-          p.startDate = shiftAssign.projectStartDate || p.startDate;
-          p.endDate = shiftAssign.projectEndDate || p.endDate;
+          var isPendW = (getProjectLifecycle(p).code === 'pending');
+          if (isPendW && pStartEl && pStartEl.value && pStartEl.value >= tdIsoW) {
+            shiftAssign.projectStartDate = pStartEl.value;
+            p.startDate = shiftAssign.projectStartDate;
+          } else {
+            shiftAssign.projectStartDate = p.startDate || shiftAssign.projectStartDate;
+          }
+          if (pEndEl && pEndEl.value && (!p.startDate || pEndEl.value >= p.startDate)) {
+            shiftAssign.projectEndDate = pEndEl.value;
+            p.endDate = shiftAssign.projectEndDate;
+          }
           p.shiftStartHour = (typeof shiftStartHour === 'number' ? shiftStartHour : p.shiftStartHour);
           p.stations = JSON.parse(JSON.stringify(shiftAssign.stations || []));
         } else if (getProjectLifecycle(p).code === 'active') {
@@ -5585,10 +5593,14 @@ initProjects();
         var isEmgOpen = (!!p && st.code === 'active' && v44EmgUnlockedId === p.id);
 
         var tdIso = todayIsoV44();
+        var isPending = (!!p && st.code === 'pending');
         var pStartEl = document.getElementById('cfgProjectStart');
         var pEndEl = document.getElementById('cfgProjectEnd');
-        if (pStartEl) pStartEl.min = tdIso;
-        if (pEndEl) pEndEl.min = tdIso;
+        if (pStartEl) {
+          if (isPending) pStartEl.min = tdIso;
+          else pStartEl.removeAttribute('min');
+        }
+        if (pEndEl) pEndEl.min = (p && p.startDate) ? p.startDate : tdIso;
 
         // Banner de sellado en Operadores
         var banner = document.getElementById('v44SealBanner');
@@ -5630,19 +5642,27 @@ initProjects();
           }
         }
 
-        // Bloquear/desbloquear controles globales de horario y fechas
+        // Bloquear/desbloquear controles globales de horario y fechas (fecha de inicio fija en proyectos activos)
         ['cfgShiftStartHour', 'cfgProjectStart', 'cfgProjectEnd', 'btnToggleAddStation', 'btnSaveShiftAssign'].forEach(function (id) {
           var el = document.getElementById(id);
           if (!el) return;
-          el.disabled = !editable;
-          el.style.opacity = editable ? '1' : '0.52';
-          el.style.pointerEvents = editable ? '' : 'none';
+          var allow = (id === 'cfgProjectStart') ? isPending : editable;
+          el.disabled = !allow;
+          el.style.opacity = allow ? '1' : '0.52';
+          el.style.pointerEvents = allow ? '' : 'none';
         });
 
-        // Ocultar formulario + Agregar punto si está sellado
+        // Mostrar/ocultar formulario + Agregar punto segun sellado (limpiando display inline al desbloquear)
         renderGroupingManagerV44();
         var addForm = document.getElementById('mpAddStationForm');
-        if (addForm && !editable) addForm.style.display = 'none';
+        if (addForm) {
+          if (!editable) {
+            addForm.classList.remove('open');
+            addForm.style.display = 'none';
+          } else {
+            addForm.style.display = '';
+          }
+        }
 
         // Bloquear controles estructurales en tarjetas de puntos (manteniendo Reemplazo de Emergencia + Avisos libres en Activo!)
         var list = document.getElementById('mpStationsList');
@@ -5650,6 +5670,7 @@ initProjects();
           list.querySelectorAll('.mp-dir1-sel, .mp-dir2-sel, .mp-alt-mode-sel, .mp-dir3-sel, .mp-dir4-sel, .mp-lead-day, .mp-lead-night').forEach(function (el) {
             el.disabled = !editable;
             el.style.opacity = editable ? '1' : '0.58';
+            el.style.pointerEvents = editable ? '' : 'none';
           });
           list.querySelectorAll('.mp-del-st').forEach(function (btn) {
             btn.style.display = editable ? '' : 'none';
@@ -6394,7 +6415,8 @@ initProjects();
         var rIn = document.getElementById('v44EmgReason');
         var reason = (rIn ? rIn.value : '').trim();
         if (reason.length < 4) {
-          showInlineMsg('v44ProjFeedback', 'Escribe un motivo breve de fuerza mayor para desbloquear el proyecto activo.', true);
+          showInlineMsg('v44EmgFeedback', 'Escribe un motivo breve (mín. 4 letras) para desbloquear.', true);
+          if (rIn) { try { rIn.focus(); } catch (e) {} }
           return;
         }
         var vp = getViewedProject();
@@ -6403,6 +6425,8 @@ initProjects();
         v44EmgReasonText = reason;
         if (rIn) rIn.value = '';
         if (emgForm) emgForm.classList.remove('open');
+        var fbEmg = document.getElementById('v44EmgFeedback');
+        if (fbEmg) { fbEmg.textContent = ''; fbEmg.className = 'v43-inline-msg'; }
         renderLevel0UI();
         if (typeof window.renderStationsManager === 'function') window.renderStationsManager();
         showInlineMsg('v44ProjFeedback', '⚠️ Proyecto desbloqueado por emergencia. Vuelve a sellar al terminar.', true);
@@ -6822,11 +6846,7 @@ initProjects();
         };
       }
 
-      var _origRenderV44 = render;
-      render = function () {
-        _origRenderV44();
-        renderLevel0UI();
-      // Verificacion automatica cada 30s: al llegar fecha+hora de inicio, el proyecto pasa a Activo y se sella solo
+      // Verificacion automatica cada 30s (registrada una sola vez): al llegar fecha+hora de inicio, el proyecto pasa a Activo y se sella solo
       setInterval(function () {
         var vpNow = getViewedProject();
         if (!vpNow) return;
@@ -6840,6 +6860,11 @@ initProjects();
         }
         vpNow._v44LastLcCode = curCode;
       }, 30000);
+
+      var _origRenderV44 = render;
+      render = function () {
+        _origRenderV44();
+        renderLevel0UI();
         syncAllStationSelectorsToLevel0();
         refreshExportSummaryV44();
         var vp = getViewedProject();
