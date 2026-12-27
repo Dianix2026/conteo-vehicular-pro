@@ -5070,7 +5070,9 @@
       render = function () {
         syncAllStationDropdowns();
         _origRenderMP();
-        renderStationsManager();
+        if (typeof window.__v44IsEditingOperadores !== 'function' || !window.__v44IsEditingOperadores()) {
+          renderStationsManager();
+        }
       };
 
       syncAllStationDropdowns();
@@ -5502,6 +5504,11 @@ initProjects();
       // de modo que editar un Pendiente o consultar un Finalizado JAMAS interrumpe a los operarios.
       function persistProjectsCloudSafe() {
         syncWorkspaceIntoViewedProject();
+        (shiftAssign.projects || []).forEach(function (pr) {
+          if (pr && Object.prototype.hasOwnProperty.call(pr, '_v44LastLcCode')) {
+            try { delete pr._v44LastLcCode; } catch (e) {}
+          }
+        });
         var liveField = getLiveFieldProject();
         try {
           localStorage.setItem(K_V44_PROJECTS, JSON.stringify({
@@ -6846,25 +6853,43 @@ initProjects();
         };
       }
 
-      // Verificacion automatica cada 30s (registrada una sola vez): al llegar fecha+hora de inicio, el proyecto pasa a Activo y se sella solo
+      window.__v44IsEditingOperadores = function () {
+        var opPane = document.getElementById('pane-operadores');
+        if (!opPane || !opPane.classList.contains('active')) return false;
+        var vp = getViewedProject();
+        if (vp && v44EmgUnlockedId && v44EmgUnlockedId === vp.id) return true;
+        var ae = document.activeElement;
+        if (ae && opPane.contains(ae) && /^(SELECT|INPUT|TEXTAREA)$/.test(ae.tagName)) return true;
+        return false;
+      };
+
+      // Verificacion automatica cada 30s (mapa solo en memoria, nunca grabado en Firestore y nunca autosella un desbloqueo manual)
+      var v44LifecycleCache = {};
       setInterval(function () {
         var vpNow = getViewedProject();
-        if (!vpNow) return;
-        var prevCode = vpNow._v44LastLcCode;
+        if (!vpNow || !vpNow.id) return;
+        var prevCode = v44LifecycleCache[vpNow.id];
         var curCode = getProjectLifecycle(vpNow).code;
         if (prevCode && prevCode !== curCode) {
-          if (curCode === 'active') { v44EmgUnlockedId = null; v44EmgReasonText = ''; }
-          renderLevel0UI();
-          if (typeof window.renderStationsManager === 'function') window.renderStationsManager();
+          if (curCode === 'active' && v44EmgUnlockedId !== vpNow.id) {
+            v44EmgReasonText = '';
+          }
+          if (!window.__v44IsEditingOperadores()) {
+            renderLevel0UI();
+            if (typeof window.renderStationsManager === 'function') window.renderStationsManager();
+          }
           persistProjectsCloudSafe();
         }
-        vpNow._v44LastLcCode = curCode;
+        v44LifecycleCache[vpNow.id] = curCode;
       }, 30000);
 
       var _origRenderV44 = render;
       render = function () {
         _origRenderV44();
-        renderLevel0UI();
+        var editingOps = (typeof window.__v44IsEditingOperadores === 'function') && window.__v44IsEditingOperadores();
+        if (!editingOps) {
+          renderLevel0UI();
+        }
         syncAllStationSelectorsToLevel0();
         refreshExportSummaryV44();
         var vp = getViewedProject();
@@ -6872,7 +6897,9 @@ initProjects();
         if (pm && vp && pm.textContent.indexOf(vp.name) === -1) {
           pm.textContent = pm.textContent + ' · 📁 ' + vp.name;
         }
-        injectMapButtonsOnStations();
+        if (!editingOps) {
+          injectMapButtonsOnStations();
+        }
       };
 
       // Arranque inicial sincronizado en Nivel 0
