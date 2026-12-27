@@ -4842,6 +4842,15 @@
       if (accLastSync) accLastSync.textContent = (lastSyncAt || 'Sin envíos aún') + ' · Turno ' + pad2(hTurn) + ':00';
     }
 
+    var _hbDebounceTimer = null;
+    function scheduleLiveHeartbeat() {
+      if (_hbDebounceTimer) clearTimeout(_hbDebounceTimer);
+      _hbDebounceTimer = setTimeout(function () {
+        _hbDebounceTimer = null;
+        pushHeartbeat();
+      }, 2500);
+    }
+
     function pushHeartbeat() {
       if (!fbReady || !db || !auth || !auth.currentUser || !navigator.onLine) return;
       var uid = auth.currentUser.uid;
@@ -5042,12 +5051,15 @@
 
         saveJson(K_ACTIVE_BLOCK, activeBlock);
         updateUI();
+        scheduleLiveHeartbeat();
         return activeBlock.blockKey + '_' + nowMs;
       },
       getActiveBlock: function () { return activeBlock; },
       getPendingCount: function () { return reportQueue.length; },
       submitEmergencyClose: submitEmergencyClose,
-      flushNow: function () { checkRolloverAndMode(Date.now()); flushReportQueue(); pushHeartbeat(); }
+      flushNow: function () { checkRolloverAndMode(Date.now()); flushReportQueue(); pushHeartbeat(); },
+      pushHeartbeat: pushHeartbeat,
+      scheduleLiveHeartbeat: scheduleLiveHeartbeat
     };
 
     function initFirebase() {
@@ -5824,6 +5836,7 @@
           handleOfficialStateTransition();
           syncAssignmentUI();
           if (typeof renderNoticeBanner === 'function') renderNoticeBanner();
+          if (window.__ConteoSync && typeof window.__ConteoSync.scheduleLiveHeartbeat === 'function') window.__ConteoSync.scheduleLiveHeartbeat();
         }
       };
       if (!isPrev && window.__lastCloudShiftDoc) {

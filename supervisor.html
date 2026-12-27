@@ -247,6 +247,11 @@
     .mcell.ok { background: rgba(16,185,129,.16); color: #6ee7b7; border: 1px solid rgba(16,185,129,.4); }
     .mcell.emg { background: rgba(245,158,11,.2); color: #fde68a; border: 1px solid rgba(245,158,11,.6); }
     .mcell.alert { background: rgba(239,68,68,.24); color: #fecaca; border: 1px solid rgba(239,68,68,.75); }
+    .mcell.live { background: rgba(14,165,233,.22); color: #7dd3fc; border: 1px solid rgba(56,189,248,.75); box-shadow: 0 0 8px rgba(56,189,248,.25); }
+    .op-meta-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 3px; }
+    .op-live-tag { font-size: 9.5px; font-weight: 800; padding: 1px 6px; border-radius: 999px; letter-spacing: .2px; white-space: nowrap; }
+    .op-live-tag.on { background: rgba(16,185,129,.18); color: #6ee7b7; border: 1px solid rgba(16,185,129,.45); }
+    .op-live-tag.off { background: rgba(100,116,139,.14); color: #94a3b8; border: 1px solid rgba(100,116,139,.3); }
     .mcell.miss { background: rgba(100,116,139,.12); color: #64748b; border: 1px dashed #334155; cursor: default; }
     .mcell.selected { outline: 2px solid #ffffff; outline-offset: 1px; }
 
@@ -1067,7 +1072,7 @@
  <div class="kpi ok">
  <div class="lbl">Operadores activos</div>
  <div class="val" id="kpiActive">0</div>
- <div class="sub">En línea (10m)</div>
+ <div class="sub" id="kpiActiveSub">En línea (10m)</div>
  </div>
  <div class="kpi info clickable" id="kpiCardBlocks" title="Ver todos los bloques">
  <div class="lbl">Bloques recibidos</div>
@@ -1893,19 +1898,80 @@
       }).join('');
     }
 
+    function getProjectStationsForMatrix() {
+      var vp = (typeof window.getViewedProject === 'function') ? window.getViewedProject() : null;
+      if (vp && Array.isArray(vp.stations) && vp.stations.length) return { vp: vp, stations: vp.stations };
+      if (typeof shiftAssign !== 'undefined' && shiftAssign && Array.isArray(shiftAssign.stations) && shiftAssign.stations.length) {
+        return { vp: vp, stations: shiftAssign.stations };
+      }
+      return { vp: vp, stations: [] };
+    }
+
+    function buildAssignedMapForMatrix(stations, mode) {
+      var map = {};
+      (stations || []).forEach(function (st) {
+        if (!st || !st.id) return;
+        var pairs = [
+          { uid: st.emergencyReplaceUid, prio: 3 },
+          { uid: mode === 'shift_night' ? st.nightLeadUid : st.dayLeadUid, prio: 2 },
+          { uid: mode === 'shift_night' ? st.dayLeadUid : st.nightLeadUid, prio: 1 }
+        ];
+        pairs.forEach(function (p) {
+          if (!p.uid || p.uid === SUPERVISOR_UID) return;
+          if (!map[p.uid] || p.prio > map[p.uid].prio) {
+            map[p.uid] = { station: st, prio: p.prio };
+          }
+        });
+      });
+      return map;
+    }
+
     function renderMatrix(range, filtered) {
       var wrap = document.getElementById('matrixWrap');
+      var stCtx = getProjectStationsForMatrix();
+      var vp = stCtx.vp;
+      var vpStations = stCtx.stations;
+      var assignedMap = buildAssignedMapForMatrix(vpStations, periodMode);
+      var assignedUids = Object.keys(assignedMap);
+      var nowMs = Date.now();
+      var stSel = document.getElementById('filterStation');
+      var stVal = stSel ? (stSel.value || 'all') : 'all';
+
       var opMap = {};
-      Object.keys(operatorsDir).forEach(function (uid) {
-        if (uid !== SUPERVISOR_UID && operatorsDir[uid].active !== false) {
+      if (assignedUids.length > 0) {
+        assignedUids.forEach(function (uid) {
           opMap[uid] = getOperatorName(uid);
+        });
+      } else {
+        Object.keys(operatorsDir).forEach(function (uid) {
+          if (uid !== SUPERVISOR_UID && operatorsDir[uid].active !== false) {
+            opMap[uid] = getOperatorName(uid);
+          }
+        });
+      }
+      filtered.forEach(function (r) {
+        var rUid = r.operatorUid || r.uid;
+        if (rUid && rUid !== SUPERVISOR_UID) opMap[rUid] = getOperatorName(rUid, r.operatorName);
+      });
+      (sessions || []).forEach(function (s) {
+        if (!s || !s.uid || s.uid === SUPERVISOR_UID) return;
+        var isOn = (nowMs - (s.lastSeenMs || 0)) <= 10 * 60 * 1000;
+        if (isOn && (!vp || !vp.id || !s.projectId || s.projectId === vp.id || assignedMap[s.uid])) {
+          opMap[s.uid] = getOperatorName(s.uid, s.operatorName);
         }
       });
-      filtered.forEach(function (r) {
-        if (r.operatorUid) opMap[r.operatorUid] = getOperatorName(r.operatorUid, r.operatorName);
-      });
+
       var opFilter = selectedUid || document.getElementById('filterOp').value;
-      var opUids = Object.keys(opMap).filter(function (uid) { return !opFilter || uid === opFilter; });
+      var opUids = Object.keys(opMap).filter(function (uid) {
+        if (opFilter && uid !== opFilter) return false;
+        if (stVal !== 'all') {
+          var asg = assignedMap[uid];
+          var opStId = asg ? asg.station.id : ((operatorsDir[uid] && operatorsDir[uid].stationId) || '');
+          var hasBlk = filtered.some(function (r) { return (r.operatorUid || r.uid) === uid; });
+          if (opStId && opStId !== stVal && !hasBlk) return false;
+        }
+        return true;
+      });
 
       if (!opUids.length) {
         wrap.innerHTML = '<div class="empty">No hay operadores registrados o reportes en este rango.</div>';
@@ -1934,7 +2000,7 @@
       var cellData = {};
       filtered.forEach(function (r) {
         var sk = (r.date || '') + '_' + pad2(r.hourIdx || 0) + '_00';
-        var ck = r.operatorUid + '|' + sk;
+        var ck = (r.operatorUid || r.uid) + '|' + sk;
         if (!cellData[ck]) cellData[ck] = { total: 0, reports: [], hasEmg: false, hasAlert: false };
         cellData[ck].total += Number(r.totalVehiculos || 0);
         cellData[ck].reports.push(r);
@@ -1943,10 +2009,24 @@
       });
 
       var thead = '<tr><th class="op-th">Operador</th>' + slots.map(function (sl) { return '<th>' + esc(sl.label) + '</th>'; }).join('') + '</tr>';
-      var nowMs = Date.now();
       var tbody = opUids.map(function (uid) {
         var col = getOperatorColor(uid);
-        var rowHtml = '<tr><td class="op-col" style="border-left:4px solid ' + col + ';"><span class="op-dot" style="background:' + col + ';"></span>' + esc(opMap[uid]) + '</td>';
+        var sess = (sessions || []).find(function (s) { return s.uid === uid; });
+        var isOnline = !!(sess && (nowMs - (sess.lastSeenMs || 0)) <= 10 * 60 * 1000);
+        var asg = assignedMap[uid];
+        var stObj = asg ? asg.station : null;
+        var stBadgeHtml = '';
+        if (stObj) {
+          var bCol = stObj.color || '#38bdf8';
+          stBadgeHtml = '<span class="mp-op-st-pill" style="border-color:' + esc(bCol) + '66;color:' + esc(bCol) + ';margin-top:0;">' + esc(stObj.id + ' · ' + (stObj.name || '').slice(0, 14)) + '</span>';
+        }
+        var liveBadgeHtml = isOnline
+          ? '<span class="op-live-tag on" title="Último pulso: ' + esc(sess.lastSeenLocal || 'ahora') + '">● En línea</span>'
+          : '<span class="op-live-tag off">○ Sin señal</span>';
+        var rowHtml = '<tr><td class="op-col" style="border-left:4px solid ' + col + ';">'
+          + '<div><span class="op-dot" style="background:' + col + ';"></span>' + esc(opMap[uid]) + '</div>'
+          + '<div class="op-meta-row">' + liveBadgeHtml + stBadgeHtml + '</div>'
+          + '</td>';
         slots.forEach(function (sl) {
           var cd = cellData[uid + '|' + sl.key];
           if (cd) {
@@ -1956,6 +2036,11 @@
             var cKey = uid + '|' + sl.key;
             var selCls = (selectedCellKey === cKey) ? ' selected' : '';
             rowHtml += '<td><span class="mcell ' + cls + selCls + '" data-ckey="' + esc(cKey) + '" data-rid="' + esc(firstId) + '" title="Ver detalle">' + ico + ' ' + cd.total + '</span></td>';
+          } else if (sl.startMs <= nowMs && nowMs < sl.endMs && isOnline) {
+            var sameHour = !sess.activeHourLabel || sess.activeHourLabel === sl.label;
+            var liveTotal = sameHour ? Number(sess.activeBlockTotal || 0) : 0;
+            var tip = 'En vivo · ' + liveTotal + ' veh. en curso' + (sess.lastTapLocal ? ' · Último toque: ' + sess.lastTapLocal : '') + (sess.lastSeenLocal ? ' · Pulso: ' + sess.lastSeenLocal : '');
+            rowHtml += '<td><span class="mcell live" title="' + esc(tip) + '">● ' + liveTotal + '</span></td>';
           } else {
             rowHtml += '<td><span class="mcell miss">' + (sl.endMs <= nowMs ? '—' : '·') + '</span></td>';
           }
@@ -2218,7 +2303,16 @@
       updateFilterBadge();
 
       var now = Date.now();
-      var activeOps = sessions.filter(function (s) { return (now - (s.lastSeenMs || 0)) <= 10 * 60 * 1000; }).length;
+      var stCtxKpi = getProjectStationsForMatrix();
+      var vpKpi = stCtxKpi.vp;
+      var asgMapKpi = buildAssignedMapForMatrix(stCtxKpi.stations, periodMode);
+      var asgUidsKpi = Object.keys(asgMapKpi);
+      var onlineListKpi = (sessions || []).filter(function (s) {
+        return s && s.uid && s.uid !== SUPERVISOR_UID && (now - (s.lastSeenMs || 0)) <= 10 * 60 * 1000;
+      });
+      var activeOps = asgUidsKpi.length > 0
+        ? onlineListKpi.filter(function (s) { return !!asgMapKpi[s.uid] || (vpKpi && vpKpi.id && s.projectId === vpKpi.id); }).length
+        : onlineListKpi.length;
       var totalVeh = 0, emgCount = 0, alertCount = 0;
       filtered.forEach(function (r) {
         totalVeh += Number(r.totalVehiculos || 0);
@@ -2227,6 +2321,12 @@
       });
 
       document.getElementById('kpiActive').textContent = String(activeOps);
+      var kpiActiveSubEl = document.getElementById('kpiActiveSub');
+      if (kpiActiveSubEl) {
+        kpiActiveSubEl.textContent = asgUidsKpi.length > 0
+          ? ('En línea (10m) · ' + asgUidsKpi.length + ' asignados')
+          : 'En línea (10m)';
+      }
       document.getElementById('kpiBlocks').textContent = String(filtered.length);
       document.getElementById('kpiVehSub').textContent = totalVeh + ' vehículos';
       document.getElementById('kpiEmg').textContent = String(emgCount);
@@ -3098,7 +3198,20 @@
         }
         ssSel.value = String(shiftStartHour);
       }
-      document.getElementById('filterDate').value = todayLocalIso();
+      var nowInit = new Date();
+      var nowHInit = nowInit.getHours();
+      var dayEndH = (shiftStartHour + 12) % 24;
+      var isDayNow = (nowHInit >= shiftStartHour && nowHInit < dayEndH);
+      periodMode = isDayNow ? 'shift_day' : 'shift_night';
+      var initDateObj = new Date(nowInit.getFullYear(), nowInit.getMonth(), nowInit.getDate(), 12, 0, 0);
+      if (!isDayNow && nowHInit < shiftStartHour) {
+        initDateObj = addDays(initDateObj, -1);
+      }
+      document.getElementById('filterDate').value = formatDateIso(initDateObj);
+      document.querySelectorAll('#periodPills .seg-btn').forEach(function (b) {
+        b.classList.toggle('active', b.getAttribute('data-period') === periodMode);
+      });
+      setInterval(function () { if (!IS_PREVIEW_MODE) render(); }, 30000);
     })();
 
     // Tab switching
@@ -4797,40 +4910,7 @@
         return base.filter(function (r) { return getReportStationId(r) === stVal; });
       };
 
-      // Extender renderMatrix para mostrar badge del punto
-      var _origRenderMatrix = renderMatrix;
-      renderMatrix = function (range, filtered) {
-        _origRenderMatrix(range, filtered);
-        var stSel = document.getElementById('filterStation');
-        var stVal = stSel ? stSel.value : 'all';
-        var wrap = document.getElementById('matrixWrap');
-        if (!wrap) return;
-        wrap.querySelectorAll('tbody tr').forEach(function (tr) {
-          var firstCell = tr.querySelector('td');
-          if (!firstCell) return;
-          var nameTxt = (firstCell.textContent || '').trim();
-          var matchedUid = Object.keys(operatorsDir || {}).find(function (u) {
-            return getOperatorName(u) === nameTxt;
-          });
-          if (!matchedUid) return;
-          var opStId = (operatorsDir[matchedUid] && operatorsDir[matchedUid].stationId) || '';
-          if (stVal !== 'all' && opStId && opStId !== stVal) {
-            var hasBlk = filtered.some(function (r) { return (r.operatorUid || r.uid) === matchedUid; });
-            if (!hasBlk) { tr.style.display = 'none'; return; }
-          }
-          if (stVal === 'all') {
-            var stObj = opStId ? getStationById(opStId) : null;
-            var badgeTxt = stObj ? (stObj.id + ' · ' + stObj.name.slice(0, 14)) : 'Reserva';
-            var badgeCol = stObj ? (stObj.color || '#38bdf8') : '#94a3b8';
-            var pill = document.createElement('div');
-            pill.className = 'mp-op-st-pill';
-            pill.style.borderColor = badgeCol + '66';
-            pill.style.color = badgeCol;
-            pill.textContent = badgeTxt;
-            firstCell.appendChild(pill);
-          }
-        });
-      };
+      // Badges de punto, estado en línea y conteo en vivo integrados directamente en renderMatrix()
 
       // Filtrar por Punto en Exportación 7/30 días
       var _origFetchRange = fetchReportsInRange;
