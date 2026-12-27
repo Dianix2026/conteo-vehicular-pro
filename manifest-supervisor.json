@@ -1,10 +1,10 @@
 {
   "id": "./supervisor.html",
-  "name": "Supervisor — Conteo Vehicular E02 Pro",
-  "short_name": "Supervisor — Conteo Vehicular E02",
+  "name": "Supervisor — Conteo Vehicular",
+  "short_name": "Supervisor Conteo",
   "description": "Panel de Supervisión Multi-Punto para Conteo Vehicular",
   "start_url": "./supervisor.html",
-  "scope": "./",
+  "scope": "./supervisor.html",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#0b1120",
