@@ -4461,6 +4461,7 @@
     var K_ACTIVE_BLOCK = 'conteo_vehicular_e02_v4_active_block';
     var K_REPORT_QUEUE = 'conteo_vehicular_e02_v4_report_queue';
     var K_SENT_IDS     = 'conteo_vehicular_e02_v4_sent_report_ids';
+    var K_SESSION_ID   = 'conteo_vehicular_e02_v4_session_id';
 
     var auth = null;
     var db = null;
@@ -4469,6 +4470,15 @@
     var lastSyncAt = '';
     var unsubShiftCfg = null;
     var unsubOpDoc = null;
+    var unsubSessionDoc = null;
+    var activeLocalSessionId = '';
+    var pendingSessionClaim = false;
+    var sessionClaimInFlight = false;
+    var sessionDisplaced = false;
+
+    function generateSessionToken() {
+      return 'ses_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10);
+    }
 
     function loadJson(key, fallback) {
       try {
@@ -4911,7 +4921,7 @@
     }
 
     function pushHeartbeat() {
-      if (!fbReady || !db || !auth || !auth.currentUser || !navigator.onLine) return;
+      if (!fbReady || !db || !auth || !auth.currentUser || !navigator.onLine || sessionDisplaced || sessionClaimInFlight) return;
       var uid = auth.currentUser.uid;
       var ctx = (window.__ConteoBridge && window.__ConteoBridge.getContext) ? window.__ConteoBridge.getContext() : {};
       var rt = computeRowTotals(activeBlock ? activeBlock.counts : null);
@@ -4946,7 +4956,7 @@
     }
 
     function flushReportQueue() {
-      if (isFlushing) return;
+      if (isFlushing || sessionDisplaced) return;
       if (!fbReady || !db || !auth || !auth.currentUser) return;
       if (!navigator.onLine) { updateUI(); return; }
       if (!reportQueue.length) { updateUI(); return; }
@@ -5165,16 +5175,24 @@
         auth.onAuthStateChanged(function (user) {
           if (unsubOpDoc) { try { unsubOpDoc(); } catch (e) {} unsubOpDoc = null; }
           if (unsubShiftCfg) { try { unsubShiftCfg(); } catch (e) {} unsubShiftCfg = null; }
+          if (unsubSessionDoc) { try { unsubSessionDoc(); } catch (e) {} unsubSessionDoc = null; }
 
           if (user) {
-            var handleRevoked = function () {
+            sessionDisplaced = false;
+            var handleRevoked = function (customMsg) {
+              sessionDisplaced = true;
+              activeLocalSessionId = '';
+              saveJson(K_SESSION_ID, null);
+              if (unsubSessionDoc) { try { unsubSessionDoc(); } catch (e) {} unsubSessionDoc = null; }
+              if (unsubOpDoc) { try { unsubOpDoc(); } catch (e) {} unsubOpDoc = null; }
+              if (unsubShiftCfg) { try { unsubShiftCfg(); } catch (e) {} unsubShiftCfg = null; }
               currentProfile = null;
               window.__ConteoCurrentProfile = null;
               saveJson(K_PROFILE, null);
               if (window.__ConteoMultiPoint && typeof window.__ConteoMultiPoint.refresh === 'function') window.__ConteoMultiPoint.refresh();
               var errBox = document.getElementById('proLoginErr');
               if (errBox) {
-                errBox.textContent = 'Tu acceso fue desactivado por el supervisor.';
+                errBox.textContent = customMsg || 'Tu acceso fue desactivado por el supervisor.';
                 errBox.style.display = 'block';
               }
               updateUI();
@@ -5249,6 +5267,83 @@
                   }
                 }
               }, function () {});
+
+              // Bloqueo de sesión única por operario (el último en iniciar sesión desconecta al anterior)
+              var attachSessionWatcher = function (expectedSid) {
+                if (unsubSessionDoc) { try { unsubSessionDoc(); } catch (e) {} unsubSessionDoc = null; }
+                unsubSessionDoc = db.collection('sessions').doc(user.uid).onSnapshot(function (sSnap) {
+                  if (sessionDisplaced || sessionClaimInFlight) return;
+                  if (sSnap.metadata && sSnap.metadata.fromCache) return;
+                  if (!sSnap.exists) return;
+                  var sd = sSnap.data() || {};
+                  if (sd.activeSessionId && sd.activeSessionId !== expectedSid) {
+                    handleRevoked('Se cerró tu sesión porque se inició sesión con tu cuenta en otro dispositivo.');
+                  }
+                }, function () {});
+              };
+
+              var claimSession = function (sid) {
+                activeLocalSessionId = sid;
+                saveJson(K_SESSION_ID, { uid: user.uid, sid: sid });
+                sessionClaimInFlight = true;
+                db.collection('sessions').doc(user.uid).set({
+                  uid: user.uid,
+                  activeSessionId: sid,
+                  sessionClaimedMs: Date.now(),
+                  updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                }, { merge: true })
+                  .then(function () {
+                    sessionClaimInFlight = false;
+                    if (!sessionDisplaced && auth && auth.currentUser && auth.currentUser.uid === user.uid) {
+                      attachSessionWatcher(sid);
+                      pushHeartbeat();
+                    }
+                  })
+                  .catch(function () {
+                    sessionClaimInFlight = false;
+                    if (!sessionDisplaced && auth && auth.currentUser && auth.currentUser.uid === user.uid) {
+                      attachSessionWatcher(sid);
+                    }
+                  });
+              };
+
+              if (pendingSessionClaim) {
+                pendingSessionClaim = false;
+                claimSession(generateSessionToken());
+              } else {
+                var storedSes = loadJson(K_SESSION_ID, null);
+                if (storedSes && storedSes.uid === user.uid && storedSes.sid) {
+                  activeLocalSessionId = storedSes.sid;
+                  attachSessionWatcher(storedSes.sid);
+                  // Si la sesión en nube aún no tenía activeSessionId (migración limpia), registrarlo sin expulsar
+                  db.collection('sessions').doc(user.uid).get().then(function (sSnap) {
+                    if (sessionDisplaced || !auth || !auth.currentUser || auth.currentUser.uid !== user.uid) return;
+                    var sd = (sSnap.exists && sSnap.data()) ? sSnap.data() : {};
+                    if (!sd.activeSessionId) {
+                      db.collection('sessions').doc(user.uid).set({
+                        uid: user.uid,
+                        activeSessionId: storedSes.sid,
+                        sessionClaimedMs: Date.now()
+                      }, { merge: true }).catch(function () {});
+                    } else if (sd.activeSessionId !== storedSes.sid) {
+                      handleRevoked('Se cerró tu sesión porque se inició sesión con tu cuenta en otro dispositivo.');
+                    }
+                  }).catch(function () {});
+                } else {
+                  // Dispositivo ya logueado antes de esta actualización (sin K_SESSION_ID local)
+                  db.collection('sessions').doc(user.uid).get().then(function (sSnap) {
+                    if (sessionDisplaced || !auth || !auth.currentUser || auth.currentUser.uid !== user.uid) return;
+                    var sd = (sSnap.exists && sSnap.data()) ? sSnap.data() : {};
+                    if (sd.activeSessionId) {
+                      handleRevoked('Se cerró tu sesión porque se inició sesión con tu cuenta en otro dispositivo.');
+                    } else {
+                      claimSession(generateSessionToken());
+                    }
+                  }).catch(function () {
+                    claimSession(generateSessionToken());
+                  });
+                }
+              }
             }
 
             checkRolloverAndMode(Date.now());
@@ -5290,12 +5385,15 @@
         }
         btn.disabled = true;
         btn.textContent = 'Verificando…';
+        pendingSessionClaim = true;
+        sessionDisplaced = false;
         auth.signInWithEmailAndPassword(email, pass)
           .then(function () {
             btn.disabled = false;
             btn.textContent = 'Ingresar al turno';
           })
           .catch(function (err) {
+            pendingSessionClaim = false;
             btn.disabled = false;
             btn.textContent = 'Ingresar al turno';
             var msg = 'No se pudo iniciar sesión. Verifica correo y contraseña.';
@@ -5402,6 +5500,9 @@
         var okOut = confirm(opName ? ('¿Cerrar sesión de ' + opName + '?') : '¿Seguro que quieres cerrar sesión?');
         if (!okOut) return;
       }
+      activeLocalSessionId = '';
+      sessionDisplaced = false;
+      saveJson(K_SESSION_ID, null);
       currentProfile = null;
       saveJson(K_PROFILE, null);
       if (fbReady && auth) { auth.signOut().catch(function () {}); }
