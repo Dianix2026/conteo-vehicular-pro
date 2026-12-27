@@ -4597,6 +4597,36 @@
       blk.totalToquesPositivos = 0;
     }
 
+    function stampActiveBlockContext(blk, force) {
+      if (!blk) return false;
+      if (!force && blk.blockEndMs && Date.now() >= blk.blockEndMs && blk.projectId && blk.projectId !== 'proj_default') {
+        return false; // Nunca sobrescribir la identidad de un bloque ya vencido
+      }
+      if (!window.__ConteoMultiPoint) return false;
+      var isOff = (typeof window.__ConteoMultiPoint.isOfficialShiftNow === 'function')
+        ? !!window.__ConteoMultiPoint.isOfficialShiftNow()
+        : false;
+      var meta = (typeof window.__ConteoMultiPoint.getProjectMeta === 'function')
+        ? window.__ConteoMultiPoint.getProjectMeta()
+        : null;
+      var st = (typeof window.__ConteoMultiPoint.getActiveStation === 'function')
+        ? window.__ConteoMultiPoint.getActiveStation()
+        : null;
+      var pId = (meta && meta.id && meta.id !== 'proj_default') ? String(meta.id) : '';
+      var stId = (st && st.id && st.id !== 'SIN ASIGNAR') ? String(st.id) : '';
+      if (isOff && pId && stId) {
+        blk.projectId = pId;
+        blk.projectName = (meta && meta.name) ? String(meta.name) : 'Proyecto Activo';
+        blk.stationId = stId;
+        blk.stationName = (st && st.name) ? String(st.name) : stId;
+        blk.dir1 = (st && st.dir1) ? st.dir1 : 'S';
+        blk.dir2 = (st && st.dir2) ? st.dir2 : 'E';
+        blk.isOfficialBlock = true;
+        return true;
+      }
+      return false;
+    }
+
     var activeBlock = loadJson(K_ACTIVE_BLOCK, null);
     if (!activeBlock || !activeBlock.blockEndMs || !activeBlock.counts) {
       activeBlock = createBlockForTime(Date.now(), getEffectiveMode(Date.now()));
@@ -4674,11 +4704,22 @@
       var isEmg = (reportType === 'EMERGENCIA');
       var cutoff = isEmg ? closedAtMs : blk.blockEndMs;
       var telemetry = buildTelemetry(blk, cutoff, isEmg);
+      var liveMeta = (window.__ConteoMultiPoint && window.__ConteoMultiPoint.getProjectMeta) ? window.__ConteoMultiPoint.getProjectMeta() : null;
       var activeSt = (window.__ConteoMultiPoint && window.__ConteoMultiPoint.getActiveStation) ? window.__ConteoMultiPoint.getActiveStation() : null;
-      var stId = activeSt ? activeSt.id : 'P1';
-      var stName = activeSt ? activeSt.name : (ctx.station || 'Estación Principal');
+      var projId = (blk.projectId && blk.projectId !== 'proj_default')
+        ? String(blk.projectId)
+        : ((liveMeta && liveMeta.id && liveMeta.id !== 'proj_default') ? String(liveMeta.id) : '');
+      if (!projId) return null; // Prohibido emitir bloques sin projectId real (cero 'proj_default')
+      var projName = blk.projectName || (liveMeta && liveMeta.name) || 'Proyecto Activo';
+      var stId = (blk.stationId && blk.stationId !== 'SIN ASIGNAR')
+        ? String(blk.stationId)
+        : ((activeSt && activeSt.id && activeSt.id !== 'SIN ASIGNAR') ? String(activeSt.id) : '');
+      if (!stId) return null;
+      var stName = blk.stationName || (activeSt ? activeSt.name : '') || (ctx.station || stId);
+      var dir1Val = blk.dir1 || (activeSt && activeSt.dir1) || 'S';
+      var dir2Val = blk.dir2 || (activeSt && activeSt.dir2) || 'E';
       var uidPrefix = (uid || 'op').slice(0, 10);
-      var stSuffix = stId ? ('_' + String(stId).replace(/[^A-Za-z0-9_-]/g, '')) : '';
+      var stSuffix = '_' + String(stId).replace(/[^A-Za-z0-9_-]/g, '');
       var reportId = isEmg
         ? (uidPrefix + '_' + blk.blockKey + stSuffix + '_EMG_' + closedAtMs)
         : (uidPrefix + '_' + blk.blockKey + stSuffix);
@@ -4690,13 +4731,13 @@
         operatorUid: uid,
         operatorEmail: email,
         operatorName: name,
-        projectId: (window.__ConteoMultiPoint && window.__ConteoMultiPoint.getProjectMeta) ? window.__ConteoMultiPoint.getProjectMeta().id : 'proj_default',
-        projectName: (window.__ConteoMultiPoint && window.__ConteoMultiPoint.getProjectMeta) ? window.__ConteoMultiPoint.getProjectMeta().name : 'Proyecto Activo',
+        projectId: projId,
+        projectName: projName,
         stationId: stId,
         stationName: stName,
         station: stName,
-        dir1: (activeSt && activeSt.dir1) ? activeSt.dir1 : 'S',
-        dir2: (activeSt && activeSt.dir2) ? activeSt.dir2 : 'E',
+        dir1: dir1Val,
+        dir2: dir2Val,
         rowLabels: ctx.rowLabels || { r1: 'S', r2: 'E', r3: 'S Alt', r4: 'E Alt' },
         columnGroups: (ctx && Array.isArray(ctx.columnGroups) && ctx.columnGroups.length) ? ctx.columnGroups : [],
         date: blk.date,
@@ -4745,15 +4786,31 @@
         return false;
       }
       if (ts >= activeBlock.blockEndMs) {
-        var canSend = isOfficialCloudEnabled();
+        var hasStampedOfficial = !!(activeBlock.isOfficialBlock && activeBlock.projectId && activeBlock.projectId !== 'proj_default' && activeBlock.stationId);
+        if (!hasStampedOfficial && !window.__ConteoMultiPoint) {
+          // Esperar a que inicialice el módulo de proyecto/punto antes de cerrar el bloque vencido
+          return false;
+        }
+        var canSend = hasStampedOfficial || isOfficialCloudEnabled();
         if (canSend) {
           var rep = buildReportPayload(activeBlock, 'AUTO', '', ts);
-          enqueueReport(rep);
+          if (!rep) {
+            // Aún no llega el projectId/stationId real: conservar activeBlock intacto hasta que cargue
+            return false;
+          }
+          var prevGrace = __allowClosingGrace;
+          if (hasStampedOfficial) __allowClosingGrace = true;
+          try {
+            enqueueReport(rep);
+          } finally {
+            __allowClosingGrace = prevGrace;
+          }
           if (window.__ConteoBridge && typeof window.__ConteoBridge.clearUndoStack === 'function') {
             window.__ConteoBridge.clearUndoStack();
           }
           var nextMode = getEffectiveMode(ts);
           activeBlock = createBlockForTime(ts, nextMode);
+          stampActiveBlockContext(activeBlock);
           saveJson(K_ACTIVE_BLOCK, activeBlock);
           updateUI();
           if (window.__ConteoBridge && window.__ConteoBridge.toast) {
@@ -4864,7 +4921,7 @@
         uid: uid,
         email: currentProfile ? (currentProfile.email || '') : (auth.currentUser.email || ''),
         operatorName: currentProfile ? (currentProfile.name || '') : '',
-        projectId: (window.__ConteoMultiPoint && window.__ConteoMultiPoint.getProjectMeta) ? window.__ConteoMultiPoint.getProjectMeta().id : 'proj_default',
+        projectId: ((window.__ConteoMultiPoint && window.__ConteoMultiPoint.getProjectMeta && window.__ConteoMultiPoint.getProjectMeta().id) || (activeBlock && activeBlock.projectId) || ''),
         projectName: (window.__ConteoMultiPoint && window.__ConteoMultiPoint.getProjectMeta) ? window.__ConteoMultiPoint.getProjectMeta().name : 'Proyecto Activo',
         stationId: stId,
         stationName: stName,
@@ -4985,7 +5042,14 @@
       }
       var nowMs = Date.now();
       checkRolloverAndMode(nowMs);
+      stampActiveBlockContext(activeBlock);
       var rep = buildReportPayload(activeBlock, 'EMERGENCIA', clean, nowMs);
+      if (!rep) {
+        if (window.__ConteoBridge && window.__ConteoBridge.toast) {
+          window.__ConteoBridge.toast('Esperando configuración del proyecto antes de cerrar emergencia.');
+        }
+        return false;
+      }
       enqueueReport(rep);
       // Reiniciar acumuladores del bloque activo atómicamente (cero doble conteo)
       resetBlockAccumulators(activeBlock);
@@ -5050,6 +5114,7 @@
           activeBlock.totalDeshacer = (activeBlock.totalDeshacer || 0) + 1;
         }
 
+        stampActiveBlockContext(activeBlock);
         saveJson(K_ACTIVE_BLOCK, activeBlock);
         updateUI();
         scheduleLiveHeartbeat();
@@ -5060,7 +5125,16 @@
       submitEmergencyClose: submitEmergencyClose,
       flushNow: function () { checkRolloverAndMode(Date.now()); flushReportQueue(); pushHeartbeat(); },
       pushHeartbeat: pushHeartbeat,
-      scheduleLiveHeartbeat: scheduleLiveHeartbeat
+      scheduleLiveHeartbeat: scheduleLiveHeartbeat,
+      syncActiveBlockContext: function () {
+        if (activeBlock && stampActiveBlockContext(activeBlock)) {
+          saveJson(K_ACTIVE_BLOCK, activeBlock);
+        }
+      },
+      checkRollover: function () {
+        checkRolloverAndMode(Date.now());
+        flushReportQueue();
+      }
     };
 
     function initFirebase() {
@@ -5337,7 +5411,6 @@
     setInterval(function () { checkRolloverAndMode(Date.now()); }, 5000);
     setInterval(function () { flushReportQueue(); pushHeartbeat(); }, 45000);
 
-    checkRolloverAndMode(Date.now());
     initFirebase();
     updateUI();
   })();
@@ -5725,6 +5798,9 @@
           if (Array.isArray(d.notices)) noticesList = d.notices;
           resolveAutonomousProjectV44();
           renderNoticeBanner();
+          if (window.ProSync && typeof window.ProSync.syncActiveBlockContext === 'function') window.ProSync.syncActiveBlockContext();
+          if (window.ProSync && typeof window.ProSync.checkRollover === 'function') window.ProSync.checkRollover();
+          if (window.ProSync && typeof window.ProSync.scheduleLiveHeartbeat === 'function') window.ProSync.scheduleLiveHeartbeat();
           return;
         }
         if (typeof d.activeProjectId === 'string') {
@@ -5747,6 +5823,9 @@
         }
         syncAssignmentUI();
         renderNoticeBanner();
+        if (window.ProSync && typeof window.ProSync.syncActiveBlockContext === 'function') window.ProSync.syncActiveBlockContext();
+        if (window.ProSync && typeof window.ProSync.checkRollover === 'function') window.ProSync.checkRollover();
+        if (window.ProSync && typeof window.ProSync.scheduleLiveHeartbeat === 'function') window.ProSync.scheduleLiveHeartbeat();
       }
 
       var K_STARTED_OFFICIAL_SHIFT = 'conteo_op_started_official_shift_v1';
@@ -5837,11 +5916,15 @@
           handleOfficialStateTransition();
           syncAssignmentUI();
           if (typeof renderNoticeBanner === 'function') renderNoticeBanner();
+          if (window.ProSync && typeof window.ProSync.syncActiveBlockContext === 'function') window.ProSync.syncActiveBlockContext();
+          if (window.ProSync && typeof window.ProSync.checkRollover === 'function') window.ProSync.checkRollover();
           if (window.ProSync && typeof window.ProSync.scheduleLiveHeartbeat === 'function') window.ProSync.scheduleLiveHeartbeat();
         }
       };
       if (!isPrev && window.__lastCloudShiftDoc) {
         setTimeout(function () { applyCloudShiftConfig(window.__lastCloudShiftDoc); }, 0);
+      } else if (!isPrev && window.ProSync && typeof window.ProSync.checkRollover === 'function') {
+        setTimeout(function () { window.ProSync.checkRollover(); }, 0);
       }
 
       function renderNoticeBanner() {
